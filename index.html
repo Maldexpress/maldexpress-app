@@ -2284,6 +2284,84 @@
   @media (prefers-reduced-transparency: reduce){
     .glass, .card, .top-card, .sheet, .drawer, .bottomnav .bar{background:#fff !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;}
   }
+
+  /* PC category panel (docked on the left, stays open until minimized) */
+  @media (min-width:1024px){
+    body.cats-side .site-head, body.cats-side .site-foot{margin-left:-40px !important; margin-right:-40px !important;}
+    body.cats-side .feat-panel{margin-left:0 !important; margin-right:0 !important;}
+    .cat-side{position:fixed; z-index:45; left:0; top:0; bottom:0; width:300px; overflow-y:auto; overscroll-behavior:contain; padding:14px 12px 24px;
+      background:rgba(255,252,245,.82); -webkit-backdrop-filter:blur(22px) saturate(170%); backdrop-filter:blur(22px) saturate(170%);
+      border-right:1px solid rgba(255,255,255,.8); box-shadow:12px 0 32px -22px rgba(138,101,18,.55); scrollbar-width:thin;}
+    .cs-head{position:sticky; top:-14px; z-index:1; display:flex; align-items:center; justify-content:space-between; margin:-14px -12px 8px; padding:16px 14px 12px;
+      background:linear-gradient(135deg, rgba(242,212,138,.95), rgba(227,181,82,.95) 55%, rgba(201,150,46,.95)); color:var(--on-gold);}
+    .cs-head strong{font-family:var(--display); font-size:1.15em;}
+    .cs-min{width:34px; height:34px; border-radius:10px; border:1px solid rgba(255,255,255,.6); background:rgba(255,255,255,.4); color:var(--on-gold); font-size:1.4em; line-height:1; cursor:pointer;}
+    .cs-all, .cs-cat{display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border:0; border-radius:12px; background:none; color:var(--ink-900); font-weight:600; font-size:.95em; text-align:left; cursor:pointer;}
+    .cs-all:hover, .cs-cat:hover{background:rgba(227,181,82,.16);}
+    .cs-all.on, .cs-cat.on{background:rgba(227,181,82,.28); color:var(--lagoon-700);}
+    .cs-ic{flex:0 0 30px; height:30px; border-radius:9px; display:grid; place-items:center; background:rgba(255,255,255,.7); border:1px solid rgba(255,255,255,.9); color:var(--lagoon-700);}
+    .cs-ic svg{width:17px; height:17px;}
+    .cs-name{flex:1; min-width:0;}
+    .cs-chev{display:flex; transition:transform .2s ease; color:var(--ink-600);}
+    .cs-chev svg{width:16px; height:16px;}
+    .cs-group.open .cs-chev{transform:rotate(180deg);}
+    .cs-subs{display:flex; flex-direction:column; gap:1px; margin:2px 0 8px 22px; padding-left:14px; border-left:2px solid rgba(227,181,82,.5); animation:cs-open .22s ease;}
+    @keyframes cs-open{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+    .cs-sub{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border:0; border-radius:10px; background:none; color:var(--ink-900); font-size:.9em; text-align:left; cursor:pointer;}
+    .cs-sub:hover{background:rgba(227,181,82,.16);}
+    .cs-sub.on{background:linear-gradient(135deg, #E3B552, #C9962E); color:var(--on-gold); font-weight:700;}
+    .cs-n{font-size:.82em; color:var(--ink-600); font-variant-numeric:tabular-nums;}
+    .cs-sub.on .cs-n{color:var(--on-gold);}
+    .cs-none{margin:6px 10px; font-size:.85em; color:var(--ink-600);}
+  }
+  @media (prefers-reduced-motion: reduce){ .cs-subs{animation:none;} .cs-chev{transition:none;} }
+
+  /* PC right panel: Cart / Saved / Orders / Account */
+  @media (min-width:1024px){
+    body.site-desk #app{--lw:0px; --rw:0px;}
+    body.cats-side #app{--lw:300px;}
+    body.panel-side #app{--rw:380px;}
+    body.cats-side #app, body.panel-side #app{margin-left:calc(var(--lw) + max(0px, (100vw - var(--lw) - var(--rw) - 1280px) / 2)) !important; margin-right:var(--rw) !important; max-width:min(1280px, calc(100vw - var(--lw) - var(--rw))) !important;}
+    body.panel-side .site-head, body.panel-side .site-foot{margin-left:-40px !important; margin-right:-40px !important;}
+    body.panel-side .feat-panel{margin-left:0 !important; margin-right:0 !important;}
+    .desk-panel{position:fixed; z-index:45; right:0; top:0; bottom:0; width:380px; display:flex; flex-direction:column;
+      background:rgba(255,252,245,.84); -webkit-backdrop-filter:blur(22px) saturate(170%); backdrop-filter:blur(22px) saturate(170%);
+      border-left:1px solid rgba(255,255,255,.8); box-shadow:-12px 0 32px -22px rgba(138,101,18,.55);}
+    .rp-head{display:flex; align-items:center; gap:8px; padding:14px 12px 12px; background:linear-gradient(135deg, rgba(242,212,138,.95), rgba(227,181,82,.95) 55%, rgba(201,150,46,.95));}
+    .rp-tabs{flex:1; display:flex; gap:4px; padding:3px; border-radius:12px; background:rgba(255,255,255,.35);}
+    .rp-tabs button{flex:1; height:34px; border:0; border-radius:9px; background:none; color:var(--on-gold); font-weight:700; font-size:.88em; cursor:pointer;}
+    .rp-tabs button.on{background:rgba(255,255,255,.85); box-shadow:0 2px 8px -4px rgba(0,0,0,.3);}
+    .rp-tabs b{display:inline-grid; place-items:center; min-width:18px; height:18px; padding:0 5px; border-radius:99px; background:var(--navy); color:#F6E2B0; font-size:.75em;}
+    .rp-close{width:34px; height:34px; border-radius:10px; border:1px solid rgba(255,255,255,.6); background:rgba(255,255,255,.4); color:var(--on-gold); cursor:pointer;}
+    .rp-body{flex:1; overflow-y:auto; overscroll-behavior:contain; padding:12px;}
+    .rp-list{display:flex; flex-direction:column; gap:8px;}
+    .rp-row{display:flex; align-items:center; gap:10px; padding:8px; border-radius:14px; background:rgba(255,255,255,.66); border:1px solid rgba(255,255,255,.85); box-shadow:0 6px 18px -14px rgba(138,101,18,.5); text-align:left; width:100%; color:var(--ink-900);}
+    button.rp-row{cursor:pointer;}
+    .rp-thumb{flex:0 0 56px; width:56px; height:56px; border-radius:10px; overflow:hidden; border:0; padding:0; background:#fff; cursor:pointer;}
+    .rp-thumb img{width:100%; height:100%; object-fit:contain;}
+    .rp-thumb > div{font-size:.7em;}
+    .rp-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+    .rp-name{border:0; background:none; padding:0; text-align:left; font-weight:700; color:var(--ink-900); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; font-size:.92em;}
+    .rp-sub{font-size:.8em; color:var(--ink-600); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .rp-price{font-weight:800; color:var(--ink-900); font-size:.92em; white-space:nowrap;}
+    .rp-qty{display:flex; align-items:center; gap:6px;}
+    .rp-qty button{width:28px; height:28px; border-radius:50%; border:1px solid var(--edge-2); background:#fff; color:var(--ink-900); cursor:pointer;}
+    .rp-x{width:30px; height:30px; border-radius:50%; border:0; background:rgba(255,255,255,.8); color:var(--ink-600); cursor:pointer;}
+    .rp-foot{position:sticky; bottom:-12px; margin:12px -12px -12px; padding:12px; background:rgba(255,252,245,.92); border-top:1px solid rgba(255,255,255,.8); display:flex; flex-direction:column; gap:8px;}
+    .rp-total{display:flex; justify-content:space-between; align-items:baseline;}
+    .rp-more{align-self:center;}
+    .rp-empty{display:flex; flex-direction:column; align-items:center; gap:10px; padding:40px 16px; text-align:center; color:var(--ink-600);}
+    .rp-acct{display:flex; align-items:center; gap:12px; padding:12px; border-radius:16px; background:rgba(255,255,255,.66); border:1px solid rgba(255,255,255,.85); margin-bottom:10px;}
+    .rp-acct > div{display:flex; flex-direction:column; min-width:0;}
+    .rp-av{flex:0 0 44px; height:44px; border-radius:14px; display:grid; place-items:center; background:linear-gradient(135deg, #E3B552, #C9962E); color:var(--on-gold); font-family:var(--display); font-weight:800; font-size:1.2em;}
+    .rp-menu{display:flex; flex-direction:column; gap:6px;}
+    .rp-menu button{padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.85); background:rgba(255,255,255,.6); color:var(--ink-900); font-weight:600; text-align:left; cursor:pointer;}
+    .rp-menu button:hover{background:rgba(227,181,82,.2);}
+    .rp-menu .rp-out{color:var(--red);}
+    body.cats-side.panel-side .site-logo-word{display:none;}
+    body.cats-side.panel-side .site-search .ss-cat, body.cats-side.panel-side .site-search select{display:none;}
+    .cs-head{background:linear-gradient(135deg, #F2D48A, #E3B552 55%, #C9962E) !important;}
+  }
 </style>
 </head>
 <body>
@@ -5238,7 +5316,7 @@ function viewShuffle(list, salt){
 const _SPLASH_HTML = (document.querySelector('#app .splash') || {}).outerHTML || '<div class="splash"></div>';
 function render(){
   const app = document.getElementById('app');
-  { const vk = state.adminMode ? 'admin' : [state.role, state.screen, state.screen==='custHome' ? [state.homeListingType, state.homeCategory, state.homeSearch].join('|') : ''].join(':');
+  { const vk = state.adminMode ? 'admin' : [state.role, state.screen, state.screen==='custHome' ? [state.homeListingType, state.homeCategory, state.homeSubcat||'', state.homeSearch].join('|') : ''].join(':');
     // A new Home view = new listing type / category / search. Coming back to the
     // same Home (Back, the logo, closing an item) keeps its order and scroll.
     if(vk !== _lastViewKey){ if(state.role==='customer' && state.screen==='custHome' && !state.adminMode){ const hk = vk; if(hk !== _lastHomeKey){ _homeSeed = (Math.random()*4294967296)>>>0; _lastHomeKey = hk; _deskShown = DESK_GRID_STEP; _homeScrollY = 0; } } _lastViewKey = vk; }
@@ -6452,6 +6530,8 @@ function bottomNav(role, active){
 function wrapShell(role, active, contentHTML, extra=''){
   const site = role==='customer' && isDesktop();
   document.body.classList.toggle('site-desk', site);
+  document.body.classList.toggle('cats-side', site && !!state.deskCatsOpen);
+  document.body.classList.toggle('panel-side', site && !!state.deskPanel);
   return `
     <div class="overlay ${state.drawerOpen?'show':''}" onclick="toggleDrawer(false)"></div>
     ${drawerHTML(role)}
@@ -10930,6 +11010,148 @@ document.addEventListener('error', e=>{
   const w = img.closest('.img-wrap, .ip-photo'); if(w) w.classList.remove('img-loading');
   img.replaceWith(wrap.firstElementChild);
 }, true);
+// ===== PC right panel: Cart / Saved / Orders / Account (2026-12-01) =====
+// On the PC shopping site these open in a glass panel docked on the right
+// (the empty side of the page) instead of a new screen; it stays open until
+// × (or the same header button) closes it, and its tabs switch between them.
+const DESK_PANELS = { cart:'Cart', saved:'Saved', orders:'Orders', account:'Account' };
+let _rpScroll = 0;
+function toggleDeskPanel(k){ state.deskPanel = state.deskPanel===k ? null : k; _rpScroll = 0; render(); }
+function deskPanelHTML(){
+  const k = state.deskPanel; if(!k) return '';
+  const t = escapeAttr;
+  setTimeout(()=>{ const el = document.getElementById('rpBody'); if(el) el.scrollTop = _rpScroll; }, 0);
+  let body = '';
+  if(k==='cart'){
+    const lines = cartLinesFromState();
+    const total = lines.reduce((a,l)=>a + effectivePrice(l.it)*l.qty, 0);
+    body = lines.length ? `<div class="rp-list">${lines.map(l=>`
+      <div class="rp-row">
+        <button class="rp-thumb" onclick="openItemDetail('${l.it.id}')" aria-label="Open ${t(l.it.name)}">${itemThumbHTML(l.it)}</button>
+        <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${l.it.id}')">${t(l.it.name)}</button>
+          ${Object.keys(l.opts).length?`<span class="rp-sub">${Object.entries(l.opts).map(([n,v])=>t(n)+' '+t(v)).join(', ')}</span>`:''}
+          <span class="rp-price">${money(effectivePrice(l.it)*l.qty)}</span></div>
+        <div class="rp-qty"><button aria-label="One less" data-k="${t(l.key)}" onclick="changeQty(this.dataset.k,-1)">−</button><span>${l.qty}</span><button aria-label="One more" data-k="${t(l.key)}" onclick="changeQty(this.dataset.k,1)">+</button></div>
+      </div>`).join('')}</div>
+      <div class="rp-foot"><div class="rp-total"><span>Items total</span><strong>${money(total)}</strong></div>
+        <button class="btn btn-primary btn-block" onclick="goCheckout()">Checkout</button>
+        <button class="link-btn rp-more" onclick="go('custCart')">Open the full cart</button></div>`
+      : `<div class="rp-empty">Your cart is empty</div>`;
+  } else if(k==='saved'){
+    const ids = Object.keys(state.favourites||{}).filter(id=>state.favourites[id]);
+    const items = ids.map(id=>DB.items.find(i=>i.id===id)).filter(i=>i && isApprovedItem(i));
+    body = items.length ? `<div class="rp-list">${items.map(i=>`
+      <div class="rp-row">
+        <button class="rp-thumb" onclick="openItemDetail('${i.id}')" aria-label="Open ${t(i.name)}">${itemThumbHTML(i)}</button>
+        <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${i.id}')">${t(i.name)}</button><span class="rp-price">${money(effectivePrice(i))}</span></div>
+        <button class="rp-x" aria-label="Remove from saved" onclick="toggleFavourite('${i.id}')">✕</button>
+      </div>`).join('')}</div>` : `<div class="rp-empty">Nothing saved yet. Tap the heart on an item to save it.</div>`;
+  } else if(k==='orders'){
+    if(sb && !state.authed) body = `<div class="rp-empty">Sign in to see your orders<button class="btn btn-primary" onclick="openSheet('signIn')">Sign in</button></div>`;
+    else {
+      const mine = (sb ? DB.orders.filter(o=>o.customerId===state.customerId) : DB.orders).slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0, 30);
+      body = mine.length ? `<div class="rp-list">${mine.map(o=>{ const st = ORDER_STAGES[orderStage(o)];
+        return `<button class="rp-row rp-order" onclick="openCustOrderDetail('${o.id}')">
+          <div class="rp-main"><span class="rp-name">#${o.id.slice(-5).toUpperCase()} · ${t(o.businessName||'')}</span>
+            <span class="rp-sub">${new Date(o.createdAt).toLocaleDateString()} · ${st ? t(st.label) : (o.status==='declined' ? 'Cancelled' : 'Closed')}</span></div>
+          <span class="rp-price">${money(o.total)}</span></button>`; }).join('')}</div>
+        <div class="rp-foot"><button class="link-btn rp-more" onclick="go('custOrders')">All my orders</button></div>` : `<div class="rp-empty">No orders yet</div>`;
+    }
+  } else {
+    body = state.authed ? `<div class="rp-acct"><span class="rp-av">${t((state.customerName||state.customerEmail||'?')[0].toUpperCase())}</span><div><strong>${t(state.customerName||'')}</strong><span class="rp-sub">${t(state.customerEmail||'')}</span></div></div>
+      <div class="rp-menu">
+        <button onclick="openProfile()">Profile</button>
+        <button onclick="toggleDeskPanel('orders')">My orders</button>
+        <button onclick="openMyAddresses()">My addresses</button>
+        <button onclick="openSheet('custSettings')">Settings</button>
+        <button onclick="openSupport()">Live support</button>
+        <button class="rp-out" onclick="signOutCustomer()">Sign out</button></div>`
+      : `<div class="rp-empty">Sign in to see your orders, addresses and settings<button class="btn btn-primary" onclick="openSheet('signIn')">Sign in</button><button class="btn btn-ghost" onclick="openSheet('signUp')">Create an account</button></div>`;
+  }
+  return `<aside class="desk-panel" aria-label="${DESK_PANELS[k]}">
+    <div class="rp-head"><div class="rp-tabs" role="tablist">${Object.entries(DESK_PANELS).map(([key,label])=>`<button role="tab" aria-selected="${key===k}" class="${key===k?'on':''}" onclick="state.deskPanel='${key}'; _rpScroll=0; render()">${label}${key==='cart' && deskCartCount() ? ` <b>${deskCartCount()}</b>` : ''}</button>`).join('')}</div>
+      <button class="rp-close" aria-label="Close panel" onclick="toggleDeskPanel(null)">✕</button></div>
+    <div class="rp-body" id="rpBody" onscroll="_rpScroll=this.scrollTop">${body}</div>
+  </aside>`;
+}
+// ===== PC category panel with subcategories (2026-12-01) =====
+// "All categories" on the PC site opens a panel docked on the left of the
+// screen. It stays open (scrolling, clicking elsewhere and moving between
+// screens don't close it) until its ‹ button or All categories is pressed.
+// Each category opens into a list of its subcategories; opening another
+// closes the one before. There is no subcategory column in the data, so
+// subcategories are word lists matched against the item's name and details
+// (SUBCATS, itemInSubcat()); only subcategories with items are listed, plus
+// "Everything else" for items that match none.
+const SUBCATS = {
+  'Grocery': [['Rice, flour & pasta',['rice','flour','atta','oats','pasta','noodle','grain','semolina']],['Drinks',['juice','water','soda','drink','coffee','tea','milk','cola']],['Snacks & sweets',['chips','biscuit','cookie','snack','chocolate','candy','wafer','crisps']],['Cooking',['oil','sauce','spice','salt','sugar','masala','ketchup','vinegar','paste']],['Canned & packed',['canned','tuna','tin','packet','instant']],['Fresh',['fruit','vegetable','egg','fish','chicken','meat','onion','potato']]],
+  'Bakery': [['Bread',['bread','bun','loaf','roll','baguette']],['Cakes',['cake','cupcake','brownie','muffin']],['Short eats',['short eat','samosa','bajiya','gulha','pastry','puff','roll']],['Sweets & cookies',['cookie','donut','doughnut','sweet','biscuit']]],
+  'Café': [['Coffee',['coffee','latte','espresso','cappuccino','americano','mocha']],['Tea',['tea','chai']],['Juices & shakes',['juice','smoothie','shake','mojito']],['Food',['sandwich','burger','pasta','wrap','salad','rice','noodle','pizza']]],
+  'Fashion': [['Women',['women','woman','ladies','lady','dress','skirt','blouse','bra','lingerie','abaya','frill','gown']],['Men',['men','mens','shirt','trouser','polo','jeans']],['Kids',['kid','kids','baby','child','boy','girl','toddler']],['Shoes',['shoe','sandal','slipper','sneaker','heel','boot','flip flop']],['Bags',['bag','wallet','purse','backpack','handbag','tote']],['Accessories',['watch','belt','cap','hat','jewel','ring','necklace','sunglass','earring','bracelet']],['Sleep & innerwear',['pajama','pyjama','sleep','underwear','nightwear','brief','boxer','panty','nightie']]],
+  'Electronics': [['Phones & tablets',['phone','iphone','samsung','mobile','tablet','ipad']],['Chargers & cables',['charger','cable','adapter','power bank','powerbank','usb']],['Audio',['speaker','headphone','earphone','earbud','airpod','soundbar']],['Computers',['laptop','computer','keyboard','mouse','monitor','printer','router']],['Home appliances',['tv','television','fan','iron','kettle','blender','fridge','microwave','washing','air fryer']],['Cameras',['camera','drone','gopro','webcam']]],
+  'Beauty & Personal Care': [['Skin care',['cream','moisturi','serum','cleanser','lotion','sunscreen','face','toner','mask']],['Hair care',['shampoo','conditioner','hair']],['Makeup',['lipstick','mascara','foundation','makeup','eyeliner','powder','nail','blush','concealer']],['Fragrance',['perfume','fragrance','body mist','deodorant','cologne','oud']],['Bath & body',['soap','body wash','scrub','shower gel','bath']]],
+  'Home & Living': [['Kitchen',['kitchen','pan','pot','plate','cup','mug','knife','spoon','container','bottle','jar']],['Furniture',['chair','table','sofa','bed','shelf','cabinet','desk','stool']],['Decor',['decor','frame','vase','candle','curtain','mirror','rug','carpet']],['Bedding & bath',['towel','bedsheet','sheet','pillow','blanket','mattress','duvet']],['Cleaning',['clean','detergent','mop','broom','bleach','wipe']],['Lighting',['lamp','light','bulb','led','lantern']]],
+  'Health & Wellness': [['Medicines',['tablet','capsule','syrup','medicine','paracetamol','panadol','cough']],['Vitamins & supplements',['vitamin','supplement','protein','omega','collagen']],['Personal care',['toothpaste','toothbrush','sanitizer','sanitiser','diaper','pad','tissue','mask']],['Health devices',['thermometer','pressure','glucose','oximeter','nebulizer']]],
+  'Sports & Outdoors': [['Water sports',['snorkel','dive','diving','fin','surf','swim','kayak','paddle','life jacket']],['Fishing',['fishing','rod','reel','lure','hook','line']],['Fitness',['dumbbell','yoga','gym','weight','fitness','mat','resistance']],['Ball games',['ball','football','cricket','racket','badminton','volleyball','basketball']],['Cycling',['bike','bicycle','cycle','helmet']],['Camping',['tent','camping','sleeping bag','torch','cooler']]],
+  'Toys & Games': [['Toys',['toy','doll','lego','block','plush','teddy','car']],['Games & puzzles',['game','board','card','puzzle','playstation','console','xbox','nintendo','controller']],['Arts & crafts',['craft','paint','engraving','engraver','wood burning','kit','art','clay','bead']]],
+  'Books & Stationery': [['Books',['book','novel','quran','dictionary']],['School',['pen','pencil','notebook','eraser','ruler','school','sharpener','crayon']],['Office',['paper','file','stapler','printer','ink','folder','envelope','tape']],['Art supplies',['paint','brush','canvas','colour','color','marker','sketch']]],
+  'Automotive': [['Parts',['filter','brake','spark','battery','tyre','tire','bulb','belt','engine']],['Accessories',['cover','mat','holder','charger','seat','mirror']],['Car care',['wax','polish','cleaner','shampoo','oil']],['Bikes & scooters',['motorbike','scooter','helmet','bike']]],
+  'Pet Supplies': [['Food & treats',['food','treat','kibble']],['Accessories',['collar','leash','bed','toy','cage','bowl','carrier','litter']],['Grooming & care',['shampoo','groom','flea','brush','comb']]],
+  'Hardware': [['Power tools',['drill','grinder','saw','sander','engraving','engraver','rotary','cordless','impact','heat gun','blower','polisher','router','planer','jigsaw']],['Hand tools',['hammer','screwdriver','wrench','spanner','plier','tape measure','chisel','cutter','knife','file','clamp','level']],['Plumbing',['pipe','tap','valve','pump','hose','fitting','faucet','pvc','elbow','tee','shower']],['Electrical',['wire','cable','switch','socket','bulb','breaker','extension','plug','tester','multimeter']],['Paint & finishing',['paint','brush','roller','primer','putty','spray','sandpaper','varnish']],['Fasteners',['screw','bolt','nut','nail','anchor','rivet','washer']],['Safety',['glove','goggle','helmet','safety','boot','vest','ear muff']],['Garden',['garden','sprinkler','mower','shovel','rake','trimmer']]],
+  'Collectibles': [['Coins & notes',['coin','note','currency','banknote']],['Cards',['card','trading']],['Figures & models',['figure','statue','model','figurine']],['Antiques',['antique','vintage','old']]]
+};
+const SUBCAT_REST = 'Everything else';
+const _subRe = {};
+function subcatRe(kw){ return _subRe[kw] || (_subRe[kw] = new RegExp('(^|[^a-z])' + kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))); }
+function itemSubcatText(i){ return ((i.name||'') + ' ' + (i.description||'')).toLowerCase(); }
+function itemInSubcat(i, cat, sc){
+  const list = SUBCATS[cat] || []; const t = itemSubcatText(i);
+  const hit = s => s[1].some(kw=>subcatRe(kw).test(t));
+  if(sc === SUBCAT_REST) return !list.some(hit);
+  const s = list.find(x=>x[0]===sc); return s ? hit(s) : true;
+}
+// Subcategories with items for the listing type on screen, with counts.
+function subcatsFor(cat){
+  const type = state.homeListingType || 'buy_now';
+  const items = DB.items.filter(i=>isApprovedItem(i) && (i.listingType||'buy_now')===type && (i.category||'General')===cat);
+  const out = (SUBCATS[cat]||[]).map(s=>({ name:s[0], n:items.filter(i=>itemInSubcat(i, cat, s[0])).length })).filter(x=>x.n);
+  const rest = items.filter(i=>itemInSubcat(i, cat, SUBCAT_REST)).length;
+  if(out.length && rest) out.push({ name:SUBCAT_REST, n:rest });
+  return { total:items.length, subs:out };
+}
+let _csScroll = 0;
+function deskCatSideHTML(){
+  if(!state.deskCatsOpen) return '';
+  const cats = MARKETPLACE_CATEGORIES.filter(c=>c!=='Other').concat(MARKETPLACE_CATEGORIES.includes('Other') ? ['Other'] : []);
+  const t = escapeAttr; const exp = state.deskCatExpanded;
+  setTimeout(()=>{ const el = document.getElementById('catSide'); if(el) el.scrollTop = _csScroll; }, 0);
+  return `<aside class="cat-side" id="catSide" aria-label="Categories" onscroll="_csScroll=this.scrollTop">
+    <div class="cs-head"><strong>Categories</strong><button class="cs-min" aria-label="Hide categories" title="Hide categories" onclick="toggleDeskCats(event)">‹</button></div>
+    <button class="cs-all ${state.homeCategory==='All'?'on':''}" onclick="deskPickCategory('All')"><span class="cs-ic">${categoryIcon('All')}</span><span class="cs-name">All categories</span></button>
+    ${cats.map(c=>{
+      const open = exp===c; const info = open ? subcatsFor(c) : null;
+      return `<div class="cs-group ${open?'open':''}">
+        <button class="cs-cat ${state.homeCategory===c?'on':''}" aria-expanded="${open}" data-c="${t(c)}" onclick="deskCatToggle(this.dataset.c)">
+          <span class="cs-ic">${categoryIcon(c)}</span><span class="cs-name">${t(c)}</span><span class="cs-chev" aria-hidden="true">${ICON_CHEVRON_DOWN}</span></button>
+        ${open ? `<div class="cs-subs">
+          <button class="cs-sub ${state.homeCategory===c && !state.homeSubcat?'on':''}" data-c="${t(c)}" onclick="deskPickSubcat(this.dataset.c,'')"><span>All ${t(c)}</span><span class="cs-n">${info.total}</span></button>
+          ${info.subs.map(s=>`<button class="cs-sub ${state.homeCategory===c && state.homeSubcat===s.name?'on':''}" data-c="${t(c)}" data-s="${t(s.name)}" onclick="deskPickSubcat(this.dataset.c, this.dataset.s)"><span>${t(s.name)}</span><span class="cs-n">${s.n}</span></button>`).join('')}
+          ${!info.total ? `<p class="cs-none">Nothing listed here yet</p>` : ''}
+        </div>` : ''}
+      </div>`;
+    }).join('')}
+  </aside>`;
+}
+function deskCatToggle(c){
+  const opening = state.deskCatExpanded !== c;
+  state.deskCatExpanded = opening ? c : null;
+  if(opening) deskPickSubcat(c, ''); else render();
+}
+function deskPickSubcat(c, sc){
+  state.homeCategory = c; state.homeSubcat = sc || '';
+  if(state.screen!=='custHome') go('custHome'); else render();
+  const g = document.getElementById('deskGrid'); if(g) g.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
+}
 function homeFilteredItems(){
   const q = (state.homeSearch||'').trim().toLowerCase();
   const wantType = state.homeListingType || 'buy_now';
@@ -10945,6 +11167,7 @@ function homeFilteredItems(){
       if(!a || a.status!=='active' || Date.now()>=a.endTime) return false;
     }
     if(state.homeCategory!=='All' && (i.category||'General')!==state.homeCategory) return false;
+    if(state.homeSubcat && state.homeCategory!=='All' && !itemInSubcat(i, state.homeCategory, state.homeSubcat)) return false;
     if(q){
       const biz = DB.businesses.find(b=>b.id===i.businessId);
       const hay = (i.name+' '+(biz?biz.name:'')).toLowerCase();
@@ -11482,7 +11705,7 @@ document.addEventListener('click', ()=>{ if(state.catDropOpen){ state.catDropOpe
 // the PC category menu) closes once the page itself is scrolled ~24px.
 // Scrolling inside the drop-down's own list doesn't count.
 let _ddScrollY = null;
-function openDropdown(){ return state.catDropOpen || state.homeSwitcherOpen || state.notifOpen || state.deskCatsOpen; }
+function openDropdown(){ return state.catDropOpen || state.homeSwitcherOpen || state.notifOpen; }
 function pageScrollY(){ return document.body.scrollTop || document.documentElement.scrollTop || window.scrollY || 0; }
 function closeDropdownsOnScroll(e){
   if(!openDropdown()){ _ddScrollY = null; return; }
@@ -11492,7 +11715,7 @@ function closeDropdownsOnScroll(e){
   if(_ddScrollY === null){ _ddScrollY = y; return; }
   if(Math.abs(y - _ddScrollY) < 24) return;
   _ddScrollY = null;
-  state.catDropOpen = false; state.homeSwitcherOpen = false; state.notifOpen = false; state.deskCatsOpen = false;
+  state.catDropOpen = false; state.homeSwitcherOpen = false; state.notifOpen = false;
   render();
 }
 document.addEventListener('scroll', closeDropdownsOnScroll, { passive:true, capture:true });
@@ -11697,10 +11920,10 @@ window.addEventListener('scroll', updateHomeMiniHeader, { passive:true });
 // otherwise silently look like "this store has nothing" instead of "your
 // filter doesn't apply here anymore".
 function setHomeListingType(type){ state.homeListingType = type; state.homeCategory = 'All'; state.homeSwitcherOpen = false; render(); }
-function setHomeCategory(cat){ state.homeCategory = cat; render(); }
+function setHomeCategory(cat){ state.homeCategory = cat; state.homeSubcat = ''; render(); }
 // Categories are opened on demand (phone: this sheet; PC: the All categories
 // menu in the header) instead of always taking the top of the home page.
-function pickCategoryFromSheet(c){ state.sheet = null; state.sheetData = null; state.deskCatsOpen = false; state.homeCategory = c; if(state.screen!=='custHome') state.screen = 'custHome'; render(); document.body.scrollTop = 0; document.documentElement.scrollTop = 0; }
+function pickCategoryFromSheet(c){ state.sheet = null; state.sheetData = null; state.homeCategory = c; state.homeSubcat = ''; if(state.screen!=='custHome') state.screen = 'custHome'; render(); document.body.scrollTop = 0; document.documentElement.scrollTop = 0; }
 function categoryGridHTML(){
   const cats = ['All', ...viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 17), ...MARKETPLACE_CATEGORIES.filter(c=>c==='Other')];   // new order each Home visit; Other stays last
   return `<div class="cat-grid">${cats.map(c=>`
@@ -11710,8 +11933,8 @@ function categoryGridHTML(){
     </button>`).join('')}</div>`;
 }
 function sheetCategories(){ return `<h2>Categories</h2>${categoryGridHTML()}`; }
-function toggleDeskCats(ev){ if(ev) ev.stopPropagation(); state.deskCatsOpen = !state.deskCatsOpen; render(); }
-document.addEventListener('click', (e)=>{ if(state.deskCatsOpen && !(e.target.closest && e.target.closest('.desk-cats-menu, .sc-allcats'))){ state.deskCatsOpen = false; render(); } });
+function toggleDeskCats(ev){ if(ev) ev.stopPropagation(); state.deskCatsOpen = !state.deskCatsOpen; if(state.deskCatsOpen && !state.deskCatExpanded && state.homeCategory!=='All') state.deskCatExpanded = state.homeCategory; render(); }
+
 // Tapping the search icon blurs the field instead of doing anything to the
 // search itself - on mobile that's what actually closes the on-screen keyboard,
 // since there's no separate "search" action to submit (results already update
@@ -12259,7 +12482,7 @@ function isDesktop(){ return !!(window.matchMedia && window.matchMedia('(min-wid
 if(DESK_MQ){ const onDeskChange = ()=>{ try{ render(); }catch(e){} }; DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', onDeskChange) : DESK_MQ.addListener(onDeskChange); }
 function deskCartCount(){ return (sb && !state.authed) ? 0 : Object.values(state.cart||{}).reduce((a,b)=>a+b,0); }
 function deskSearch(v){ if(state.screen!=='custHome'){ state.screen='custHome'; } updateHomeSearch(v); }
-function deskPickCategory(c){ state.homeCategory = c; if(state.screen!=='custHome') state.screen='custHome'; render(); const g=document.getElementById('deskGrid'); if(g && c!=='All') g.scrollIntoView({behavior:'smooth', block:'start'}); }
+function deskPickCategory(c){ state.homeCategory = c; state.homeSubcat = ''; if(c==='All') state.deskCatExpanded = null; if(state.screen!=='custHome') state.screen='custHome'; render(); const g=document.getElementById('deskGrid'); if(g && c!=='All') g.scrollIntoView({behavior:'smooth', block:'start'}); }
 function deskListing(t){ state.screen='custHome'; setHomeListingType(t); }
 function deskScrollTo(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
 function siteHeaderHTML(active){
@@ -12299,10 +12522,10 @@ function siteHeaderHTML(active){
       </div>
       <button class="site-search-btn" onclick="deskScrollTo('deskGrid')">Search</button>
       <div class="site-acts">
-        <button class="site-act ${active==='custFavourites'?'on':''}" onclick="go('custFavourites')">${NAV_ICONS.custFavourites}<span>Saved</span></button>
-        <button class="site-act ${active==='custOrders'?'on':''}" onclick="go('custOrders')">${NAV_ICONS.custOrders}<span>Orders</span></button>
-        <button class="site-act" onclick="toggleDrawer(true)">${state.authed?`<span class="site-av">${escapeAttr((state.customerEmail||'?')[0].toUpperCase())}</span>`:ICON_HAMBURGER}<span>Account</span></button>
-        <button class="site-act cart ${active==='custCart'?'on':''}" onclick="go('custCart')">${NAV_ICONS.custCart}${cartN?`<span class="nav-badge">${cartN>99?'99+':cartN}</span>`:''}<span>Cart</span></button>
+        <button class="site-act ${state.deskPanel==='saved'?'on':''}" onclick="toggleDeskPanel('saved')">${NAV_ICONS.custFavourites}<span>Saved</span></button>
+        <button class="site-act ${state.deskPanel==='orders'?'on':''}" onclick="toggleDeskPanel('orders')">${NAV_ICONS.custOrders}<span>Orders</span></button>
+        <button class="site-act ${state.deskPanel==='account'?'on':''}" onclick="toggleDeskPanel('account')">${state.authed?`<span class="site-av">${escapeAttr((state.customerEmail||'?')[0].toUpperCase())}</span>`:ICON_HAMBURGER}<span>Account</span></button>
+        <button class="site-act cart ${state.deskPanel==='cart'?'on':''}" onclick="toggleDeskPanel('cart')">${NAV_ICONS.custCart}${cartN?`<span class="nav-badge">${cartN>99?'99+':cartN}</span>`:''}<span>Cart</span></button>
       </div>
     </div></div>
     <nav class="site-cats" aria-label="Categories"><div class="site-wrap">
@@ -12312,9 +12535,10 @@ function siteHeaderHTML(active){
       ${navCats.map(c=>`<button class="sc-link ${state.homeCategory===c && active==='custHome'?'on':''}" onclick="deskPickCategory('${escapeAttr(c)}')">${c}</button>`).join('')}
       <button class="sc-link" onclick="go('custStores')">All stores</button>
     </div>
-    ${state.deskCatsOpen ? `<div class="desk-cats-menu" role="dialog" aria-label="All categories"><div class="dcm-wrap">${categoryGridHTML()}</div></div>` : ''}
     </nav>
-  </header>`;
+  </header>
+  ${deskCatSideHTML()}
+  ${deskPanelHTML()}`;
 }
 // Promo banners on the PC home page. They change by themselves every
 // DESK_BANNER_MS (paused while the mouse is over the banner, while the tab is
@@ -12381,6 +12605,7 @@ function renderDeskHome(){
   const tiles = viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 13).slice(0, 14);
   const typeLabel = (LISTING_TYPE_META[state.homeListingType]||LISTING_TYPE_META.buy_now).label;
   const gridTitle = state.homeSearch ? `Results for “${escapeAttr(state.homeSearch)}”` : state.homeCategory!=='All' ? state.homeCategory : state.homeListingType==='buy_now' ? 'New arrivals' : typeLabel;
+  const gridTitleFull = state.homeSubcat && state.homeCategory!=='All' && !state.homeSearch ? `${escapeAttr(state.homeCategory)} · ${escapeAttr(state.homeSubcat)}` : gridTitle;
   document.getElementById('app').innerHTML = wrapShell('customer','custHome', `
     <div class="desk-home">
       ${state.homeSearch || state.homeCategory!=='All' ? '' : deskBannerHTML()}
@@ -12398,7 +12623,7 @@ function renderDeskHome(){
       </section>`}
       ${state.homeListingType==='rental' && !state.homeSearch && state.homeCategory==='All' ? `<section class="desk-sec" id="deskGrid">${rentalSectionsHTML(filtered)}</section>` : `
       <section class="desk-sec" id="deskGrid">
-        <div class="desk-sec-head"><h2>${gridTitle}</h2>${state.homeCategory!=='All'||state.homeSearch?`<button class="link-btn" onclick="state.homeSearch=''; deskPickCategory('All')">Clear filter</button>`:''}</div>
+        <div class="desk-sec-head"><h2>${gridTitleFull}</h2>${state.homeCategory!=='All'||state.homeSearch?`<button class="link-btn" onclick="state.homeSearch=''; deskPickCategory('All')">Clear filter</button>`:''}</div>
         <div class="top-grid desk-grid">
           ${filtered.length ? filtered.slice(0, _deskShown).map(i=>topSellingCardHTML(i)).join('') : `<div class="empty" style="grid-column:1/-1;"><span class="ic">📭</span>Nothing here yet. Try another category or clear the search.</div>`}
         </div>

@@ -2285,8 +2285,7 @@
     .glass, .card, .top-card, .sheet, .drawer, .bottomnav .bar{background:#fff !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;}
   }
 
-  /* PC category panel (docked on the left, stays open until minimized) */
-  @media (min-width:1024px){
+  /* Category panel (left) — docked on PC, a slide-in overlay on phones; stays open until minimized */
     body.cats-side .site-head, body.cats-side .site-foot{margin-left:-40px !important; margin-right:-40px !important;}
     body.cats-side .feat-panel{margin-left:0 !important; margin-right:0 !important;}
     .cat-side{position:fixed; z-index:45; left:0; top:0; bottom:0; width:300px; overflow-y:auto; overscroll-behavior:contain; padding:14px 12px 24px;
@@ -2313,11 +2312,9 @@
     .cs-n{font-size:.82em; color:var(--ink-600); font-variant-numeric:tabular-nums;}
     .cs-sub.on .cs-n{color:var(--on-gold);}
     .cs-none{margin:6px 10px; font-size:.85em; color:var(--ink-600);}
-  }
   @media (prefers-reduced-motion: reduce){ .cs-subs{animation:none;} .cs-chev{transition:none;} }
 
-  /* PC right panel: Cart / Saved / Orders / Account */
-  @media (min-width:1024px){
+  /* Right panel: Cart / Saved / Orders / Account — docked on PC, a slide-in overlay on phones */
     body.site-desk #app{--lw:0px; --rw:0px;}
     body.cats-side #app{--lw:300px;}
     body.panel-side #app{--rw:380px;}
@@ -2361,7 +2358,25 @@
     body.cats-side.panel-side .site-logo-word{display:none;}
     body.cats-side.panel-side .site-search .ss-cat, body.cats-side.panel-side .site-search select{display:none;}
     .cs-head{background:linear-gradient(135deg, #F2D48A, #E3B552 55%, #C9962E) !important;}
+
+  /* Side panels on phones and tablets (2026-12-01): slide in over the page */
+  @media (max-width:1023px){
+    .side-backdrop{position:fixed; inset:0; z-index:290; background:rgba(42,31,10,.32); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); animation:sb-in .2s ease;}
+    @keyframes sb-in{from{opacity:0;}}
+    .cat-side{z-index:300; width:min(86vw, 340px); padding-top:calc(14px + env(safe-area-inset-top)); animation:cs-left .28s cubic-bezier(.2,.8,.2,1);}
+    .cs-head{top:calc(-14px - env(safe-area-inset-top)); margin-top:calc(-14px - env(safe-area-inset-top)); padding-top:calc(16px + env(safe-area-inset-top));}
+    .desk-panel{z-index:300; width:min(92vw, 400px); animation:rp-right .28s cubic-bezier(.2,.8,.2,1);}
+    .rp-head{padding-top:calc(14px + env(safe-area-inset-top));}
+    .rp-body{padding-bottom:calc(12px + env(safe-area-inset-bottom));}
+    .rp-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom));}
+    @keyframes cs-left{from{transform:translateX(-100%);}}
+    @keyframes rp-right{from{transform:translateX(100%);}}
+    .cs-all, .cs-cat{padding:11px 10px;}
+    .cs-sub{padding:10px 10px;}
+    .rp-tabs button{font-size:.84em;}
+    .section{scroll-margin-top:84px;}
   }
+  @media (max-width:1023px) and (prefers-reduced-motion: reduce){ .cat-side, .desk-panel, .side-backdrop{animation:none;} }
 </style>
 </head>
 <body>
@@ -6522,7 +6537,7 @@ function bottomNav(role, active){
   const bookingCount = role==='business' ? pendingBookingsCount(state.activeBizId) : 0;
   const jobCount = role==='delivery' ? openJobsFor(currentDel()).length : 0;
   const tabs = cfg[role].map(([scr,ic,label])=>`
-    <button class="navbtn ${active===scr?'active':''}" aria-label="${label}" ${active===scr?'aria-current="page"':''} onclick="go('${scr}')"><span class="ic">${NAV_ICONS[scr]||ic}${(scr==='custCart' && cartCount>0)?`<span class="nav-badge">${cartCount>99?'99+':cartCount}</span>`:''}${(scr==='delHome' && jobCount>0)?`<span class="nav-badge">${jobCount>99?'99+':jobCount}</span>`:''}${(scr==='bizOrders' && bookingCount>0)?`<span class="nav-badge">${bookingCount>99?'99+':bookingCount}</span>`:''}</span><span class="navlbl">${label}</span></button>
+    <button class="navbtn ${active===scr?'active':''}" aria-label="${label}" ${active===scr?'aria-current="page"':''} onclick="navTap('${scr}')"><span class="ic">${NAV_ICONS[scr]||ic}${(scr==='custCart' && cartCount>0)?`<span class="nav-badge">${cartCount>99?'99+':cartCount}</span>`:''}${(scr==='delHome' && jobCount>0)?`<span class="nav-badge">${jobCount>99?'99+':jobCount}</span>`:''}${(scr==='bizOrders' && bookingCount>0)?`<span class="nav-badge">${bookingCount>99?'99+':bookingCount}</span>`:''}</span><span class="navlbl">${label}</span></button>
   `).join('');
   return `<div class="bottomnav ${role==='customer'?'compact':''}"><div class="glass bar"><button class="nav-brand" aria-label="Maarukeytu home" onclick="goHomeFromLogo()"><span class="site-logo-mark">${BRAND_MARK_SVG}</span><span class="site-logo-word">Maarukeytu</span></button>${tabs}</div></div>`;
 }
@@ -6538,6 +6553,7 @@ function wrapShell(role, active, contentHTML, extra=''){
     ${site ? siteHeaderHTML(active) : ''}
     <main>${contentHTML}</main>
     ${site ? siteFooterHTML() : bottomNav(role, active)}
+    ${role==='customer' && !site ? phonePanelsHTML() : ''}
     ${extra}
     ${sheetHTML()}
   `;
@@ -11074,6 +11090,31 @@ function deskPanelHTML(){
     <div class="rp-body" id="rpBody" onscroll="_rpScroll=this.scrollTop">${body}</div>
   </aside>`;
 }
+// Phones / tablets: the same two panels slide in over the page. The round
+// Categories button opens the left one; Favs / Cart / Orders in the bottom
+// bar open the right one. Tapping the dimmed page closes them. Picking a
+// subcategory (or opening an item, an order, checkout...) closes the panel,
+// since the screen can't show both; the open category is remembered.
+function phonePanelsHTML(){
+  if(!state.deskCatsOpen && !state.deskPanel) return '';
+  return `<div class="side-backdrop" onclick="closeSidePanels()"></div>${deskCatSideHTML()}${deskPanelHTML()}`;
+}
+function closeSidePanels(){ state.deskCatsOpen = false; state.deskPanel = null; render(); }
+const NAV_PANEL = { custFavourites:'saved', custCart:'cart', custOrders:'orders' };
+function navTap(scr){
+  if(state.role==='customer' && !isDesktop() && NAV_PANEL[scr]){ state.deskCatsOpen = false; toggleDeskPanel(NAV_PANEL[scr]); return; }
+  state.deskPanel = null; state.deskCatsOpen = isDesktop() ? state.deskCatsOpen : false;
+  go(scr);
+}
+// On phones a tap that leaves the panel (an item, an order, checkout, a menu
+// link) closes it first; tabs, quantity buttons, remove and close don't.
+document.addEventListener('click', e=>{
+  if(isDesktop() || !state.deskPanel) return;
+  const b = e.target.closest && e.target.closest('.desk-panel button, .desk-panel a');
+  if(!b || b.closest('.rp-tabs, .rp-qty') || b.classList.contains('rp-x') || b.classList.contains('rp-close')) return;
+  if(/toggleDeskPanel\('orders'\)/.test(b.getAttribute('onclick')||'')) return;
+  state.deskPanel = null;
+}, true);
 // ===== PC category panel with subcategories (2026-12-01) =====
 // "All categories" on the PC site opens a panel docked on the left of the
 // screen. It stays open (scrolling, clicking elsewhere and moving between
@@ -11145,12 +11186,13 @@ function deskCatSideHTML(){
 function deskCatToggle(c){
   const opening = state.deskCatExpanded !== c;
   state.deskCatExpanded = opening ? c : null;
-  if(opening) deskPickSubcat(c, ''); else render();
+  if(opening && isDesktop()) deskPickSubcat(c, ''); else render();
 }
 function deskPickSubcat(c, sc){
   state.homeCategory = c; state.homeSubcat = sc || '';
+  if(!isDesktop()) state.deskCatsOpen = false;   // phones: show the results
   if(state.screen!=='custHome') go('custHome'); else render();
-  const g = document.getElementById('deskGrid'); if(g) g.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
+  const g = document.getElementById('deskGrid') || (!isDesktop() && document.querySelector('.home-hero ~ div .section')); if(g) g.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
 }
 function homeFilteredItems(){
   const q = (state.homeSearch||'').trim().toLowerCase();
@@ -11672,7 +11714,7 @@ function homeSearchRowHTML(where='hero'){
       <input id="${inputId}" type="search" enterkeyhint="search" placeholder="Search items or stores" aria-label="Search items or stores" value="${escapeAttr(state.homeSearch||'')}" oninput="updateHomeSearch(this.value, '${inputId}')" onkeydown="if(event.key==='Enter') this.blur()">
       ${state.homeSearch ? `<button type="button" class="hs-clear" aria-label="Clear search" onclick="updateHomeSearch('', '${inputId}')">✕</button>` : ''}
     </div>
-    <button class="switcher-pill accent cat-open-btn ${state.homeCategory!=='All'?'on':''}" aria-haspopup="listbox" aria-expanded="${state.catDropOpen===where}" onclick="event.stopPropagation(); toggleCatDrop('${where}')" aria-label="${state.homeCategory!=='All' ? 'Category: '+escapeAttr(state.homeCategory)+'. Change category' : 'All categories'}">
+    <button class="switcher-pill accent cat-open-btn ${state.homeCategory!=='All'?'on':''}" aria-haspopup="listbox" aria-expanded="${!!state.deskCatsOpen}" onclick="event.stopPropagation(); toggleDeskCats(event)" aria-label="${state.homeCategory!=='All' ? 'Category: '+escapeAttr(state.homeCategory)+'. Change category' : 'All categories'}">
       <span class="sw-ic" aria-hidden="true">${state.homeCategory!=='All' ? categoryIcon(state.homeCategory) : ICON_GRID}</span>
       <span class="cob-txt">${state.homeCategory!=='All' ? escapeAttr(state.homeCategory) : 'Categories'}</span>
       <span class="switcher-caret" aria-hidden="true" style="${state.catDropOpen===where?'transform:rotate(180deg);':''}">${ICON_CHEVRON_DOWN}</span>
@@ -12446,7 +12488,7 @@ function renderCustHome(){
       ${homeScreenTipHTML()}
       ${addressPromptHTML()}
       <div class="cat-bar${state.homeCategory!=='All' ? '' : ' empty'}">
-        ${state.homeCategory!=='All' ? `<button class="cat-chip" onclick="setHomeCategory('All')" aria-label="Clear ${escapeAttr(state.homeCategory)} filter">${categoryIcon(state.homeCategory)} ${escapeAttr(state.homeCategory)} <span aria-hidden="true">✕</span></button>` : ''}
+        ${state.homeCategory!=='All' ? `<button class="cat-chip" onclick="setHomeCategory('All')" aria-label="Clear ${escapeAttr(state.homeCategory)} filter">${categoryIcon(state.homeCategory)} ${escapeAttr(state.homeCategory)}${state.homeSubcat?` · ${escapeAttr(state.homeSubcat)}`:''} <span aria-hidden="true">✕</span></button>` : ''}
       </div>
       ${state.homeListingType==='rental' ? rentalSectionsHTML(filtered) : `
       ${featured.length ? `
@@ -12482,7 +12524,7 @@ function isDesktop(){ return !!(window.matchMedia && window.matchMedia('(min-wid
 if(DESK_MQ){ const onDeskChange = ()=>{ try{ render(); }catch(e){} }; DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', onDeskChange) : DESK_MQ.addListener(onDeskChange); }
 function deskCartCount(){ return (sb && !state.authed) ? 0 : Object.values(state.cart||{}).reduce((a,b)=>a+b,0); }
 function deskSearch(v){ if(state.screen!=='custHome'){ state.screen='custHome'; } updateHomeSearch(v); }
-function deskPickCategory(c){ state.homeCategory = c; state.homeSubcat = ''; if(c==='All') state.deskCatExpanded = null; if(state.screen!=='custHome') state.screen='custHome'; render(); const g=document.getElementById('deskGrid'); if(g && c!=='All') g.scrollIntoView({behavior:'smooth', block:'start'}); }
+function deskPickCategory(c){ state.homeCategory = c; state.homeSubcat = ''; if(c==='All') state.deskCatExpanded = null; if(!isDesktop()) state.deskCatsOpen = false; if(state.screen!=='custHome') state.screen='custHome'; render(); const g=document.getElementById('deskGrid'); if(g && c!=='All') g.scrollIntoView({behavior:'smooth', block:'start'}); }
 function deskListing(t){ state.screen='custHome'; setHomeListingType(t); }
 function deskScrollTo(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
 function siteHeaderHTML(active){

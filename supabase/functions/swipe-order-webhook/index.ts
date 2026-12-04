@@ -8,12 +8,12 @@
 // call came from that store's Swipe client; the query value alone grants
 // nothing.
 //
-// Fees (keep in sync with SWIPE_FEES in index.html):
-//   platform_fee     = 5% of the order total (Maldexpress's cut)
+// Fees (keep in sync with PLATFORM_FEE_FLAT / SWIPE_FEES in index.html):
+//   platform_fee     = a fixed MVR 5 per paid order (never more than the store receives)
 //   swipe_fee        = 1% of the total (Swipe's charge, already taken from
-//                      the store's wallet), split 1:1 with Maldexpress
-//   platform_fee_due = platform_fee - swipe_fee / 2  (what the store owes)
-// Rates can be overridden with PLATFORM_FEE_RATE / SWIPE_FEE_RATE secrets.
+//                      the store's wallet; the store bears all of it)
+//   platform_fee_due = platform_fee  (what the store owes)
+// Can be overridden with PLATFORM_FEE_FLAT / SWIPE_FEE_RATE secrets.
 //
 // Deploy with JWT verification off (Swipe sends no Supabase token):
 //   supabase functions deploy swipe-order-webhook --no-verify-jwt
@@ -21,7 +21,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const PLATFORM_FEE_RATE = Number(Deno.env.get("PLATFORM_FEE_RATE") ?? "0.05");
+const PLATFORM_FEE_FLAT = Number(Deno.env.get("PLATFORM_FEE_FLAT") ?? "5");
 const SWIPE_FEE_RATE = Number(Deno.env.get("SWIPE_FEE_RATE") ?? "0.01");
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -106,8 +106,8 @@ Deno.serve(async (req) => {
     }
 
     const swipeFee = round2(total * SWIPE_FEE_RATE);
-    const platformFee = round2(total * PLATFORM_FEE_RATE);
-    const platformFeeDue = round2(platformFee - swipeFee / 2);
+    const platformFee = round2(Math.min(PLATFORM_FEE_FLAT, Math.max(0, total - swipeFee)));
+    const platformFeeDue = platformFee;
 
     const { error: updErr } = await admin
       .from("orders")

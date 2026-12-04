@@ -3766,10 +3766,9 @@ grant execute on function set_default_address(text, text) to authenticated;
 -- order to a rider until it's paid. Cash on delivery and bank transfer are
 -- no longer offered for Buy now orders; rentals and auctions are unchanged.
 --
--- Fees: Maarukeytu takes 5% of each order total. Swipe's 1% charge is
--- split 1:1 between the store and Maarukeytu. Money lands in the store's
--- wallet minus Swipe's 1%, so the store owes Maarukeytu
--- platform_fee - swipe_fee/2 (4.5% of the total). Recorded per order in
+-- Fees (changed 2026-12-04): Maarukeytu takes a fixed MVR 5 per paid
+-- order. Money lands in the store's wallet minus Swipe's 1%, which the
+-- store bears in full, so the store owes Maarukeytu MVR 5. Recorded per order in
 -- platform_fee_due and cleared by an admin with settle_platform_fees().
 -- =========================================================================
 
@@ -4442,15 +4441,20 @@ function contactHTML(phone, who){
 // Flow: placed (awaiting_approval) -> store approves (awaiting_swipe) or
 // declines -> customer pays on the store's own Swipe link -> paid (set by
 // the swipe-order-webhook edge function, which also records the fees).
-// Fees: Maarukeytu takes 5% of the total; Swipe's 1% charge is split 1:1
-// between the store and Maarukeytu. Keep in sync with swipe-order-webhook.
-const SWIPE_FEES = { platformRate: 0.05, swipeRate: 0.01 };
+// Fees (2026-12-04): Maarukeytu takes a fixed MVR 5 per paid order
+// (PLATFORM_FEE_FLAT, never more than the store receives), by Swipe or bank
+// transfer. Swipe's 1% charge is taken by Swipe from the store's payment, so
+// the store bears all of it. Keep in sync with swipe-order-webhook and
+// approve_order_payment (2026-12-04_flat_platform_fee.sql).
+const PLATFORM_FEE_FLAT = 5;
+const SWIPE_FEES = { swipeRate: 0.01 };
 const round2 = n => Math.round(n*100)/100;
+function platformFeeFor(total, swipeFee=0){ return round2(Math.min(PLATFORM_FEE_FLAT, Math.max(0, (Number(total)||0) - (Number(swipeFee)||0)))); }
 function swipeFeeBreakdown(o){
   const total = Number(o.total)||0;
   const swipeFee = o.swipeFee!=null ? o.swipeFee : round2(total*SWIPE_FEES.swipeRate);
-  const platformFee = o.platformFee!=null ? o.platformFee : round2(total*SWIPE_FEES.platformRate);
-  const due = o.platformFeeDue!=null ? o.platformFeeDue : round2(platformFee - swipeFee/2);
+  const platformFee = o.platformFee!=null ? o.platformFee : platformFeeFor(total, swipeFee);
+  const due = o.platformFeeDue!=null ? o.platformFeeDue : platformFee;
   return { total, swipeFee, platformFee, due, keep: round2(total - swipeFee - due) };
 }
 // The local preview (no Supabase configured) simulates the server steps so
@@ -4468,7 +4472,6 @@ function bizHasBankAccount(biz){ return !!(biz && String(biz.accountNumber||'').
 function swipeLive(){ return SWIPE_PREVIEW || !!(DB.settings && DB.settings.swipeEnabled); }
 function bizTakesSwipe(biz){ return !!(biz && biz.swipeConnected && swipeLive()); }
 function bizCanTakeOrders(biz){ return !!(biz && (bizTakesSwipe(biz) || bizHasBankAccount(biz))); }
-const TRANSFER_FEE_RATE = 0.05;   // Maarukeytu fee on Buy now bank-transfer orders (no Swipe charge to split)
 let _ckPay = {};                  // checkout: chosen payment per store id
 function ckPayFor(biz){ if(!bizTakesSwipe(biz)) return 'transfer'; if(!bizHasBankAccount(biz)) return 'swipe'; return _ckPay[biz.id] || 'swipe'; }
 function setCkPay(bizId, m){ _ckPay[bizId] = m; refreshCheckoutCards(); }
@@ -4513,11 +4516,11 @@ function orderApprovalHTML(o){
 }
 function transferFeeRowsHTML(o){
   const total = Number(o.total)||0;
-  const due = o.platformFeeDue!=null ? o.platformFeeDue : round2(total*TRANSFER_FEE_RATE);
+  const due = o.platformFeeDue!=null ? o.platformFeeDue : platformFeeFor(total);
   return `
   <div class="glass card tight fee-card" style="margin-top:10px;">
     <div class="row between"><span class="muted">Customer paid by transfer</span><span>${money(total)}</span></div>
-    <div class="row between"><span class="muted">Maarukeytu fee (5%)</span><span>−${money(due)}</span></div>
+    <div class="row between"><span class="muted">Maarukeytu fee</span><span>−${money(due)}</span></div>
     <div class="divider" style="margin:8px 0;"></div>
     <div class="row between"><strong>You keep</strong><strong>${money(round2(total-due))}</strong></div>
     <p class="muted" style="font-size:.8em; margin-top:6px;">${o.feeSettledAt ? 'Maarukeytu fee settled ✓' : `You owe Maarukeytu ${money(due)} for this order.`}</p>
@@ -4593,7 +4596,7 @@ function sheetConnectSwipe(){
     <div class="lbl">In Swipe, set your webhook URL to</div>
     <div class="val" style="font-size:.86em; font-weight:700; word-break:break-all;"><span class="copy-num" onclick="copyText('${hook}')">${hook}</span></div>
   </div>
-  <p class="muted" style="font-size:.82em; margin-bottom:14px;">Maarukeytu keeps 5% of each order. Swipe's 1% charge is split equally between you and Maarukeytu, so you keep 94.5%.</p>
+  <p class="muted" style="font-size:.82em; margin-bottom:14px;">Maarukeytu's fee is MVR 5 per paid order. Swipe takes its 1% charge from each payment.</p>
   <button class="btn btn-primary" onclick="saveSwipeAccount()">Save Swipe details</button>`;
 }
 function copyText(s){
@@ -4606,7 +4609,7 @@ function swipeFeeRowsHTML(o){
   <div class="glass card tight fee-card" style="margin-top:10px;">
     <div class="row between"><span class="muted">Customer paid</span><span>${money(f.total)}</span></div>
     <div class="row between"><span class="muted">Swipe charge (1%, taken by Swipe)</span><span>−${money(f.swipeFee)}</span></div>
-    <div class="row between"><span class="muted">Maarukeytu fee (5%, less half the Swipe charge)</span><span>−${money(f.due)}</span></div>
+    <div class="row between"><span class="muted">Maarukeytu fee</span><span>−${money(f.due)}</span></div>
     <div class="divider" style="margin:8px 0;"></div>
     <div class="row between"><strong>You keep</strong><strong>${money(f.keep)}</strong></div>
     <p class="muted" style="font-size:.8em; margin-top:6px;">${o.feeSettledAt ? 'Maarukeytu fee settled ✓' : `You owe Maarukeytu ${money(f.due)} for this order.`}</p>

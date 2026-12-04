@@ -2482,6 +2482,30 @@
     .sheet.glass.auth-sheet{grid-template-rows:minmax(0, 1fr);}
     .auth-form{min-height:0; padding-bottom:40px !important;}
   }
+
+  /* Monthly bills (2026-12-04) */
+  .bill-notice, .bill-row{display:flex; align-items:center; gap:12px; width:100%; text-align:left; margin-bottom:10px; cursor:pointer; font:inherit; color:inherit;}
+  .bill-notice{border:1px solid color-mix(in srgb, var(--gold) 55%, transparent);}
+  .bill-notice.late{border-color:color-mix(in srgb, var(--red) 45%, transparent);}
+  .bill-notice .bn-ic{font-size:1.5em;}
+  .bn-t{display:flex; flex-direction:column; gap:2px; flex:1; min-width:0;}
+  .bn-t small{color:var(--ink-600); font-size:.84em;}
+  .bill-notice.late .bn-t small{color:var(--red);}
+  .bill-amt{font-weight:700; white-space:nowrap;}
+  .bill-doc{background:var(--surface, #fff); border-radius:16px; padding:16px; box-shadow:inset 0 0 0 1px rgba(138,101,18,.15); font-size:.92em;}
+  .bd-head{display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--gold); padding-bottom:10px; margin-bottom:12px;}
+  .bd-brand{font-family:'Poiret One', var(--display); font-size:1.5em; font-weight:700;}
+  .bd-sub, .bd-no div{color:var(--lagoon-700); font-size:.72em; letter-spacing:.12em; text-transform:uppercase;}
+  .bd-no{text-align:right;}
+  .bd-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;}
+  .bd-grid span{display:block; color:var(--ink-600); font-size:.8em;}
+  .bd-table{width:100%; border-collapse:collapse; font-size:.92em;}
+  .bd-table th, .bd-table td{padding:6px 4px; border-bottom:1px solid rgba(138,101,18,.15); text-align:left;}
+  .bd-table th{font-size:.76em; color:var(--ink-600); text-transform:uppercase; letter-spacing:.06em; font-weight:600;}
+  .bd-table .r{text-align:right;}
+  .bd-total td{font-weight:700; font-size:1.1em; border-bottom:none; border-top:2px solid var(--ink-900);}
+  .bd-pay{margin-top:14px; padding:12px; border-radius:12px; background:var(--sand-2, #F6EFDD); display:grid; gap:4px;}
+  .bd-note{color:var(--ink-600); font-size:.78em; margin-top:10px;}
 </style>
 </head>
 <body>
@@ -4221,7 +4245,7 @@ function fromDbRow(part, r){
     swipeReference:r.swipe_reference||null, swipePaymentLink:r.swipe_payment_link||null, paidAt:r.paid_at?new Date(r.paid_at).getTime():null,
     swipeFee:r.swipe_fee!=null?Number(r.swipe_fee):null, platformFee:r.platform_fee!=null?Number(r.platform_fee):null,
     platformFeeDue:r.platform_fee_due!=null?Number(r.platform_fee_due):null, feeSettledAt:r.fee_settled_at?new Date(r.fee_settled_at).getTime():null,
-    originIsland:r.origin_island||null, destIsland:r.dest_island||null, route:r.route||null , cancelledAt: r.cancelled_at ? new Date(r.cancelled_at).getTime() : null };
+    originIsland:r.origin_island||null, destIsland:r.dest_island||null, route:r.route||null , billId:r.bill_id||null, cancelledAt: r.cancelled_at ? new Date(r.cancelled_at).getTime() : null };
   if(part==='proRequests') return { id:r.id, businessId:r.business_id, paymentMethod:r.payment_method, status:r.status, amount:Number(r.amount), slipDataUrl:r.slip_url, swipeReference:r.swipe_reference, swipePaymentLink:r.swipe_payment_link, createdAt:new Date(r.created_at).getTime(), resolvedAt:r.resolved_at?new Date(r.resolved_at).getTime():null, resolvedBy:r.resolved_by };
   if(part==='auctions') return { id:r.id, itemId:r.item_id, businessId:r.business_id, startingPrice:Number(r.starting_price), bidIncrement:Number(r.bid_increment), startTime:new Date(r.start_time).getTime(), endTime:new Date(r.end_time).getTime(), currentHighestBid:r.current_highest_bid!=null?Number(r.current_highest_bid):null, currentHighestBidder:r.current_highest_bidder, bidCount:Number(r.bid_count||0), status:r.status, orderId:r.order_id };
   if(part==='bookings') return { id:r.id, itemId:r.item_id, itemName:r.item_name, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone||'', requestedDate:r.requested_date, days:Number(r.days||1), note:r.note||'', status:r.status||'pending', bookingCharge:r.booking_charge!=null?Number(r.booking_charge):null, chargeStatus:r.charge_status||null, slipDataUrl:r.slip_url||null, slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null, createdAt:new Date(r.created_at).getTime(), decidedAt:r.decided_at?new Date(r.decided_at).getTime():null };
@@ -4260,7 +4284,7 @@ async function loadDB(opts){
       cc: selectAll('custom_categories', 'name'), au: selectAll('auction_listings'), d: selectAll('delivery_persons'),
       fr: selectAll('featured_requests'),
       o: selectAll('orders'), pr: selectAll('pro_upgrade_requests'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
-      cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(),
+      cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(), bills: loadStoreBills(),
     };
     Object.values(q).forEach(pr=>Promise.resolve(pr).catch(()=>{}));   // no unhandled rejections while stage 1 runs
     // Promise.all only rejects on a thrown/network-level failure - a query that
@@ -4302,7 +4326,7 @@ async function loadDB(opts){
     // Home only needs the first batch, and needAllItems() fetches the rest the
     // moment something needs it (search, a category, a store, the cart, PC...).
     if(_itemsPartial && fullCatalogueNeeded()) needAllItems();
-    const [o,pr,bk,bd,cr,ad] = await Promise.all([q.o,q.pr,q.bk,q.bd,q.cr,q.ad,q.banks]);
+    const [o,pr,bk,bd,cr,ad] = await Promise.all([q.o,q.pr,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills]);
     reportFailed([['orders',o],['pro upgrade requests',pr],['rental bookings',bk],['auction bids',bd],['category requests',cr],['addresses',ad]]);
     DB.orders = await Promise.all((o.data||[]).map(async r=>{ const ord=fromDbRow('orders',r); await decryptOrderRow(ord, r); return ord; }));
     DB.orders.sort((a,b2)=>b2.createdAt-a.createdAt);
@@ -5936,14 +5960,17 @@ function adminBusinessesTab(list){
 // What each store owes Maarukeytu from paid Swipe orders (5% less half of
 // Swipe's 1% charge), with a button to record that the store has paid it.
 function adminFeesTab(){
+  return adminBillsHTML() + adminFeesByStoreHTML();
+}
+function adminFeesByStoreHTML(){
   const byStore = {};
   DB.orders.filter(o=>o.platformFeeDue!=null).forEach(o=>{
     const s = byStore[o.businessId] || (byStore[o.businessId] = { due:0, settled:0, orders:0 });
     if(o.feeSettledAt) s.settled += o.platformFeeDue; else { s.due += o.platformFeeDue; s.orders++; }
   });
   const rows = Object.entries(byStore).sort((a,b)=>b[1].due-a[1].due);
-  if(!rows.length) return `<div class="empty"><span class="ic">💸</span>No Swipe order fees yet</div>`;
-  return rows.map(([bizId,s])=>{
+  if(!rows.length) return `<div class="section-head" style="margin-top:18px;"><h2>Fees by store</h2></div><div class="empty"><span class="ic">💸</span>No order fees yet</div>`;
+  return `<div class="section-head" style="margin-top:18px;"><h2>Fees by store</h2></div>` + rows.map(([bizId,s])=>{
     const biz = DB.businesses.find(b=>b.id===bizId);
     return `
     <div class="glass card" style="margin-bottom:10px;">
@@ -5959,7 +5986,125 @@ async function adminSettleFees(bizId){
   if(error){ toast('Failed: '+error.message,'bad'); return; }
   const now = Date.now();
   (data||[]).forEach(r=>{ const o = DB.orders.find(x=>x.id===r.id); if(o) o.feeSettledAt = now; });
+  (DB.bills||[]).forEach(b=>{ if(b.businessId===bizId && b.status==='unpaid'){ b.status='paid'; b.paidAt=now; } });
   toast('Fees marked as received'); render();
+}
+// ---------- Monthly bills (store_bills, 2026-12-04) ----------
+// At 00:10 on the 1st (Maldives time) the server's issue_store_bills_job()
+// puts each store's unpaid fees from before that month into one bill, due on
+// the 10th. Stores see it on their home and in Payouts (print / save as PDF);
+// the admin marks it paid here, which settles its orders.
+DB.bills = DB.bills || [];
+function billFromRow(r){ return { id:r.id, number:r.number, businessId:r.business_id, periodStart:r.period_start, periodEnd:r.period_end, orderIds:r.order_ids||[], orderCount:Number(r.order_count||0), salesTotal:Number(r.sales_total||0), feeTotal:Number(r.fee_total||0), issuedAt:new Date(r.issued_at).getTime(), dueDate:r.due_date, status:r.status, paidAt:r.paid_at?new Date(r.paid_at).getTime():null }; }
+async function loadStoreBills(){
+  if(!sb || !state.authed) return;
+  const { data, error } = await sb.from('store_bills').select('*').order('period_start', { ascending:false });
+  if(error){ console.error('loadStoreBills:', error); return; }
+  DB.bills = (data||[]).map(billFromRow);
+}
+function billMonth(b){ const d = new Date(b.periodStart+'T00:00:00'); return d.toLocaleDateString('en-GB', { month:'long', year:'numeric' }); }
+function billDue(b){ return new Date(b.dueDate+'T00:00:00').toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }); }
+function billOverdue(b){ return b.status==='unpaid' && new Date(b.dueDate+'T23:59:59') < new Date(); }
+function billPillHTML(b){ return b.status==='paid' ? `<span class="status-pill ok">Paid</span>` : billOverdue(b) ? `<span class="status-pill bad">Overdue</span>` : `<span class="status-pill wait">Unpaid</span>`; }
+function storeBillsOf(biz){ return (DB.bills||[]).filter(b=>biz && b.businessId===biz.id); }
+function billNoticeHTML(biz){
+  const open = storeBillsOf(biz).filter(b=>b.status==='unpaid');
+  if(!open.length) return '';
+  const total = round2(open.reduce((a,b)=>a+b.feeTotal,0)), b = open[0], late = open.some(billOverdue);
+  return `<button class="glass card tight bill-notice${late?' late':''}" onclick="openSheet('storeBill','${b.id}')">
+    <span class="bn-ic" aria-hidden="true">🧾</span>
+    <span class="bn-t"><strong>${open.length>1 ? `${open.length} bills to pay · ${money(total)}` : `Your ${billMonth(b)} bill · ${money(b.feeTotal)}`}</strong><small>${late ? 'Overdue. Please pay Maarukeytu now' : `Due ${billDue(b)}`}</small></span>
+    <span class="adm-chev" aria-hidden="true">›</span></button>`;
+}
+function billsSectionHTML(biz){
+  const bills = storeBillsOf(biz);
+  if(!bills.length) return '';
+  return `<div class="section" style="margin-top:18px;">
+    <div class="section-head"><h2>Monthly bills</h2></div>
+    ${bills.map(b=>`<button class="glass card tight bill-row" onclick="openSheet('storeBill','${b.id}')">
+      <span class="bn-t"><strong>${billMonth(b)}</strong><small>${b.number} · ${b.orderCount} order${b.orderCount===1?'':'s'} · ${b.status==='paid'?'Paid':'Due '+billDue(b)}</small></span>
+      <span class="bill-amt">${money(b.feeTotal)}</span>${billPillHTML(b)}</button>`).join('')}
+  </div>`;
+}
+// The bill itself, also used for printing (billDocHTML).
+function billDocHTML(b){
+  const biz = DB.businesses.find(x=>x.id===b.businessId) || {};
+  const st = DB.settings || {};
+  const t = escapeAttr;
+  const lines = b.orderIds.map(id=>{ const o = DB.orders.find(x=>x.id===id); return { id, date: o ? fmtDateShort(new Date(o.paidAt||o.createdAt).toISOString().slice(0,10)) : '', total: o ? o.total : null, fee: o ? o.platformFeeDue : null }; });
+  return `<div class="bill-doc">
+    <div class="bd-head"><div><div class="bd-brand">Maarukeytu.app</div><div class="bd-sub">by Worldives</div></div><div class="bd-no"><div>Bill</div><strong>${t(b.number)}</strong></div></div>
+    <div class="bd-grid">
+      <div><span>Billed to</span><strong>${t(biz.name||'Store')}</strong></div>
+      <div><span>For</span><strong>${billMonth(b)}</strong></div>
+      <div><span>Issued</span><strong>${new Date(b.issuedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</strong></div>
+      <div><span>Due</span><strong>${billDue(b)}</strong></div>
+    </div>
+    <table class="bd-table"><thead><tr><th>Order</th><th>Paid</th><th class="r">Order total</th><th class="r">Fee (1%)</th></tr></thead><tbody>
+      ${lines.map(l=>`<tr><td>#${t(l.id.slice(-5).toUpperCase())}</td><td>${l.date}</td><td class="r">${l.total!=null?money(l.total):''}</td><td class="r">${l.fee!=null?money(l.fee):''}</td></tr>`).join('')}
+    </tbody><tfoot>
+      <tr><td colspan="2">${b.orderCount} paid order${b.orderCount===1?'':'s'}</td><td class="r">${money(b.salesTotal)}</td><td class="r"></td></tr>
+      <tr class="bd-total"><td colspan="3">Amount due to Maarukeytu</td><td class="r">${money(b.feeTotal)}</td></tr>
+    </tfoot></table>
+    <div class="bd-pay">${b.status==='paid' ? `<strong>Paid${b.paidAt?' on '+new Date(b.paidAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}. Thank you.</strong>` :
+      String(st.bankAccountNumber||'').trim() ? `<span>Pay by bank transfer to</span><strong>${t(st.bankAccountName||'Maarukeytu')} · ${t(st.bankAccountNumber)}</strong><span>Use <b>${t(b.number)}</b> as the reference.</span>` : `<span>Ask Live support how to pay this bill.</span>`}</div>
+    <p class="bd-note">Customers paid your store directly by Swipe or bank transfer. Maarukeytu's fee is 1% of each paid order; Swipe's own 1% charge was taken by Swipe.</p>
+  </div>`;
+}
+function sheetStoreBill(){
+  const b = (DB.bills||[]).find(x=>x.id===state.sheetData); if(!b) return '<p class="muted">Bill not found.</p>';
+  const biz = DB.businesses.find(x=>x.id===b.businessId) || {};
+  return `<h2>${billMonth(b)} bill</h2><div style="margin:-6px 0 12px;">${billPillHTML(b)}</div>
+    ${billDocHTML(b)}
+    <div class="row" style="gap:8px; margin-top:14px; flex-wrap:wrap;">
+      ${b.status==='unpaid' && !isAdminView() ? `<button class="btn btn-primary" style="flex:2;" onclick="openNewTicket(${escapeAttr(JSON.stringify({ topic:'payment', subject:'Bill '+b.number+' paid', body:'I transferred '+money(b.feeTotal)+' for bill '+b.number+' ('+billMonth(b)+'). Store: '+(biz.name||'') }))})">I've paid. Tell Maarukeytu</button>` : ''}
+      ${b.status==='unpaid' && isAdminView() ? `<button class="btn btn-primary" style="flex:2;" onclick="adminMarkBillPaid('${b.id}')">Mark ${money(b.feeTotal)} received</button>` : ''}
+      <button class="btn btn-outline" style="flex:1;" onclick="printBill('${b.id}')">Print / Save PDF</button>
+    </div>`;
+}
+function isAdminView(){ return !!state.adminMode; }
+// Prints just the bill (Save as PDF from the print dialog) in a hidden frame.
+function printBill(id){
+  const b = (DB.bills||[]).find(x=>x.id===id); if(!b) return;
+  const css = `body{font-family:Manrope,system-ui,sans-serif;color:#2A1F0A;margin:32px;font-size:13px}
+  .bd-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #C9962E;padding-bottom:12px;margin-bottom:16px}
+  .bd-brand{font-size:22px;font-weight:700}.bd-sub{color:#6E500E;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  .bd-no{text-align:right}.bd-no div{color:#6E500E;font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+  .bd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.bd-grid span{display:block;color:#6b5a3a;font-size:11px}
+  table{width:100%;border-collapse:collapse}th,td{padding:6px 4px;border-bottom:1px solid #eadfc6;text-align:left}.r{text-align:right}
+  th{font-size:11px;color:#6b5a3a;text-transform:uppercase;letter-spacing:.06em}.bd-total td{font-weight:700;font-size:15px;border-bottom:none;border-top:2px solid #2A1F0A}
+  .bd-pay{margin-top:18px;padding:12px;border:1px solid #eadfc6;border-radius:10px;display:grid;gap:4px}.bd-note{color:#6b5a3a;font-size:11px;margin-top:14px}`;
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  f.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeAttr(b.number)}</title><style>${css}</style></head><body>${billDocHTML(b)}</body></html>`;
+  f.onload = ()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(_){ toast("Couldn't open printing on this device",'bad'); } setTimeout(()=>f.remove(), 60000); };
+  document.body.appendChild(f);
+}
+function adminBillsHTML(){
+  const bills = (DB.bills||[]).slice().sort((a,b)=>(a.status===b.status?0:a.status==='unpaid'?-1:1) || b.periodStart.localeCompare(a.periodStart));
+  const open = bills.filter(b=>b.status==='unpaid');
+  return `<div class="section-head"><h2>Monthly bills</h2><button class="link-btn" onclick="adminIssueBills()">Issue now</button></div>
+    <p class="muted" style="font-size:.84em; margin:-4px 0 10px;">Sent to every store at 00:10 on the 1st for the month before, due on the 10th.${open.length?` ${open.length} unpaid · ${money(round2(open.reduce((a,b)=>a+b.feeTotal,0)))}`:''}</p>
+    ${bills.length ? bills.map(b=>{ const biz = DB.businesses.find(x=>x.id===b.businessId);
+      return `<button class="glass card tight bill-row" onclick="openSheet('storeBill','${b.id}')">
+        <span class="bn-t"><strong>${escapeAttr(biz?biz.name:'Store')} · ${billMonth(b)}</strong><small>${b.number} · ${b.orderCount} order${b.orderCount===1?'':'s'} · due ${billDue(b)}</small></span>
+        <span class="bill-amt">${money(b.feeTotal)}</span>${billPillHTML(b)}</button>`; }).join('') : `<div class="empty"><span class="ic">🧾</span>No bills yet. The first ones go out on the 1st</div>`}`;
+}
+async function adminIssueBills(){
+  if(!requireOnline()) return;
+  const { data, error } = await sb.rpc('admin_issue_store_bills');
+  if(error){ toast('Failed: '+error.message,'bad'); return; }
+  await loadStoreBills();
+  const { data: o } = await selectAll('orders'); if(o) DB.orders = await Promise.all(o.map(async r=>{ const ord=fromDbRow('orders',r); await decryptOrderRow(ord, r); return ord; }));
+  toast(data ? `${data} bill${data===1?'':'s'} issued` : 'No new bills: nothing unbilled from before this month'); render();
+}
+async function adminMarkBillPaid(id){
+  if(!requireOnline()) return;
+  const { data, error } = await sb.rpc('admin_mark_bill_paid', { p_bill_id: id });
+  if(error){ toast('Failed: '+error.message,'bad'); return; }
+  const b = (DB.bills||[]).find(x=>x.id===id);
+  if(b && data && data.length){ Object.assign(b, billFromRow(data[0])); const now = Date.now(); DB.orders.forEach(o=>{ if(o.billId===id && !o.feeSettledAt) o.feeSettledAt = now; }); }
+  closeSheet(); toast('Bill marked as paid'); render();
 }
 function adminBankRequestsTab(list){
   return list.length ? list.map(r=>{
@@ -6803,6 +6948,7 @@ function sheetHTML(){
   else if(state.sheet==='uploadSlip') body = sheetUploadSlip();
   else if(state.sheet==='cancelOrder') body = sheetCancelOrder();
   else if(state.sheet==='custEditAddress') body = sheetCustEditAddress();
+  else if(state.sheet==='storeBill') body = sheetStoreBill();
   else if(state.sheet==='deliverUnpaid') body = sheetDeliverUnpaid();
   else if(state.sheet==='unpaidBlock') body = `<h2>Pay first</h2>${unpaidBlockHTML(DB.orders.find(x=>x.id===state.sheetData) || unpaidDeliveredOrder())}`;
   else if(state.sheet==='adminDeleteItems') body = sheetAdminDeleteItems();
@@ -7585,6 +7731,7 @@ function renderBizHome(biz,t){
     ${topbar(`<span class="store-head">${storeLogoHTML(biz, 34)}<span>${escapeAttr(biz.name)}</span></span>`, biz.category, {badge})}
     <div style="padding:4px 0 0;">
       ${bizHasBank(biz) ? '' : bankNeededCardHTML('store')}
+      ${billNoticeHTML(biz)}
       ${trialBanner}
       <div class="biz-quick">
         <button class="bq" onclick="openShare('store','${biz.id}')"><span class="bq-ic" aria-hidden="true">${ICON_SHARE}</span><span class="bq-t"><strong>Share your store</strong><small>WhatsApp, Viber, Instagram…</small></span></button>
@@ -7605,12 +7752,12 @@ function renderBizHome(biz,t){
           <div class="row between"><span class="muted">Status</span><span class="status-pill ok">Connected</span></div>
           <div class="divider"></div>
           <div class="row between"><span class="muted">Fees due to Maarukeytu</span><strong>${money(feesDue)}</strong></div>
-          <p class="muted" style="font-size:.8em; margin-top:10px;">Customers pay you by bank transfer or Swipe. Maarukeytu keeps 5% of each order, and Swipe's 1% charge is split equally, so you keep 94.5%.</p>
+          <p class="muted" style="font-size:.8em; margin-top:10px;">Customers pay you by bank transfer or Swipe. Maarukeytu keeps 1% of each paid order and Swipe takes its own 1%, so you keep 98% (99% on bank transfers). You get one bill for Maarukeytu's fee each month.</p>
         </div>` : `
         <div class="card ${bizHasBankAccount(biz)?'notice-info':'notice-warn'}">
           <h3>${bizHasBankAccount(biz) ? 'Taking orders by bank transfer' : 'Add your bank account to take orders'}</h3>
           <p style="font-size:.88em; margin-top:4px;">${bizHasBankAccount(biz)
-            ? 'Customers transfer to your account below and upload the slip; you check it and approve. Maarukeytu keeps 5% of each order. Connect Swipe too if you want customers to be able to pay in the Swipe app.'
+            ? 'Customers transfer to your account below and upload the slip; you check it and approve. Maarukeytu keeps 1% of each paid order, billed once a month. Connect Swipe too if you want customers to be able to pay in the Swipe app.'
             : 'Customers can order once you add a bank account (Settings) or connect Swipe.'}</p>
           ${feesDue>0 ? `<div class="row between" style="margin-top:10px;"><span class="muted">Fees due to Maarukeytu</span><strong>${money(feesDue)}</strong></div>` : ''}
           <div class="row" style="gap:8px; margin-top:12px; flex-wrap:wrap;">
@@ -9832,6 +9979,8 @@ function renderBizPayouts(biz){
         <div class="owe-tile ${feeTotal>0?'due':''}"><span>You owe Maarukeytu</span><strong>${money(feeTotal)}</strong><small>${feeDue.length} order${feeDue.length===1?'':'s'}</small></div>
         <div class="owe-tile ${riderTotal>0?'due':''}"><span>You owe riders</span><strong>${money(riderTotal)}</strong><small>${riderDue.length} deliver${riderDue.length===1?'y':'ies'}</small></div>
       </div>
+
+      ${billsSectionHTML(biz)}
 
       <div class="section" style="margin-top:18px;">
         <div class="section-head"><h2>Pay Maarukeytu</h2></div>

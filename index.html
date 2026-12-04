@@ -7209,7 +7209,16 @@ function showOpeningAd(preview){
 // installed) plus direct WhatsApp / Viber / Telegram / Facebook / Messenger /
 // X / Email buttons and Copy link.
 const APP_URL = location.origin + location.pathname;
-function shareLink(kind, id){ return `${APP_URL}?${kind}=${encodeURIComponent(id)}`; }
+// Item / store links go to their own small page (i/<id>/, s/<id>/, built by
+// tools/build-share-pages.mjs every 30 min) whose og: tags carry that item's
+// photo, name and price for WhatsApp / Viber / Facebook previews, and which
+// forwards people to ?item= / ?store=. A brand-new item without its page yet
+// still opens through 404.html. Ids outside [A-Za-z0-9_-] keep the old ?link.
+function shareLink(kind, id){
+  const base = APP_URL.replace(/index\.html$/, '');
+  if(/^[A-Za-z0-9_-]+$/.test(String(id)) && (kind==='item' || kind==='store')) return `${base}${kind==='item'?'i':'s'}/${id}/`;
+  return `${base}?${kind}=${encodeURIComponent(id)}`;
+}
 function applyDeepLink(){
   if(state.adminMode) return;
   const q = new URLSearchParams(location.search);

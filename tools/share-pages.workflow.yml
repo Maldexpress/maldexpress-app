@@ -1,0 +1,33 @@
+# INACTIVE COPY: to switch on, move this file to .github/workflows/share-pages.yml (waiting for the owner's OK).
+# Keeps the per-item / per-store link-preview pages (i/<id>/, s/<id>/) in step
+# with the live catalogue, so a shared link shows the item's photo, name and
+# price. Runs every 30 minutes and can be started by hand (Actions tab).
+name: Share link pages
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: share-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node tools/build-share-pages.mjs
+      - name: Commit changed pages
+        run: |
+          git add -A i s
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "maarukeytu-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update share link pages"
+          git push

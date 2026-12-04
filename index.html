@@ -2415,19 +2415,88 @@
   .site-logo-mark svg, .admin-land-mark svg, .brand-mark svg, .nav-brand .site-logo-mark svg, .admin-logo .site-logo-mark svg{width:100% !important; height:100% !important;}
   .sp-mark svg{width:100%; height:100%;}
   .site-logo-mark.small{width:28px; height:28px; border-radius:8px; display:inline-flex;}
+
+  /* ===== Welcome screen (2026-12-04): bronze and gold, the market stall logo
+     pops in with a light sweep, the name shimmers in gold, light rays turn
+     slowly, gold sparkles rise and lagoon waves drift along the bottom. */
+  .splash{background:radial-gradient(60% 45% at 50% 42%, rgba(227,181,82,.42), transparent 70%), radial-gradient(120% 80% at 50% 110%, #3A2A0C, transparent 60%), linear-gradient(170deg, #4A3612 0%, #2A1E08 55%, #160F04 100%) !important;}
+  .sp-rays{position:absolute; left:50%; top:42%; width:180vmax; height:180vmax; margin:-90vmax 0 0 -90vmax; pointer-events:none; opacity:.12;
+    background:repeating-conic-gradient(from 0deg, rgba(251,227,160,.9) 0deg 4deg, transparent 4deg 18deg);
+    -webkit-mask:radial-gradient(circle, #000 0, transparent 38%); mask:radial-gradient(circle, #000 0, transparent 38%); animation:spSpin 60s linear infinite;}
+  @keyframes spSpin{to{transform:rotate(360deg);}}
+  .sp-sparks{position:absolute; inset:0; pointer-events:none;}
+  .sp-sparks i{position:absolute; bottom:-10px; width:4px; height:4px; border-radius:50%; background:#FBE3A0; box-shadow:0 0 8px 2px rgba(251,227,160,.7); opacity:0; animation:spSpark 5.5s ease-in infinite;}
+  .sp-sparks i:nth-child(1){left:8%; animation-delay:.2s;} .sp-sparks i:nth-child(2){left:19%; animation-delay:2.1s; transform:scale(.7);}
+  .sp-sparks i:nth-child(3){left:31%; animation-delay:1.1s;} .sp-sparks i:nth-child(4){left:42%; animation-delay:3.4s; transform:scale(.6);}
+  .sp-sparks i:nth-child(5){left:55%; animation-delay:.7s;} .sp-sparks i:nth-child(6){left:64%; animation-delay:2.7s; transform:scale(.8);}
+  .sp-sparks i:nth-child(7){left:73%; animation-delay:1.6s;} .sp-sparks i:nth-child(8){left:84%; animation-delay:3.9s; transform:scale(.7);}
+  .sp-sparks i:nth-child(9){left:92%; animation-delay:.4s;} .sp-sparks i:nth-child(10){left:48%; animation-delay:4.6s; transform:scale(.5);}
+  @keyframes spSpark{0%{opacity:0; translate:0 0;} 15%{opacity:.9;} 100%{opacity:0; translate:12px -70vh;}}
+  .sp-mid{z-index:2;}
+  .sp-mark{position:relative; width:112px !important; height:112px !important; border-radius:32px !important; margin-bottom:26px !important; overflow:hidden;
+    box-shadow:0 22px 50px -18px rgba(0,0,0,.75), 0 0 0 1px rgba(227,181,82,.5), 0 0 60px -6px rgba(227,181,82,.55) !important;
+    animation:spPop .9s cubic-bezier(.2,1.4,.4,1) both, spGlow 3.2s ease-in-out 1s infinite;}
+  .sp-mark svg{width:88% !important; height:88% !important;}
+  .sp-shine{position:absolute; inset:-20%; background:linear-gradient(115deg, transparent 38%, rgba(255,248,225,.55) 50%, transparent 62%); transform:translateX(-120%); animation:spShine 1.4s ease .7s both;}
+  @keyframes spPop{0%{opacity:0; transform:scale(.6) translateY(14px);} 100%{opacity:1; transform:none;}}
+  @keyframes spGlow{0%,100%{box-shadow:0 22px 50px -18px rgba(0,0,0,.75), 0 0 0 1px rgba(227,181,82,.5), 0 0 50px -10px rgba(227,181,82,.45);} 50%{box-shadow:0 22px 50px -18px rgba(0,0,0,.75), 0 0 0 1px rgba(227,181,82,.7), 0 0 80px -4px rgba(227,181,82,.75);}}
+  @keyframes spShine{to{transform:translateX(120%);}}
+  .sp-name{font-size:clamp(38px, 11.5vw, 60px) !important; -webkit-text-stroke:.5px rgba(251,233,190,.9) !important; color:transparent !important; text-shadow:none !important;
+    background:linear-gradient(100deg, #E3B552 0%, #FFF1CC 30%, #E3B552 50%, #FFF1CC 70%, #E3B552 100%); background-size:220% 100%; -webkit-background-clip:text; background-clip:text;
+    filter:drop-shadow(0 6px 18px rgba(0,0,0,.45)); animation:spRise .9s cubic-bezier(.2,.8,.2,1) .25s both, spShimmer 4s linear 1.2s infinite;}
+  .sp-name span{font-size:.55em; letter-spacing:.04em; opacity:.85;}
+  .sp-tag{margin-top:14px; font-family:'Manrope', sans-serif; font-size:12px; font-weight:700; letter-spacing:.3em; text-transform:uppercase; color:rgba(251,233,190,.78);
+    animation:spRise .9s cubic-bezier(.2,.8,.2,1) .55s both;}
+  @keyframes spRise{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:none;}}
+  @keyframes spShimmer{to{background-position:-220% 0;}}
+  .sp-sea{position:absolute; left:0; bottom:0; width:200%; height:110px; z-index:1; animation:spSea 14s linear infinite;}
+  .sp-sea .w1{fill:rgba(227,181,82,.14);} .sp-sea .w2{fill:rgba(227,181,82,.22);}
+  @keyframes spSea{to{transform:translateX(-50%);}}
+  .sp-bar{z-index:2; background:rgba(251,233,190,.18) !important;}
+  @media (prefers-reduced-motion:reduce){
+    .sp-rays, .sp-sparks i, .sp-mark, .sp-shine, .sp-name, .sp-tag, .sp-sea{animation:none !important;}
+    .sp-sparks{display:none;} .sp-shine{display:none;}
+  }
+
+  /* Welcome screen: a gold loading ring around the logo, and the burst open */
+  .sp-ring{position:absolute; left:50%; top:-22px; width:156px; height:156px; margin-left:-78px; z-index:0; overflow:visible; animation:spSpin 1.1s linear infinite;}
+  .sp-ring circle{fill:none; stroke-width:3.5; stroke-linecap:round;}
+  .sp-ring .t{stroke:rgba(251,227,160,.16);}
+  .sp-ring .a{stroke:#E3B552; stroke-dasharray:120 345; filter:drop-shadow(0 0 6px rgba(227,181,82,.8));}
+  .sp-mark{z-index:1;}
+  @property --hole{syntax:'<length>'; inherits:false; initial-value:0px;}
+  .splash.sp-out{z-index:9999; pointer-events:none; --hole:0px;
+    -webkit-mask:radial-gradient(circle at 50% 46%, transparent var(--hole), #000 calc(var(--hole) + 1px));
+    mask:radial-gradient(circle at 50% 46%, transparent var(--hole), #000 calc(var(--hole) + 1px));
+    animation:spHole .85s cubic-bezier(.7,0,.2,1) forwards;}
+  @keyframes spHole{0%{--hole:0px; opacity:1;} 75%{opacity:1;} 100%{--hole:150vmax; opacity:0;}}
+  .splash.sp-out .sp-mid{animation:spBurst .5s cubic-bezier(.5,0,.75,0) forwards !important;}
+  @keyframes spBurst{to{transform:scale(1.9); opacity:0;}}
+  .splash.sp-out .sp-ring{animation:spRingOut .6s ease-out forwards;}
+  @keyframes spRingOut{to{transform:scale(6); opacity:0;}}
+  @media (prefers-reduced-motion:reduce){ .sp-ring{animation:none;} .sp-ring .a{stroke-dasharray:none; opacity:.5;} }
+
+  /* Sign in / sign up on PC: the form column scrolls inside the window so
+     its last line (Already have an account? / New to ...?) is never cut off */
+  @media (min-width:640px){
+    .sheet.glass.auth-sheet{grid-template-rows:minmax(0, 1fr);}
+    .auth-form{min-height:0; padding-bottom:40px !important;}
+  }
 </style>
 </head>
 <body>
 
 <div class="toast-wrap" id="toastWrap"><div id="toast" class="toast"></div></div>
-<div id="app"><div class="splash" role="status" aria-label="Opening Maarukeytu.app by Worldives">
-  <div class="sp-glow" aria-hidden="true"></div>
+<div id="app"><div class="splash" role="status" aria-label="Opening Maarukeytu">
+  <div class="sp-rays" aria-hidden="true"></div>
+  <div class="sp-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="sp-mid">
-    <div class="sp-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="17" width="56" height="4" rx="2" fill="#FBE3A0"/><path d="M24 20H37L32 38V40A9 9 0 0 1 14 40V38Z" fill="#E3B552"/><path d="M37 20H50V40A9 9 0 0 1 32 40V38Z" fill="#FFF4D8"/><path d="M50 20H63L68 38V40A9 9 0 0 1 50 40Z" fill="#E3B552"/><path d="M63 20H76L86 38V40A9 9 0 0 1 68 40V38Z" fill="#FFF4D8"/><path d="M14 38.2H86" stroke="#1C1406" stroke-opacity=".18" stroke-width="1.4"/><path d="M30 77V61a10 10 0 0 1 20 0V77M50 61a10 10 0 0 1 20 0V77" fill="none" stroke="#E8BC5A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 85q7-4.2 14 0t14 0t14 0t14 0" fill="none" stroke="#F7DC94" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg></div>
-    <div class="sp-name">Maarukeytu.app</div>
-    <div class="sp-by">by Worldives</div>
+    <svg class="sp-ring" viewBox="0 0 160 160" aria-hidden="true"><circle class="t" cx="80" cy="80" r="74"/><circle class="a" cx="80" cy="80" r="74"/></svg>
+    <div class="sp-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="17" width="56" height="4" rx="2" fill="#FBE3A0"/><path d="M24 20H37L32 38V40A9 9 0 0 1 14 40V38Z" fill="#E3B552"/><path d="M37 20H50V40A9 9 0 0 1 32 40V38Z" fill="#FFF4D8"/><path d="M50 20H63L68 38V40A9 9 0 0 1 50 40Z" fill="#E3B552"/><path d="M63 20H76L86 38V40A9 9 0 0 1 68 40V38Z" fill="#FFF4D8"/><path d="M14 38.2H86" stroke="#1C1406" stroke-opacity=".18" stroke-width="1.4"/><path d="M24 80V52H76V80H69V64a8 8 0 0 0-16 0V80H47V64a8 8 0 0 0-16 0V80Z" fill="#E8BC5A"/><path d="M20 86q7.5-4 15 0t15 0t15 0t15 0" fill="none" stroke="#F7DC94" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg><span class="sp-shine"></span></div>
+    <div class="sp-name">Maarukeytu<span>.app</span></div>
+    <div class="sp-tag">The market of every island</div>
   </div>
-  <div class="sp-bar" aria-hidden="true"><span></span></div>
+  <svg class="sp-sea" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 60 Q75 35 150 60 T300 60 T450 60 T600 60 T750 60 T900 60 T1050 60 T1200 60 T1350 60 T1500 60 T1650 60 T1800 60 T1950 60 T2100 60 T2250 60 T2400 60 V120 H0Z"/><path class="w2" d="M0 78 Q100 58 200 78 T400 78 T600 78 T800 78 T1000 78 T1200 78 T1400 78 T1600 78 T1800 78 T2000 78 T2200 78 T2400 78 V120 H0Z"/></svg>
 </div></div>
 
 <script>
@@ -5426,6 +5495,10 @@ function render(){
     if(vk !== _lastViewKey){ if(state.role==='customer' && state.screen==='custHome' && !state.adminMode){ const hk = vk; if(hk !== _lastHomeKey){ _homeSeed = (Math.random()*4294967296)>>>0; _lastHomeKey = hk; _deskShown = DESK_GRID_STEP; _homeScrollY = 0; } } _lastViewKey = vk; }
     if(_itemsPartial && _homeLead && _homeLeadSeed === null && storageReady) _homeLeadSeed = _homeSeed; }
   if(!storageReady){ if(!app.querySelector('.splash')) app.innerHTML = _SPLASH_HTML; return; }
+  // The welcome screen bursts open from the centre to show the app: a copy of
+  // it sits on top while a hole grows from the logo outwards (CSS .sp-out).
+  { const sp = app.querySelector('.splash');
+    if(sp && !matchMedia('(prefers-reduced-motion: reduce)').matches){ const ov = sp.cloneNode(true); ov.classList.add('sp-out'); ov.removeAttribute('role'); ov.setAttribute('aria-hidden','true'); document.body.appendChild(ov); setTimeout(()=>ov.remove(), 1000); } }
   if(_itemsPartial && fullCatalogueNeeded()) needAllItems();   // the opening screen (already in the page on first load)
   if(state.adminMode) renderAdmin();
   else if(state.role==='business') renderBusiness();
@@ -11556,12 +11629,13 @@ const HERO_SCENE_SVG = `<div class="hero-scene" aria-hidden="true"><svg viewBox=
   <path d="M0 104 Q 30 98 60 104 T 120 104 T 180 104 T 240 104 T 300 104 T 360 104" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
 </svg></div>`;
 // Logo mark: a wave over a lagoon tile.
-// The Maarukeytu mark (2026-12-04): a market stall - a striped awning over two
-// shop arches that read as a lowercase m - with a lagoon wave under it.
+// The Maarukeytu mark (2026-12-04, the owner's pick): a market stall - a striped
+// awning over a shopfront whose two arched doorways form a lowercase m - on
+// the lagoon.
 // Maarukeytu is Dhivehi for market. Gold on a bronze tile (the tile is the
 // container's CSS background, so the SVG has no ids and works many times
 // on one page). icons/ hold the same design as PNGs.
-const BRAND_MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="17" width="56" height="4" rx="2" fill="#FBE3A0"/><path d="M24 20H37L32 38V40A9 9 0 0 1 14 40V38Z" fill="#E3B552"/><path d="M37 20H50V40A9 9 0 0 1 32 40V38Z" fill="#FFF4D8"/><path d="M50 20H63L68 38V40A9 9 0 0 1 50 40Z" fill="#E3B552"/><path d="M63 20H76L86 38V40A9 9 0 0 1 68 40V38Z" fill="#FFF4D8"/><path d="M14 38.2H86" stroke="#1C1406" stroke-opacity=".18" stroke-width="1.4"/><path d="M30 77V61a10 10 0 0 1 20 0V77M50 61a10 10 0 0 1 20 0V77" fill="none" stroke="#E8BC5A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 85q7-4.2 14 0t14 0t14 0t14 0" fill="none" stroke="#F7DC94" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>`;
+const BRAND_MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="17" width="56" height="4" rx="2" fill="#FBE3A0"/><path d="M24 20H37L32 38V40A9 9 0 0 1 14 40V38Z" fill="#E3B552"/><path d="M37 20H50V40A9 9 0 0 1 32 40V38Z" fill="#FFF4D8"/><path d="M50 20H63L68 38V40A9 9 0 0 1 50 40Z" fill="#E3B552"/><path d="M63 20H76L86 38V40A9 9 0 0 1 68 40V38Z" fill="#FFF4D8"/><path d="M14 38.2H86" stroke="#1C1406" stroke-opacity=".18" stroke-width="1.4"/><path d="M24 80V52H76V80H69V64a8 8 0 0 0-16 0V80H47V64a8 8 0 0 0-16 0V80Z" fill="#E8BC5A"/><path d="M20 86q7.5-4 15 0t15 0t15 0t15 0" fill="none" stroke="#F7DC94" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>`;
 function homeHeaderHTML(){
   const notifs = customerNotifications();
   const hasUnread = notifs.some(n=>!state.notifSeenIds[n.id]);

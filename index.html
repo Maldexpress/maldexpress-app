@@ -2286,8 +2286,6 @@
   }
 
   /* Category panel (left) — docked on PC, a slide-in overlay on phones; stays open until minimized */
-    body.cats-side .site-head, body.cats-side .site-foot{margin-left:-40px !important; margin-right:-40px !important;}
-    body.cats-side .feat-panel{margin-left:0 !important; margin-right:0 !important;}
     .cat-side{position:fixed; z-index:45; left:0; top:0; bottom:0; width:300px; overflow-y:auto; overscroll-behavior:contain; padding:14px 12px 24px;
       background:rgba(255,252,245,.82); -webkit-backdrop-filter:blur(22px) saturate(170%); backdrop-filter:blur(22px) saturate(170%);
       border-right:1px solid rgba(255,255,255,.8); box-shadow:12px 0 32px -22px rgba(138,101,18,.55); scrollbar-width:thin;}
@@ -2315,12 +2313,6 @@
   @media (prefers-reduced-motion: reduce){ .cs-subs{animation:none;} .cs-chev{transition:none;} }
 
   /* Right panel: Cart / Saved / Orders / Account — docked on PC, a slide-in overlay on phones */
-    body.site-desk #app{--lw:0px; --rw:0px;}
-    body.cats-side #app{--lw:300px;}
-    body.panel-side #app{--rw:380px;}
-    body.cats-side #app, body.panel-side #app{margin-left:calc(var(--lw) + max(0px, (100vw - var(--lw) - var(--rw) - 1280px) / 2)) !important; margin-right:var(--rw) !important; max-width:min(1280px, calc(100vw - var(--lw) - var(--rw))) !important;}
-    body.panel-side .site-head, body.panel-side .site-foot{margin-left:-40px !important; margin-right:-40px !important;}
-    body.panel-side .feat-panel{margin-left:0 !important; margin-right:0 !important;}
     .desk-panel{position:fixed; z-index:45; right:0; top:0; bottom:0; width:380px; display:flex; flex-direction:column;
       background:rgba(255,252,245,.84); -webkit-backdrop-filter:blur(22px) saturate(170%); backdrop-filter:blur(22px) saturate(170%);
       border-left:1px solid rgba(255,255,255,.8); box-shadow:-12px 0 32px -22px rgba(138,101,18,.55);}
@@ -2377,6 +2369,26 @@
     .section{scroll-margin-top:84px;}
   }
   @media (max-width:1023px) and (prefers-reduced-motion: reduce){ .cat-side, .desk-panel, .side-backdrop{animation:none;} }
+
+  /* Side panels on PC sit in the empty space beside the page: the page keeps
+     its normal width and place, and only moves (or narrows) when a panel would
+     cover it. --vw is the real page width without the scrollbar (set in JS). */
+  @media (min-width:1024px){
+    body.site-desk{--lw:0px; --rw:0px; --appMax:1280px;}
+    body.site-desk{--gap:max(0px, calc((var(--vw, 100vw) - var(--appMax)) / 2 + 40px));}   /* the page's own 40px side padding is empty too */
+    body.cats-side{--lw:clamp(240px, var(--gap), 300px);}
+    body.panel-side{--rw:clamp(320px, var(--gap), 380px);}
+    body.cats-side .cat-side{width:var(--lw);}
+    body.panel-side .desk-panel{width:var(--rw);}
+    body.cats-side, body.panel-side{
+      --appW:min(var(--appMax), calc(var(--vw, 100vw) - var(--lw) - var(--rw) + 80px));
+      --appL:clamp(calc(var(--lw) - 40px), calc((var(--vw, 100vw) - var(--appW)) / 2), calc(var(--vw, 100vw) - var(--rw) - var(--appW) + 40px));}
+    body.cats-side #app, body.panel-side #app{width:var(--appW) !important; max-width:none !important; margin-left:var(--appL) !important; margin-right:0 !important;}
+    body.cats-side .site-head, body.panel-side .site-head, body.cats-side .site-foot, body.panel-side .site-foot{margin-left:calc(-1 * (var(--appL) + 40px)) !important; margin-right:0 !important; width:var(--vw, 100vw);}
+    body.cats-side .site-head .site-wrap, body.panel-side .site-head .site-wrap, body.cats-side .site-foot .site-wrap, body.panel-side .site-foot .site-wrap{max-width:none !important; width:calc(var(--appW) - 80px); margin-left:calc(var(--appL) + 40px) !important; margin-right:0 !important; padding:0 24px !important;}
+    body.cats-side .feat-panel, body.panel-side .feat-panel{margin-left:0 !important; margin-right:0 !important;}
+  }
+  @media (min-width:1600px){ body.site-desk{--appMax:1560px;} }
 </style>
 </head>
 <body>
@@ -11026,6 +11038,8 @@ document.addEventListener('error', e=>{
   const w = img.closest('.img-wrap, .ip-photo'); if(w) w.classList.remove('img-loading');
   img.replaceWith(wrap.firstElementChild);
 }, true);
+function setPageWidthVar(){ document.documentElement.style.setProperty('--vw', document.documentElement.clientWidth + 'px'); }
+window.addEventListener('resize', setPageWidthVar); setPageWidthVar();
 // ===== PC right panel: Cart / Saved / Orders / Account (2026-12-01) =====
 // On the PC shopping site these open in a glass panel docked on the right
 // (the empty side of the page) instead of a new screen; it stays open until

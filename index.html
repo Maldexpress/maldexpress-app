@@ -6799,6 +6799,7 @@ function sheetHTML(){
   else if(state.sheet==='upgradeBankSlip') body = sheetUpgradeBankSlip();
   else if(state.sheet==='uploadSlip') body = sheetUploadSlip();
   else if(state.sheet==='cancelOrder') body = sheetCancelOrder();
+  else if(state.sheet==='custEditAddress') body = sheetCustEditAddress();
   else if(state.sheet==='deliverUnpaid') body = sheetDeliverUnpaid();
   else if(state.sheet==='unpaidBlock') body = `<h2>Pay first</h2>${unpaidBlockHTML(DB.orders.find(x=>x.id===state.sheetData) || unpaidDeliveredOrder())}`;
   else if(state.sheet==='adminDeleteItems') body = sheetAdminDeleteItems();
@@ -15455,6 +15456,59 @@ function custCanCancel(o){
     (o.paymentMethod==='swipe' && ['awaiting_approval','awaiting_swipe'].includes(o.paymentStatus)) ||
     (o.paymentMethod==='transfer' && ['awaiting_approval','pending_transfer'].includes(o.paymentStatus)));
 }
+// ===== Customer changes the delivery address after ordering (2026-12-04) =====
+// Until a rider has taken the order and it's out for delivery, the customer
+// can change who receives it, their phone and the address (or the boat, its
+// phone and the harbour) from the order. The destination area / island is
+// not changed here, because the delivery charge depends on it. The update is
+// limited to orders that still have no rider and aren't out / delivered /
+// cancelled, so a late change is refused instead of confusing the rider.
+function custCanChangeAddress(o){
+  return !!(o && o.receiverName && !o.deliveryPersonId && !o.cancelledAt && !['out_for_delivery','delivered','declined','cancelled'].includes(o.status));
+}
+function sheetCustEditAddress(){
+  const o = DB.orders.find(x=>x.id===state.sheetData); if(!o) return '<p class="muted">Order not found.</p>';
+  if(!custCanChangeAddress(o)) return `<h2>Change delivery address</h2><p class="muted">This order is already on its way, so the address can't be changed now. Call or message the store instead.</p>`;
+  const boat = o.deliveryTargetType === 'boat';
+  const saved = boat ? myAddresses('boat') : myAddresses('own').concat(myAddresses('other'));
+  const t = escapeAttr;
+  return `
+  <h2>Change delivery address</h2>
+  <p class="muted" style="font-size:.86em; margin:-4px 0 14px;">Order #${o.id.slice(-5).toUpperCase()} · ${t(o.businessName||'')}. The store sees the new details straight away.</p>
+  ${saved.length ? `<div class="field"><label>${boat?'Saved boats':'Your saved addresses'}</label>
+    <select id="ea_pick" onchange="fillOrderAddress(this.value)"><option value="">Choose a saved ${boat?'boat':'address'}…</option>
+    ${saved.map(a=>`<option value="${a.id}">${t(a.name)} — ${t(boat ? (a.harbour||'') : (a.address||''))}</option>`).join('')}</select></div>` : ''}
+  <div class="field"><label>${boat?'Boat / Speed Boat / Vessel name':"Receiver's name"}</label><input id="ea_name" value="${t(o.receiverName||'')}"></div>
+  <div class="field"><label>${boat?'Contact phone':"Receiver's phone"}</label><input id="ea_phone" inputmode="tel" placeholder="7XXXXXX" value="${t(o.receiverPhone||'')}"></div>
+  <div class="field"><label>${boat?'Harbor / mooring location':'Address'}</label><input id="ea_address" placeholder="${boat?'e.g. Jetty 5, Malé':'House, street, island'}" value="${t(o.receiverAddress||'')}"></div>
+  <button class="btn btn-primary btn-block" id="ea_save" onclick="saveOrderAddress('${o.id}')">Save the new address</button>
+  <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="openSheet('custOrderDetail','${o.id}')">Back to the order</button>`;
+}
+function fillOrderAddress(id){
+  const a = DB.addresses.find(x=>x.id===id); if(!a) return;
+  const set = (k,v)=>{ const el = document.getElementById(k); if(el) el.value = v || ''; };
+  set('ea_name', a.name); set('ea_phone', a.phone); set('ea_address', a.category==='boat' ? a.harbour : a.address);
+}
+async function saveOrderAddress(id){
+  const o = DB.orders.find(x=>x.id===id); if(!o) return;
+  const v = k=>((document.getElementById(k)||{}).value||'').trim();
+  const name = v('ea_name'), phone = v('ea_phone').replace(/\s+/g,''), address = v('ea_address');
+  if(!name || !address){ toast('Fill in the name and the address','bad'); return; }
+  if(!/^\+?\d{7,15}$/.test(phone)){ toast('Enter a valid phone number','bad'); return; }
+  const btn = document.getElementById('ea_save'); if(btn){ btn.disabled = true; btn.textContent = 'Saving…'; }
+  if(sb){
+    const { data, error } = await sb.from('orders').update({ receiver_name:name, receiver_phone:phone, receiver_address:address })
+      .eq('id', id).is('delivery_person_id', null).not('status', 'in', '(out_for_delivery,delivered,declined,cancelled)')
+      .select('id,receiver_name,receiver_phone,receiver_address');
+    if(error || !data || !data.length){
+      if(btn){ btn.disabled = false; btn.textContent = 'Save the new address'; }
+      toast(error ? "Couldn't change the address. Check your connection and try again" : "This order is already on its way, so the address can't be changed now", 'bad'); return;
+    }
+  }
+  o.receiverName = name; o.receiverPhone = phone; o.receiverAddress = address;
+  toast('Delivery address changed');
+  openSheet('custOrderDetail', id);
+}
 function sheetCancelOrder(){
   const o = DB.orders.find(x=>x.id===state.sheetData);
   if(!o) return `<p class="muted">Order not found.</p>`;
@@ -15558,6 +15612,7 @@ function sheetCustOrderDetail(){
     ${o.receiverPhone?`<p class="muted" style="font-size:.85em; margin-top:2px;">${o.receiverPhone}</p>`:''}
     ${o.receiverAddress?`<p class="muted" style="font-size:.85em; margin-top:2px;">${o.receiverAddress}</p>`:''}
     ${o.deliveryTargetType==='boat' && o.boatDepartureAt?`<p class="muted" style="font-size:.85em; margin-top:2px;">🕐 Departs ${fmtBoatDeparture(o.boatDepartureAt)}</p>`:''}
+    ${custCanChangeAddress(o) ? `<button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="openSheet('custEditAddress','${o.id}')">Change delivery address</button>` : ''}
   </div>` : ''}
   <div class="card tight">
     ${itemsList || `<div class="row between"><span class="muted">Winning bid</span><span>${money(o.itemsTotal)}</span></div>`}

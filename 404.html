@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maarukeytu</title>
+<script>
+  // A share link to an item or store whose preview page isn't built yet
+  // (new items get theirs within 30 minutes) still opens it in the app.
+  (function(){
+    var base = '/maldexpress-app/';
+    var m = location.pathname.match(/\/maldexpress-app\/(i|s)\/([A-Za-z0-9_-]+)\/?$/);
+    location.replace(base + (m ? '?' + (m[1] === 'i' ? 'item' : 'store') + '=' + encodeURIComponent(m[2]) : ''));
+  })();
+</script>
+</head><body><p><a href="/maldexpress-app/">Open Maarukeytu</a></p></body></html>

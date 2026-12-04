@@ -2389,6 +2389,24 @@
     body.cats-side .feat-panel, body.panel-side .feat-panel{margin-left:0 !important; margin-right:0 !important;}
   }
   @media (min-width:1600px){ body.site-desk{--appMax:1560px;} }
+
+  /* While a side panel is open its buttons live in the panel, not twice:
+     Saved / Orders / Account / Cart leave the header for the right panel, and
+     All categories + the category links leave the category row for the left
+     one. They slide back when the panel closes. */
+  @media (min-width:1024px){
+    body.panel-side .site-acts{display:none;}
+    body.cats-side .sc-allcats, body.cats-side .sc-sep, body.cats-side .site-cats .sc-link:not(.type):not(.sc-stores){display:none;}
+    .desk-panel.enter{animation:dp-from-right .32s cubic-bezier(.2,.8,.2,1);}
+    .cat-side.enter{animation:dp-from-left .32s cubic-bezier(.2,.8,.2,1);}
+    .site-acts.back-in{animation:acts-back .34s cubic-bezier(.2,.8,.2,1);}
+    .site-cats .site-wrap.back-in > *{animation:cats-back .34s cubic-bezier(.2,.8,.2,1);}
+  }
+  @keyframes dp-from-right{from{transform:translateX(100%);}}
+  @keyframes dp-from-left{from{transform:translateX(-100%);}}
+  @keyframes acts-back{from{opacity:0; transform:translateX(60px);}}
+  @keyframes cats-back{from{opacity:0; transform:translateX(-40px);}}
+  @media (prefers-reduced-motion: reduce){ .desk-panel.enter, .cat-side.enter, .site-acts.back-in, .site-cats .site-wrap.back-in > *{animation:none;} }
 </style>
 </head>
 <body>
@@ -4165,7 +4183,6 @@ async function loadDB(opts){
       sales: loadItemSales(), swipe: Promise.resolve(sb.rpc('swipe_connected_business_ids')),
       cc: selectAll('custom_categories', 'name'), au: selectAll('auction_listings'), d: selectAll('delivery_persons'),
       fr: selectAll('featured_requests'),
-      i: selectItems(),
       o: selectAll('orders'), pr: selectAll('pro_upgrade_requests'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
       cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(),
     };
@@ -4186,11 +4203,11 @@ async function loadDB(opts){
     // Without the batch (an error), stage 1 waits for every item as before.
     const sampleRes = await q.sample.catch(()=>({ error:true }));
     const useSample = !!(onCore && sampleRes && !sampleRes.error && Array.isArray(sampleRes.data) && sampleRes.data.length);
-    const [b,i,au,d,cc,fr,ps,, swipeRes] = await Promise.all([q.b, useSample ? sampleRes : q.i, q.au,q.d,q.cc,q.fr,q.ps,q.sales,q.swipe]);
+    const [b,i,au,d,cc,fr,ps,, swipeRes] = await Promise.all([q.b, useSample ? sampleRes : selectItems(), q.au,q.d,q.cc,q.fr,q.ps,q.sales,q.swipe]);
     reportFailed([['businesses',b],['items',i],['auctions',au],['delivery',d],['custom categories',cc]]);
     DB.businesses = (b.data||[]).map(r=>fromDbRow('businesses',r));
     DB.items = (i.data||[]).map(r=>fromDbRow('items',r));
-    _itemsPartial = useSample;
+    _itemsPartial = useSample; _fullItemsP = null;
     _homeLead = useSample ? new Set(DB.items.map(x=>x.id)) : null;
     DB.auctions = (au.data||[]).map(r=>fromDbRow('auctions',r));
     DB.delivery = (d.data||[]).map(r=>fromDbRow('delivery',r));
@@ -4205,16 +4222,10 @@ async function loadDB(opts){
     DB.businesses.forEach(b=>{ b.swipeConnected = connected.has(b.id); });
     storageReady = true;
     if(onCore){ try{ onCore(); }catch(e){ console.error('loadDB onCore:', e); } }
-    // Stage 2 (and, after a first batch, the whole catalogue)
-    if(_itemsPartial){
-      const full = await q.i;
-      if(full && !full.error){
-        DB.items = (full.data||[]).map(r=>fromDbRow('items',r));
-        _itemsPartial = false;
-        const typing = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
-        if(storageReady && state.role==='customer' && !state.adminMode && !state.sheet && !typing){ try{ render(); }catch(e){ console.error(e); } }
-      } else reportFailed([['items', full]]);
-    }
+    // Stage 2. The whole catalogue is no longer downloaded here: a shopper on
+    // Home only needs the first batch, and needAllItems() fetches the rest the
+    // moment something needs it (search, a category, a store, the cart, PC...).
+    if(_itemsPartial && fullCatalogueNeeded()) needAllItems();
     const [o,pr,bk,bd,cr,ad] = await Promise.all([q.o,q.pr,q.bk,q.bd,q.cr,q.ad,q.banks]);
     reportFailed([['orders',o],['pro upgrade requests',pr],['rental bookings',bk],['auction bids',bd],['category requests',cr],['addresses',ad]]);
     DB.orders = await Promise.all((o.data||[]).map(async r=>{ const ord=fromDbRow('orders',r); await decryptOrderRow(ord, r); return ord; }));
@@ -4842,7 +4853,38 @@ const LIVE_REFRESH_MS = 8000;
 let _liveRefreshTimer = null;
 let _liveTick = 1;            // the first refresh after startup skips listings (they were just loaded)
 const _liveSig = {}; let _liveSeen = false;   // last data seen by the live refresh (see refreshLiveListings)
-const LIVE_LISTINGS_EVERY = 4;  // items/stores/auctions every 4th tick (~32 s)
+const LIVE_LISTINGS_EVERY = 8;  // items/stores/auctions every 8th tick (~64 s)
+// The live check asks only for these small columns of every item, then
+// downloads full rows just for items that are new or changed (refreshItemsLight).
+const ITEM_SLIM_COLS = 'id,name,image_url,price,stock,discount_percent,approval_status,paused,featured_until,submitted_at,listing_type,category';
+// Live refresh of the catalogue without downloading all of it: compare the
+// small columns (ITEM_SLIM_COLS) with what the app has, drop items that are
+// gone, and fetch full rows only for new or changed ones (100 per request).
+// Riders don't refresh the catalogue at all (they work from orders).
+const _slimKey = r => [r.name, r.image_url, r.price, r.stock, r.discount_percent, r.approval_status, r.paused, r.featured_until, r.submitted_at, r.listing_type, r.category].join('\u0001');
+// Every item row read from the database remembers its small columns, so the
+// first live check doesn't see the whole catalogue as changed.
+const _fromDbRowBase = fromDbRow;
+fromDbRow = function(part, r){ const x = _fromDbRowBase(part, r); if(part === 'items' && x && r) x._slim = _slimKey(r); return x; };
+async function refreshItemsLight(slim){
+  const have = new Map(DB.items.map(x=>[x.id, x]));
+  const want = new Set(slim.map(r=>r.id));
+  const changed = slim.filter(r=>{ const x = have.get(r.id); return !x || x._slim !== _slimKey(r); }).map(r=>r.id);
+  const fresh = new Map();
+  for(let k = 0; k < changed.length; k += 100){
+    const { data, error } = await sb.from('items').select(ITEM_COLS).in('id', changed.slice(k, k + 100));
+    if(error){ console.error('refreshItemsLight:', error); return false; }
+    (data||[]).forEach(r=>fresh.set(r.id, r));
+  }
+  const slimById = new Map(slim.map(r=>[r.id, r]));
+  DB.items = DB.items.filter(x=>want.has(x.id)).map(x=>{
+    const r = fresh.get(x.id); if(!r){ x._slim = _slimKey(slimById.get(x.id)); return x; }
+    const n = fromDbRow('items', r); n._slim = _slimKey(slimById.get(x.id));
+    if(n.photoPrints === undefined){ n.photoPrints = x.photoPrints; n.photoHashes = x.photoHashes; } return n;
+  });
+  fresh.forEach((r, id)=>{ if(!have.has(id)){ const n = fromDbRow('items', r); n._slim = _slimKey(slimById.get(id)); DB.items.push(n); } });
+  return true;
+}
 async function refreshLiveListings(){
   if(!sb || !state.authed) return;
   try{
@@ -4857,7 +4899,7 @@ async function refreshLiveListings(){
     if(document.hidden) return;
     const listings = (_liveTick++ % LIVE_LISTINGS_EVERY) === 0;
     const [i, b, au, o] = await Promise.all([
-      listings ? selectItems() : null,
+      listings && !_itemsPartial && state.role !== 'delivery' ? selectAll('items', 'id', { cols: ITEM_SLIM_COLS, pages: 3 }) : null,
       listings ? selectAll('businesses') : null,
       listings ? selectAll('auction_listings') : null,
       selectAll('orders')
@@ -4870,12 +4912,7 @@ async function refreshLiveListings(){
     [['i',i],['b',b],['au',au],['o',o]].forEach(([k,res])=>{ if(!res) return; const v = sig(res.data); if(_liveSig[k] !== v){ if(_liveSig[k] !== undefined) changed = true; _liveSig[k] = v; } });
     if(!changed && Object.keys(_liveSig).length && _liveSeen){ checkNewRiderJobs(); return; }
     _liveSeen = true;
-    if(i){
-      // keep the photo fingerprints already fetched for the owner's store
-      const old = new Map(DB.items.map(x=>[x.id, x]));
-      DB.items = (i.data||[]).map(r=>{ const x = fromDbRow('items',r); const o = old.get(x.id);
-        if(o && x.photoPrints === undefined){ x.photoPrints = o.photoPrints; x.photoHashes = o.photoHashes; } return x; });
-    }
+    if(i && !(await refreshItemsLight(i.data||[]))) return;   // a failed top-up: try again next time
     if(b){ const sw = new Map(DB.businesses.map(x=>[x.id, x.swipeConnected])); DB.businesses = (b.data||[]).map(r=>{ const x = fromDbRow('businesses',r); x.swipeConnected = sw.get(x.id); return x; }); }
     if(au) DB.auctions = (au.data||[]).map(r=>fromDbRow('auctions',r));
     DB.orders = await Promise.all((o.data||[]).map(async r=>{ const ord=fromDbRow('orders',r); await decryptOrderRow(ord, r); return ord; }));
@@ -5334,6 +5371,38 @@ const DESK_GRID_STEP = 60; let _deskShown = DESK_GRID_STEP;
 // drawn), those items keep the front places, so topping up adds items after
 // them instead of reshuffling what is on screen.
 let _itemsPartial = false, _homeLead = null, _homeLeadSeed = null;
+// ===== Load the whole catalogue only when it's needed (2026-12-04) =====
+// Home is drawn from home_sample (~20 per listing type and category, plus every
+// featured and sold item). The full catalogue (1.3 MB, growing with every
+// item) used to download on every visit in the background; now it is fetched
+// only when the person does something that needs it, which saves most of the
+// download for people who just look at Home.
+let _fullItemsP = null;
+function fullCatalogueNeeded(){
+  return isDesktop() || state.adminMode || state.role !== 'customer' || state.screen !== 'custHome'
+    || !!state.homeSearch || state.homeCategory !== 'All' || !!state.homeSubcat || !!state.deskCatsOpen || !!state.deskPanel
+    || Object.keys(state.cart || {}).length > 0;
+}
+function needAllItems(){
+  if(!_itemsPartial || !sb) return Promise.resolve();
+  if(_fullItemsP) return _fullItemsP;
+  _fullItemsP = selectItems().then(full=>{
+    if(!full || full.error){ _fullItemsP = null; console.error('needAllItems:', full && full.error); return; }
+    if(!_itemsPartial) return;
+    const old = new Map(DB.items.map(x=>[x.id, x]));
+    DB.items = (full.data||[]).map(r=>{ const x = fromDbRow('items', r); const o = old.get(x.id);
+      if(o && x.photoPrints === undefined){ x.photoPrints = o.photoPrints; x.photoHashes = o.photoHashes; } return x; });
+    _itemsPartial = false;
+    const typing = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+    if(storageReady && !state.sheet && !typing){ try{ render(); }catch(e){ console.error(e); } }
+  }).catch(e=>{ _fullItemsP = null; console.error('needAllItems:', e); });
+  return _fullItemsP;
+}
+// Scrolling well down Home (past the first batch's rows) or starting to type
+// a search also fetches it.
+window.addEventListener('scroll', ()=>{ if(_itemsPartial && storageReady && pageScrollY() > innerHeight * 1.2) needAllItems(); }, { passive:true, capture:true });
+document.addEventListener('focusin', e=>{ if(_itemsPartial && e.target && e.target.matches && e.target.matches('input[type="search"], .home-search-wrap input, .site-search input')) needAllItems(); });
+
 function viewShuffle(list, salt){
   const seed = (_homeSeed ^ (salt||0))>>>0;
   const lead = _homeLead && _homeLeadSeed === _homeSeed ? _homeLead : null;
@@ -5348,7 +5417,8 @@ function render(){
     // same Home (Back, the logo, closing an item) keeps its order and scroll.
     if(vk !== _lastViewKey){ if(state.role==='customer' && state.screen==='custHome' && !state.adminMode){ const hk = vk; if(hk !== _lastHomeKey){ _homeSeed = (Math.random()*4294967296)>>>0; _lastHomeKey = hk; _deskShown = DESK_GRID_STEP; _homeScrollY = 0; } } _lastViewKey = vk; }
     if(_itemsPartial && _homeLead && _homeLeadSeed === null && storageReady) _homeLeadSeed = _homeSeed; }
-  if(!storageReady){ if(!app.querySelector('.splash')) app.innerHTML = _SPLASH_HTML; return; }   // the opening screen (already in the page on first load)
+  if(!storageReady){ if(!app.querySelector('.splash')) app.innerHTML = _SPLASH_HTML; return; }
+  if(_itemsPartial && fullCatalogueNeeded()) needAllItems();   // the opening screen (already in the page on first load)
   if(state.adminMode) renderAdmin();
   else if(state.role==='business') renderBusiness();
   else if(state.role==='delivery') renderDelivery();
@@ -7209,7 +7279,16 @@ function showOpeningAd(preview){
 // installed) plus direct WhatsApp / Viber / Telegram / Facebook / Messenger /
 // X / Email buttons and Copy link.
 const APP_URL = location.origin + location.pathname;
-function shareLink(kind, id){ return `${APP_URL}?${kind}=${encodeURIComponent(id)}`; }
+// Item / store links go to their own small page (i/<id>/, s/<id>/, built by
+// tools/build-share-pages.mjs every 30 min) whose og: tags carry that item's
+// photo, name and price for WhatsApp / Viber / Facebook previews, and which
+// forwards people to ?item= / ?store=. A brand-new item without its page yet
+// still opens through 404.html. Ids outside [A-Za-z0-9_-] keep the old ?link.
+function shareLink(kind, id){
+  const base = APP_URL.replace(/index\.html$/, '');
+  if(/^[A-Za-z0-9_-]+$/.test(String(id)) && (kind==='item' || kind==='store')) return `${base}${kind==='item'?'i':'s'}/${id}/`;
+  return `${base}?${kind}=${encodeURIComponent(id)}`;
+}
 function applyDeepLink(){
   if(state.adminMode) return;
   const q = new URLSearchParams(location.search);
@@ -7219,6 +7298,11 @@ function applyDeepLink(){
   if(itemId){
     const it = DB.items.find(i=>i.id===itemId && isApprovedItem(i));
     if(it){ state.role = 'customer'; state.screen = 'custHome'; openItemDetail(it.id); return; }
+    if(_itemsPartial){   // not in Home's first batch: fetch the rest, then open it
+      needAllItems().then(()=>{ const it2 = DB.items.find(i=>i.id===itemId && isApprovedItem(i));
+        if(it2){ state.role = 'customer'; state.screen = 'custHome'; openItemDetail(it2.id); } else toast('That item is no longer listed','bad'); });
+      return;
+    }
     toast('That item is no longer listed','bad');
   }
   if(storeId){
@@ -11046,7 +11130,12 @@ window.addEventListener('resize', setPageWidthVar); setPageWidthVar();
 // × (or the same header button) closes it, and its tabs switch between them.
 const DESK_PANELS = { cart:'Cart', saved:'Saved', orders:'Orders', account:'Account' };
 let _rpScroll = 0;
-function toggleDeskPanel(k){ state.deskPanel = state.deskPanel===k ? null : k; _rpScroll = 0; render(); }
+// One-shot animation flags: a panel slides in when it opens, and the header
+// buttons it replaced slide back into the header when it closes.
+let _sideAnim = { rp:null, cs:null };
+function sideAnimDone(){ setTimeout(()=>{ _sideAnim = { rp:null, cs:null }; }, 0); }
+function toggleDeskPanel(k){ const was = !!state.deskPanel; state.deskPanel = state.deskPanel===k ? null : k; _rpScroll = 0;
+  _sideAnim.rp = !was && state.deskPanel ? 'in' : was && !state.deskPanel ? 'out' : null; render(); sideAnimDone(); }
 function deskPanelHTML(){
   const k = state.deskPanel; if(!k) return '';
   const t = escapeAttr;
@@ -11098,7 +11187,7 @@ function deskPanelHTML(){
         <button class="rp-out" onclick="signOutCustomer()">Sign out</button></div>`
       : `<div class="rp-empty">Sign in to see your orders, addresses and settings<button class="btn btn-primary" onclick="openSheet('signIn')">Sign in</button><button class="btn btn-ghost" onclick="openSheet('signUp')">Create an account</button></div>`;
   }
-  return `<aside class="desk-panel" aria-label="${DESK_PANELS[k]}">
+  return `<aside class="desk-panel ${_sideAnim.rp==='in'?'enter':''}" aria-label="${DESK_PANELS[k]}">
     <div class="rp-head"><div class="rp-tabs" role="tablist">${Object.entries(DESK_PANELS).map(([key,label])=>`<button role="tab" aria-selected="${key===k}" class="${key===k?'on':''}" onclick="state.deskPanel='${key}'; _rpScroll=0; render()">${label}${key==='cart' && deskCartCount() ? ` <b>${deskCartCount()}</b>` : ''}</button>`).join('')}</div>
       <button class="rp-close" aria-label="Close panel" onclick="toggleDeskPanel(null)">✕</button></div>
     <div class="rp-body" id="rpBody" onscroll="_rpScroll=this.scrollTop">${body}</div>
@@ -11113,7 +11202,7 @@ function phonePanelsHTML(){
   if(!state.deskCatsOpen && !state.deskPanel) return '';
   return `<div class="side-backdrop" onclick="closeSidePanels()"></div>${deskCatSideHTML()}${deskPanelHTML()}`;
 }
-function closeSidePanels(){ state.deskCatsOpen = false; state.deskPanel = null; render(); }
+function closeSidePanels(){ if(state.deskCatsOpen) _sideAnim.cs = 'out'; if(state.deskPanel) _sideAnim.rp = 'out'; state.deskCatsOpen = false; state.deskPanel = null; render(); sideAnimDone(); }
 const NAV_PANEL = { custFavourites:'saved', custCart:'cart', custOrders:'orders' };
 function navTap(scr){
   if(state.role==='customer' && !isDesktop() && NAV_PANEL[scr]){ state.deskCatsOpen = false; toggleDeskPanel(NAV_PANEL[scr]); return; }
@@ -11180,7 +11269,7 @@ function deskCatSideHTML(){
   const cats = MARKETPLACE_CATEGORIES.filter(c=>c!=='Other').concat(MARKETPLACE_CATEGORIES.includes('Other') ? ['Other'] : []);
   const t = escapeAttr; const exp = state.deskCatExpanded;
   setTimeout(()=>{ const el = document.getElementById('catSide'); if(el) el.scrollTop = _csScroll; }, 0);
-  return `<aside class="cat-side" id="catSide" aria-label="Categories" onscroll="_csScroll=this.scrollTop">
+  return `<aside class="cat-side ${_sideAnim.cs==='in'?'enter':''}" id="catSide" aria-label="Categories" onscroll="_csScroll=this.scrollTop">
     <div class="cs-head"><strong>Categories</strong><button class="cs-min" aria-label="Hide categories" title="Hide categories" onclick="toggleDeskCats(event)">‹</button></div>
     <button class="cs-all ${state.homeCategory==='All'?'on':''}" onclick="deskPickCategory('All')"><span class="cs-ic">${categoryIcon('All')}</span><span class="cs-name">All categories</span></button>
     ${cats.map(c=>{
@@ -11989,7 +12078,7 @@ function categoryGridHTML(){
     </button>`).join('')}</div>`;
 }
 function sheetCategories(){ return `<h2>Categories</h2>${categoryGridHTML()}`; }
-function toggleDeskCats(ev){ if(ev) ev.stopPropagation(); state.deskCatsOpen = !state.deskCatsOpen; if(state.deskCatsOpen && !state.deskCatExpanded && state.homeCategory!=='All') state.deskCatExpanded = state.homeCategory; render(); }
+function toggleDeskCats(ev){ if(ev) ev.stopPropagation(); state.deskCatsOpen = !state.deskCatsOpen; _sideAnim.cs = state.deskCatsOpen ? 'in' : 'out'; if(state.deskCatsOpen && !state.deskCatExpanded && state.homeCategory!=='All') state.deskCatExpanded = state.homeCategory; render(); sideAnimDone(); }
 
 // Tapping the search icon blurs the field instead of doing anything to the
 // search itself - on mobile that's what actually closes the on-screen keyboard,
@@ -12577,19 +12666,19 @@ function siteHeaderHTML(active){
         </select>
       </div>
       <button class="site-search-btn" onclick="deskScrollTo('deskGrid')">Search</button>
-      <div class="site-acts">
+      <div class="site-acts ${_sideAnim.rp==='out'?'back-in':''}">
         <button class="site-act ${state.deskPanel==='saved'?'on':''}" onclick="toggleDeskPanel('saved')">${NAV_ICONS.custFavourites}<span>Saved</span></button>
         <button class="site-act ${state.deskPanel==='orders'?'on':''}" onclick="toggleDeskPanel('orders')">${NAV_ICONS.custOrders}<span>Orders</span></button>
         <button class="site-act ${state.deskPanel==='account'?'on':''}" onclick="toggleDeskPanel('account')">${state.authed?`<span class="site-av">${escapeAttr((state.customerEmail||'?')[0].toUpperCase())}</span>`:ICON_HAMBURGER}<span>Account</span></button>
         <button class="site-act cart ${state.deskPanel==='cart'?'on':''}" onclick="toggleDeskPanel('cart')">${NAV_ICONS.custCart}${cartN?`<span class="nav-badge">${cartN>99?'99+':cartN}</span>`:''}<span>Cart</span></button>
       </div>
     </div></div>
-    <nav class="site-cats" aria-label="Categories"><div class="site-wrap">
+    <nav class="site-cats" aria-label="Categories"><div class="site-wrap ${_sideAnim.cs==='out'?'back-in':''}">
       <button class="sc-allcats ${state.deskCatsOpen?'on':''}" aria-expanded="${!!state.deskCatsOpen}" onclick="toggleDeskCats(event)"><span aria-hidden="true">☰</span> All categories</button>
       ${Object.keys(LISTING_TYPE_META).map(k=>`<button class="sc-link type ${state.homeListingType===k && active==='custHome'?'on':''}" onclick="deskListing('${k}')">${LISTING_TYPE_META[k].label}</button>`).join('')}
       <span class="sc-sep"></span>
       ${navCats.map(c=>`<button class="sc-link ${state.homeCategory===c && active==='custHome'?'on':''}" onclick="deskPickCategory('${escapeAttr(c)}')">${c}</button>`).join('')}
-      <button class="sc-link" onclick="go('custStores')">All stores</button>
+      <button class="sc-link sc-stores" onclick="go('custStores')">All stores</button>
     </div>
     </nav>
   </header>

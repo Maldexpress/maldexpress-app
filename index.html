@@ -2506,6 +2506,19 @@
   .bd-total td{font-weight:700; font-size:1.1em; border-bottom:none; border-top:2px solid var(--ink-900);}
   .bd-pay{margin-top:14px; padding:12px; border-radius:12px; background:var(--sand-2, #F6EFDD); display:grid; gap:4px;}
   .bd-note{color:var(--ink-600); font-size:.78em; margin-top:10px;}
+
+  /* Item extensions (2026-12-04) */
+  .ext-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px;}
+  .ext-card{display:flex; flex-direction:column; align-items:center; gap:2px; padding:16px 8px 14px; border-radius:18px; border:1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+    background:linear-gradient(160deg, rgba(255,248,226,.95), rgba(255,255,255,.9)); box-shadow:0 10px 24px -16px rgba(110,80,14,.5); cursor:pointer; font:inherit; color:var(--ink-900);}
+  .ext-card:hover, .ext-card:focus-visible{border-color:var(--lagoon-500); transform:translateY(-2px);}
+  .ext-card .ext-up{font-size:.78em; color:var(--ink-600);}
+  .ext-card .ext-n{font-family:var(--display); font-size:2em; line-height:1.1; color:var(--lagoon-700);}
+  .ext-card .ext-price{margin-top:8px; padding:4px 10px; border-radius:999px; background:var(--gold); color:var(--on-gold); font-weight:700; font-size:.88em; white-space:nowrap;}
+  .ext-card .ext-once{font-size:.72em; color:var(--ink-600); margin-top:2px;}
+  .limit-note{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between;}
+  .adm-ext{display:flex; flex-wrap:wrap; align-items:center; gap:6px; width:100%;}
+  @media (prefers-reduced-motion: reduce){ .ext-card:hover{transform:none;} }
 </style>
 </head>
 <body>
@@ -5233,7 +5246,33 @@ function seedIfEmpty(){
 
 // Listing is free for every store, up to STORE_ITEM_LIMIT items (no trial, no Pro).
 // The database enforces the same limit (items_store_limit trigger).
-const STORE_ITEM_LIMIT = 250;
+const STORE_ITEM_LIMIT = 50;
+// Item extensions (2026-12-04, the owner's ask): a store at its limit can buy
+// a higher one, one-time, by bank transfer to Maarukeytu; the request goes to
+// Live support and the Super Admin raises the limit (Admin -> Stores -> a
+// store -> Item limit, or the 100 / 150 / 200 buttons there).
+const ITEM_EXTENSIONS = [ { limit:100, price:100 }, { limit:150, price:150 }, { limit:200, price:200 } ];
+function itemExtensionsFor(biz){ const cur = storeItemLimit(biz); return ITEM_EXTENSIONS.filter(e=>e.limit > cur); }
+function storeAtLimit(biz){ return !!biz && DB.items.filter(i=>i.businessId===biz.id).length >= storeItemLimit(biz); }
+// Shown on the next try to add an item (or a list) once the store is full.
+function sheetItemLimit(){
+  const biz = currentBiz(); const lim = storeItemLimit(biz);
+  const exts = itemExtensionsFor(biz);
+  const st = DB.settings || {}; const hasBank = !!String(st.bankAccountNumber||'').trim();
+  const ticket = e => escapeAttr(JSON.stringify({ topic:'other', subject: e ? `Item extension: up to ${e.limit} items` : 'More items for my store',
+    body: e ? `Please extend ${biz?biz.name:'my store'} to list up to ${e.limit} items (${money(e.price)}, one-time). I'll pay by bank transfer${hasBank?' and send the slip here':''}.` : `${biz?biz.name:'My store'} has reached its ${lim}-item limit. I'd like to list more items.` }));
+  return `
+  <h2>You've reached your ${lim}-item limit</h2>
+  <div class="card notice-warn" style="margin:-2px 0 14px;"><p style="font-size:.9em;">Your store has ${lim} items, the most it can list right now. To add more, pick an extension below or contact Live support. You can also delete or replace an item.</p></div>
+  ${exts.length ? `<div class="ext-grid">${exts.map(e=>`
+    <button class="ext-card" onclick="closeSheet(); openNewTicket(${ticket(e)})">
+      <span class="ext-up">List up to</span><strong class="ext-n">${e.limit}</strong><span class="ext-up">items</span>
+      <span class="ext-price">${money(e.price)}</span><span class="ext-once">one-time</span>
+    </button>`).join('')}</div>
+  ${hasBank ? `<div class="acct-box" style="margin-top:12px;"><div class="lbl">Pay by bank transfer to</div><div class="val">${acctValHTML(st.bankAccountName, st.bankAccountNumber)}</div></div>` : ''}
+  <p class="muted" style="font-size:.84em; margin-top:10px;">Tap an extension to ask Live support for it. Maarukeytu raises your limit once your payment is confirmed.</p>` : ''}
+  <button class="btn ${exts.length?'btn-outline':'btn-primary'}" style="margin-top:12px;" onclick="closeSheet(); openNewTicket(${ticket(null)})">Contact Live support</button>`;
+}
 // A store's own limit: STORE_ITEM_LIMIT unless the Super Admin gave it another
 // (businesses.item_limit, Admin → Stores → a store → Item limit).
 function storeItemLimit(biz){ return (biz && biz.itemLimit) || STORE_ITEM_LIMIT; }
@@ -5889,6 +5928,7 @@ function adminStoreView(){
       <input id="adm_limit" type="number" inputmode="numeric" min="1" max="10000" value="${storeItemLimit(b)}">
       <button class="btn btn-ghost btn-sm" onclick="adminSetItemLimit('${b.id}')">Save</button>
       <span class="muted">${b.itemLimit ? `Default is ${STORE_ITEM_LIMIT}` : 'Default limit'}</span>
+      <span class="adm-ext">Extensions: ${ITEM_EXTENSIONS.map(e=>`<button class="chip" onclick="document.getElementById('adm_limit').value=${e.limit}; adminSetItemLimit('${b.id}')">${e.limit} · ${money(e.price)}</button>`).join('')}</span>
     </div>
   </div>
   <div class="adm-tools">
@@ -6949,6 +6989,7 @@ function sheetHTML(){
   else if(state.sheet==='cancelOrder') body = sheetCancelOrder();
   else if(state.sheet==='custEditAddress') body = sheetCustEditAddress();
   else if(state.sheet==='storeBill') body = sheetStoreBill();
+  else if(state.sheet==='itemLimit') body = sheetItemLimit();
   else if(state.sheet==='deliverUnpaid') body = sheetDeliverUnpaid();
   else if(state.sheet==='unpaidBlock') body = `<h2>Pay first</h2>${unpaidBlockHTML(DB.orders.find(x=>x.id===state.sheetData) || unpaidDeliveredOrder())}`;
   else if(state.sheet==='adminDeleteItems') body = sheetAdminDeleteItems();
@@ -7912,7 +7953,7 @@ function renderBizItems(biz,t){
     ${topbar('My items', `${myItems.length} listed`)}
     <div style="padding:4px 0 0;">
       ${canAdd ? `<div class="bulk-cta"><div><strong>Adding lots of items?</strong><p class="muted">Fill in our template in Excel or Google Sheets and upload it to add them all at once.</p></div><button class="btn btn-outline btn-sm" onclick="if(requireStoreBank()){ _bulk=null; _bulkPhotos={}; openSheet('bulkItems'); }">Upload a list</button></div>` : ''}
-      ${!canAdd ? `<div class="card notice-warn"><p style="font-size:.88em;">You've reached the ${t.limit}-item limit. Delete or replace an item to add another.</p></div>` : ''}
+      ${!canAdd ? `<div class="card notice-warn limit-note"><p style="font-size:.88em;">You've reached your ${t.limit}-item limit. To list more, get an item extension or contact Live support.</p><button class="btn btn-outline btn-sm" onclick="openSheet('itemLimit')">See extensions</button></div>` : ''}
       <div class="items-head">
         <div class="tabs" style="margin-bottom:0;">${cats.map(c=>`<button class="tab ${state.filterCat===c?'active':''}" onclick="state.filterCat='${c}';render()">${c}</button>`).join('')}</div>
         ${myItems.length ? `<button class="btn btn-ghost btn-sm sel-toggle" onclick="toggleBizSelect()">${state.bizSelect?'Done':'☑ Select'}</button>` : ''}
@@ -7923,7 +7964,7 @@ function renderBizItems(biz,t){
         const more = all.length > _bizShown ? `<div class="store-more" id="listMore"><button class="btn btn-ghost" onclick="listShowMore()">Show more <span class="muted">(${all.length-_bizShown} more)</span></button></div>` : '';
         const h=all.slice(0,_bizShown).map(i=>bizItemCard(i)).join('') ; if(h) return `<div class="card-list items-list">${h}</div>${more}`; return `<div class="empty"><span class="ic">📦</span>No items yet. Tap + to add your first item.</div>`; })()}
     </div>
-  `, canAdd && !state.bizSelect ? `<button class="fab" onclick="startAddItem()" aria-label="Add item">+</button>` : '');
+  `, !state.bizSelect ? `<button class="fab" onclick="startAddItem()" aria-label="Add item">+</button>` : '');
   ensureCountdownTimer();
 }
 // Small note on the seller's own item card while an item's "Other" category
@@ -8216,7 +8257,7 @@ function itemUsingPhoto(print, bizId, exceptIds){
 function photoInUseMsg(it){ return `This photo is already used for “${it.name}”. Each item needs its own photo`; }
 let _photoSlots = [];   // [{url}] saved, or [{file, preview}] new
 function itemImages(it){ return it && it.images && it.images.length ? it.images : (it && it.imageUrl ? [it.imageUrl] : []); }
-function startAddItem(){ if(!requireStoreBank()) return; _itemPhotoFile = null; _photoSlots = []; _dupReplaceId = null; const b = currentBiz(); if(b) ensureBizPrints(b.id); openSheet('addItem'); }
+function startAddItem(){ if(!requireStoreBank()) return; if(storeAtLimit(currentBiz())){ openSheet('itemLimit'); return; } _itemPhotoFile = null; _photoSlots = []; _dupReplaceId = null; const b = currentBiz(); if(b) ensureBizPrints(b.id); openSheet('addItem'); }
 function startEditItem(id){ const it = DB.items.find(i=>i.id===id); _itemPhotoFile = null; _photoSlots = itemImages(it).map((url,k)=>({url, print:(it.photoPrints||[])[k]||null})); if(it) ensureBizPrints(it.businessId); openSheet('editItem', id); }
 function photoSlotsHTML(){
   return `<div class="photo-slots" id="photoSlots">
@@ -8561,7 +8602,7 @@ async function submitAddItem(){
   const dupNow = storeItemByName(biz.id, val('i_name'));
   if(_dupReplaceId && (!dupNow || dupNow.id!==_dupReplaceId)) _dupReplaceId = null;   // name changed since
   if(dupNow && !_dupReplaceId){ const w = document.getElementById('dupWarn'); if(w){ w.innerHTML = dupWarnHTML(dupNow); w.scrollIntoView({block:'center', behavior:'smooth'}); } else toast(`You already have “${dupNow.name}”`,'bad'); return; }
-  if(!_dupReplaceId && myCount>=t.limit){ toast(`Item limit reached (${t.limit})`,'bad'); return; }
+  if(!_dupReplaceId && myCount>=t.limit){ openSheet('itemLimit'); return; }
   const name=val('i_name'), cat=val('i_cat')||'General';
   const catOtherName = cat==='Other' ? (val('i_cat_other')||'') : '';
   if(!name){ toast('Enter an item name','bad'); return; }
@@ -8969,7 +9010,7 @@ function sheetBulkItems(){
     ${okNew.length>room?`<span class="status-pill wait">${okNew.length-room} over your limit</span>`:''}
     <span class="status-pill mid">${ok.filter(r=>['file','url'].includes(bulkPhotoFor(r).kind)).length} with photos</span>
   </div>
-  ${okNew.length>room ? `<div class="card notice-warn" style="margin-top:10px;"><p style="font-size:.9em;">Only the first ${room} new item${room===1?'':'s'} will be added because of your ${t.limit}-item limit.</p></div>` : ''}
+  ${okNew.length>room ? `<div class="card notice-warn" style="margin-top:10px;"><p style="font-size:.9em;">Only the first ${room} new item${room===1?'':'s'} will be added because of your ${t.limit}-item limit.</p><button class="link-btn" style="margin-top:6px;" onclick="openSheet('itemLimit')">Get an item extension</button></div>` : ''}
   ${audit.unused.length ? `<div class="card notice-warn" style="margin-top:10px;"><p style="font-size:.9em;"><strong>${audit.unused.length} photo${audit.unused.length===1?' isn\u2019t':'s aren\u2019t'} matched to any item:</strong> ${audit.unused.slice(0,12).map(f=>escapeAttr(f.name)).join(', ')}${audit.unused.length>12?'…':''}. Put the file name in that item's photo column, or use Choose photo on the item.</p></div>` : ''}
   ${flagged.length ? `<div class="card notice-warn bulk-flag-card" style="margin-top:10px;">
     <p style="font-size:.92em;"><strong>${flagged.length} item${flagged.length===1?' shares':'s share'} a photo</strong> with another row or with an item already in your store. Each is marked below: remove the item, remove its photo, or keep it if it only looks similar.</p>
@@ -15127,8 +15168,8 @@ const POLICY_CONTENT = {
     <p>A flat fee applies based on the delivery zone you choose at checkout - Malé MVR 15, Hulhumalé Phase 1 MVR 20, or Hulhumalé Phase 2 MVR 25 - unless the store has marked that item as free delivery, in which case the store (not you) covers that cost.</p>
     <h3>Auctions</h3>
     <p>When an auction ends, the highest bid becomes an order. You'll choose a delivery zone and payment method to finish placing it, the same as any other order.</p>
-    <h3>Pro seller upgrade</h3>
-    <p>A one-time MVR 500 fee, paid by bank transfer (with slip upload) or card, permanently raises a store's item limit. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
+    <h3>Item extensions</h3>
+    <p>Every store can list up to 50 items for free. A store can raise its limit with a one-time item extension paid to Maarukeytu by bank transfer: up to 100 items for MVR 100, up to 150 items for MVR 150, or up to 200 items for MVR 200. Ask for one through Live support; the new limit applies once the payment is confirmed. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
     <h3>Payment disputes</h3>
     <p>If a payment looks wrong, contact the store first. If it isn't resolved, contact Maarukeytu support (see Contact us below).</p>
   `},
@@ -15153,8 +15194,8 @@ const POLICY_CONTENT = {
     <p>Refunds are issued by the store using the same method you paid with (bank transfer back to your account, or cash). The delivery fee is refunded only if the order was never delivered.</p>
     <h3>Escalation</h3>
     <p>If a store doesn't respond or you can't reach a fair resolution, contact Maarukeytu support and we'll review the order to help mediate.</p>
-    <h3>Pro upgrade refunds</h3>
-    <p>The one-time Pro seller fee is refundable within 7 days of payment if you haven't yet listed beyond the free tier's 10-item limit; otherwise it is non-refundable.</p>
+    <h3>Item extension refunds</h3>
+    <p>An item extension fee is refundable within 7 days of payment if you haven't yet listed more than 50 items; otherwise it is non-refundable.</p>
   `}
 };
 function sheetPolicy(){

@@ -41,7 +41,7 @@ function page({ title, desc, img, url, target, type }) {
 <title>${esc(title)} | Maarukeytu</title>
 <meta name="description" content="${esc(desc)}">
 <meta property="og:type" content="${type}">
-<meta property="og:site_name" content="Maarukeytu.app by Worldives">
+<meta property="og:site_name" content="Maarukeytu.app">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(img)}">

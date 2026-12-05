@@ -2519,6 +2519,37 @@
   .limit-note{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between;}
   .adm-ext{display:flex; flex-wrap:wrap; align-items:center; gap:6px; width:100%;}
   @media (prefers-reduced-motion: reduce){ .ext-card:hover{transform:none;} }
+
+/* ===== Questions and offers, personal sellers (2026-12-05) ===== */
+.ip-qa h2{margin:0;}
+.qa-ask{display:flex; flex-direction:column; gap:8px; margin:12px 0 0;}
+.qa-ask textarea,.qa-answer textarea{width:100%; resize:vertical; min-height:58px;}
+.qa-list{display:flex; flex-direction:column; gap:10px; margin-top:14px;}
+.qa-item{padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.62); box-shadow:inset 0 0 0 1px rgba(138,101,18,.12);}
+.qa-item.offer{background:linear-gradient(135deg, rgba(227,181,82,.16), rgba(255,255,255,.7));}
+.qa-offer{margin-top:8px; font-size:.95em;}
+.qa-offer strong{color:var(--sunset-dk, var(--ink-900)); font-size:1.08em;}
+.qa-text{margin-top:6px; font-size:.92em; line-height:1.45; overflow-wrap:anywhere;}
+.qa-reply{margin-top:10px; padding:8px 12px; border-left:3px solid var(--lagoon-500); background:rgba(138,101,18,.06); border-radius:0 12px 12px 0;}
+.qa-reply span{font-size:.72em; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--lagoon-700);}
+.qa-reply p{font-size:.9em; margin-top:2px; overflow-wrap:anywhere;}
+.qa-answer{display:flex; flex-direction:column; gap:6px; margin:10px 0 0;}
+.qa-answer .btn{align-self:flex-end; width:auto;}
+.qa-actions{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px;}
+.qa-actions .btn{width:auto;}
+.qa-del{margin-left:auto; font-size:.82em;}
+.qa-accepted{margin-top:12px; padding:12px 14px; border-radius:16px; background:linear-gradient(135deg,#F6E2A8,#E9C46A); color:var(--on-gold, #2A1F0A); display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;}
+.qa-accepted p{font-size:.9em; flex:1 1 200px;}
+.qa-accepted .btn{width:auto;}
+.qa-group{display:flex; flex-direction:column; gap:4px;}
+.qa-item-link{align-self:flex-start; background:none; border:0; padding:0 2px; font:inherit; font-weight:700; font-size:.86em; color:var(--lagoon-700); cursor:pointer;}
+.qa-seller-card{margin:12px 0 0;}
+.qa-seller-row{display:flex; flex-direction:column; gap:2px; width:100%; text-align:left; background:none; border:0; border-top:1px solid rgba(138,101,18,.12); padding:10px 0 0; margin-top:10px; font:inherit; color:inherit; cursor:pointer;}
+.qa-seller-row strong{font-size:.9em;}
+.qa-seller-row span{font-size:.84em; color:var(--ink-600, #6b5a3a); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.cond-chips{display:flex; flex-wrap:wrap; gap:6px;}
+.ip-cond{display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:.78em; font-weight:700; background:rgba(14,127,150,.1); color:var(--lagoon-700);}
+.ip-type.ip-personal{background:rgba(227,181,82,.22); color:var(--on-gold, #2A1F0A);}
 </style>
 </head>
 <body>
@@ -4239,8 +4270,8 @@ async function decryptOrderRow(order, dbRow){
 }
 
 function toDbRow(part, o){
-  if(part==='businesses') return { id:o.id, owner_id:o.ownerId, name:o.name, owner_name:o.ownerName, phone:o.phone, account_number:o.accountNumber, account_name:o.accountName, tier:o.tier, join_date:new Date(o.joinDate).toISOString(), paid_at:o.paidAt?new Date(o.paidAt).toISOString():null, category:o.category, category_other_name:o.categoryOtherName||null, rating:o.rating!=null?o.rating:null, address:o.address||null, island:o.island||null, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, ...(o.storefront?{storefront:o.storefront}:{}), ...(o.logoUrl!==undefined?{logo_url:o.logoUrl||null}:{}) };
-  if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}) };
+  if(part==='businesses') return { id:o.id, owner_id:o.ownerId, name:o.name, owner_name:o.ownerName, phone:o.phone, account_number:o.accountNumber, account_name:o.accountName, tier:o.tier, join_date:new Date(o.joinDate).toISOString(), paid_at:o.paidAt?new Date(o.paidAt).toISOString():null, category:o.category, category_other_name:o.categoryOtherName||null, rating:o.rating!=null?o.rating:null, address:o.address||null, island:o.island||null, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, ...(o.storefront?{storefront:o.storefront}:{}), ...(o.logoUrl!==undefined?{logo_url:o.logoUrl||null}:{}), ...(o.kind==='personal'?{kind:'personal'}:{}) };
+  if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}), ...(o.condition!==undefined ? { condition: o.condition||null } : {}) };
   if(part==='delivery') return { id:o.id, user_id:o.userId, name:o.name, phone:o.phone, island:o.island||null, online:!!o.online, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, location_updated_at:o.locationUpdatedAt?new Date(o.locationUpdatedAt).toISOString():null };
   if(part==='orders') return { id:o.id, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone, items:o.items, items_total:o.itemsTotal, delivery_fee:o.deliveryFee, extra_delivery_fee:o.extraDeliveryFee||0, total:o.total, zone:o.zone, delivery_person_id:o.deliveryPersonId, delivery_person_name:o.deliveryPersonName, payment_method:o.paymentMethod, payment_status:o.paymentStatus, status:o.status, slip_url:o.slipDataUrl, created_at:new Date(o.createdAt).toISOString(), delivery_type:o.deliveryType||'zone', delivery_partner_payout:o.deliveryPartnerPayout!=null?o.deliveryPartnerPayout:null, payout_status:o.payoutStatus||null, delivery_target_type:o.deliveryTargetType||'person', receiver_name:o.receiverName||null, receiver_phone:o.receiverPhone||null, receiver_address:o.receiverAddress||null, boat_departure_at:o.boatDepartureAt?new Date(o.boatDepartureAt).toISOString():null, rental_item_id:o.rentalItemId||null, rental_days:o.rentalDays||null, rental_fulfillment:o.rentalFulfillment||null, pickup_location:o.pickupLocation||null, needs_delivery_partner:!!o.needsDeliveryPartner, rental_payout_timing:o.rentalPayoutTiming||null, rental_fee_amount:o.rentalFeeAmount||null, rental_fee_timing:o.rentalFeeTiming||null, rental_returned_at:o.rentalReturnedAt?new Date(o.rentalReturnedAt).toISOString():null, rental_return_fee_status:o.rentalReturnFeeStatus||null, origin_island:o.originIsland||null, dest_island:o.destIsland||null, route:o.route||null };
   if(part==='proRequests') return { id:o.id, business_id:o.businessId, payment_method:o.paymentMethod, status:o.status, amount:o.amount, slip_url:o.slipDataUrl, swipe_reference:o.swipeReference, swipe_payment_link:o.swipePaymentLink, created_at:new Date(o.createdAt).toISOString(), resolved_at:o.resolvedAt?new Date(o.resolvedAt).toISOString():null, resolved_by:o.resolvedBy||null };
@@ -4251,8 +4282,8 @@ function toDbRow(part, o){
   if(part==='addresses') return { id:o.id, customer_id:o.customerId, category:o.category, name:o.name||null, phone:o.phone||null, address:o.address||null, zone:o.zone||null, island:o.island||null, harbour:o.harbour||null, is_default:!!o.isDefault, created_at:new Date(o.createdAt).toISOString() };
 }
 function fromDbRow(part, r){
-  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null };
-  if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null };
+  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||'store' };
+  if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null) };
   if(part==='delivery') return { id:r.id, userId:r.user_id, name:r.name, phone:r.phone, island:r.island||null, online:!!r.online, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, locationUpdatedAt:r.location_updated_at?new Date(r.location_updated_at).getTime():null };
   if(part==='orders') return { id:r.id, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone, items:r.items, itemsTotal:Number(r.items_total), deliveryFee:Number(r.delivery_fee), extraDeliveryFee:Number(r.extra_delivery_fee||0), total:Number(r.total), zone:r.zone, deliveryPersonId:r.delivery_person_id, deliveryPersonName:r.delivery_person_name, paymentMethod:r.payment_method, paymentStatus:r.payment_status, status:r.status, slipDataUrl:r.slip_url, createdAt:new Date(r.created_at).getTime(), deliveryType:r.delivery_type||'zone', deliveryPartnerPayout:r.delivery_partner_payout!=null?Number(r.delivery_partner_payout):Number(r.delivery_fee), payoutStatus:r.payout_status||null, deliveryTargetType:r.delivery_target_type||'person', receiverName:r.receiver_name||null, receiverPhone:r.receiver_phone||null, receiverAddress:r.receiver_address||null, boatDepartureAt:r.boat_departure_at?new Date(r.boat_departure_at).getTime():null, rentalItemId:r.rental_item_id||null, rentalDays:r.rental_days||null, rentalFulfillment:r.rental_fulfillment||null, pickupLocation:r.pickup_location||null, needsDeliveryPartner:!!r.needs_delivery_partner, rentalPayoutTiming:r.rental_payout_timing||null, readyForPickup:!!r.ready_for_pickup, selfDelivery:!!r.self_delivery, handoffPhotoUrl:r.handoff_photo_url||null, rentalFeeAmount:r.rental_fee_amount!=null?Number(r.rental_fee_amount):null, rentalFeeTiming:r.rental_fee_timing||null, rentalReturnedAt:r.rental_returned_at?new Date(r.rental_returned_at).getTime():null, rentalReturnFeeStatus:r.rental_return_fee_status||null, pendingRiderId:r.pending_rider_id||null, discountAmount:Number(r.discount_amount||0), slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null,
     swipeReference:r.swipe_reference||null, swipePaymentLink:r.swipe_payment_link||null, paidAt:r.paid_at?new Date(r.paid_at).getTime():null,
@@ -4297,7 +4328,7 @@ async function loadDB(opts){
       cc: selectAll('custom_categories', 'name'), au: selectAll('auction_listings'), d: selectAll('delivery_persons'),
       fr: selectAll('featured_requests'),
       o: selectAll('orders'), pr: selectAll('pro_upgrade_requests'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
-      cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(), bills: loadStoreBills(),
+      cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(), bills: loadStoreBills(), cm: loadMyComments(),
     };
     Object.values(q).forEach(pr=>Promise.resolve(pr).catch(()=>{}));   // no unhandled rejections while stage 1 runs
     // Promise.all only rejects on a thrown/network-level failure - a query that
@@ -4339,7 +4370,7 @@ async function loadDB(opts){
     // Home only needs the first batch, and needAllItems() fetches the rest the
     // moment something needs it (search, a category, a store, the cart, PC...).
     if(_itemsPartial && fullCatalogueNeeded()) needAllItems();
-    const [o,pr,bk,bd,cr,ad] = await Promise.all([q.o,q.pr,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills]);
+    const [o,pr,bk,bd,cr,ad] = await Promise.all([q.o,q.pr,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills,q.cm]);
     reportFailed([['orders',o],['pro upgrade requests',pr],['rental bookings',bk],['auction bids',bd],['category requests',cr],['addresses',ad]]);
     DB.orders = await Promise.all((o.data||[]).map(async r=>{ const ord=fromDbRow('orders',r); await decryptOrderRow(ord, r); return ord; }));
     DB.orders.sort((a,b2)=>b2.createdAt-a.createdAt);
@@ -4381,7 +4412,7 @@ async function selectAll(table, orderCol = 'id', opts = {}){
 // Items without their photo fingerprints (photo_prints / photo_hashes): only
 // a store owner's duplicate-photo checks use those, and they were a fifth of
 // the download. loadBizPrints() fetches them for the owner's own store.
-const ITEM_COLS = 'id,business_id,name,price,stock,category,category_other_name,image_url,listing_type,free_delivery,extra_delivery_fee,discount_percent,rental_deposit,rental_fulfillment,pickup_location,rental_availability,available_from,description,rental_rate_period,approval_status,approval_note,submitted_at,featured_until,featured_source,options,images,paused';
+const ITEM_COLS = 'id,business_id,name,price,stock,category,category_other_name,image_url,listing_type,free_delivery,extra_delivery_fee,discount_percent,rental_deposit,rental_fulfillment,pickup_location,rental_availability,available_from,description,rental_rate_period,approval_status,approval_note,submitted_at,featured_until,featured_source,options,images,paused,condition';
 function selectItems(){ return selectAll('items', 'id', { cols: ITEM_COLS, pages: 3 }); }
 async function loadBizPrints(bizId){
   if(!sb) return;
@@ -5015,6 +5046,11 @@ async function refreshLiveListings(){
     // LIVE_LISTINGS_EVERY ticks.
     if(document.hidden) return;
     const listings = (_liveTick++ % LIVE_LISTINGS_EVERY) === 0;
+    // Questions and offers: every tick for sellers, every listings tick for buyers.
+    if(listings || state.role==='business') loadMyComments().then(ch=>{
+      const typing = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+      if(ch && !state.sheet && !typing && (state.screen==='bizHome' || state.screen==='custItem')) render();
+    });
     const [i, b, au, o] = await Promise.all([
       listings && !_itemsPartial && state.role !== 'delivery' ? selectAll('items', 'id', { cols: ITEM_SLIM_COLS, pages: 3 }) : null,
       listings ? selectAll('businesses') : null,
@@ -5384,6 +5420,7 @@ function resolvePendingIntent(isFreshSignIn=false){
   const intent = state.pendingIntent;
   state.pendingIntent = null;
   if(intent==='business' || intent==='delivery'){ enterRole(intent); return; }
+  if(intent==='sell'){ startSellItem(); return; }
   // A freshly-signed-in user (an actual sign-in just happened - see
   // handlePostAuth() - not merely an already-open session being restored on
   // page load) who's registered a business lands straight on its dashboard
@@ -6250,6 +6287,11 @@ if(!DB.featuredRequests) DB.featuredRequests = [];
 function settingsFromRow(r){ return { swipeEnabled:!!r.swipe_enabled, featuredSlots:r.featured_slots||12, featuredPrice:Number(r.featured_price!=null?r.featured_price:50), featuredDays:r.featured_days||3, bankAccountName:r.bank_account_name||'', bankAccountNumber:r.bank_account_number||'', adEnabled:!!r.ad_enabled, adMediaUrl:r.ad_media_url||'', adMediaType:r.ad_media_type==='video'?'video':'image', adLink:r.ad_link||'', adSeconds:r.ad_seconds||10, adSkipAfter:r.ad_skip_after!=null?r.ad_skip_after:5, heroImageUrl:r.hero_image_url||'', siteImages:(r.site_images && typeof r.site_images==='object') ? r.site_images : {} }; }
 function featReqFromRow(r){ return { id:r.id, itemId:r.item_id, businessId:r.business_id, amount:Number(r.amount), days:r.days, paymentMethod:r.payment_method, status:r.status, slipUrl:r.slip_url||null, note:r.note||'', createdAt:new Date(r.created_at).getTime(), resolvedAt:r.resolved_at?new Date(r.resolved_at).getTime():null, startsAt:r.starts_at?new Date(r.starts_at).getTime():null, endsAt:r.ends_at?new Date(r.ends_at).getTime():null }; }
 function isApprovedItem(i){ return (i.approvalStatus||'approved')==='approved' && !i.paused; }   // listed: approved and not paused
+// Personal sellers (businesses.kind 'personal'): someone selling things they
+// own (a phone, a bike, fishing gear) without registering a store.
+function isPersonal(biz){ return !!biz && biz.kind==='personal'; }
+const CONDITIONS = { new:'New', like_new:'Like new', good:'Good', fair:'Fair' };
+function conditionLabel(k){ return CONDITIONS[k] || ''; }
 function isFeaturedNow(i){ return isApprovedItem(i) && i.featuredUntil && i.featuredUntil > Date.now(); }
 function featuredSlotsUsed(){ return DB.items.filter(isFeaturedNow).length; }
 // Same order for everyone within an hour, a new random order each hour.
@@ -6717,7 +6759,7 @@ function openWorkModeOnStart(){
 function workModeButtonsHTML(){
   const st = myStores().length, rd = myRiderProfiles().length;
   if(!st && !rd) return '';
-  return `<div class="mode-group${st && rd ? ' two' : ''}">${st ? `<button class="mode-pill" onclick="switchToStoreMode()" aria-label="Switch to my store">${lineIcon('store')}<span>My store</span></button>` : ''}${rd ? `<button class="mode-pill" onclick="switchToRiderMode()" aria-label="Switch to my deliveries">${lineIcon('scooter')}<span>Deliveries</span></button>` : ''}</div>`;
+  return `<div class="mode-group${st && rd ? ' two' : ''}">${st ? (myStores().every(isPersonal) ? `<button class="mode-pill" onclick="switchToStoreMode()" aria-label="Switch to my selling">${lineIcon('tag')}<span>Selling</span></button>` : `<button class="mode-pill" onclick="switchToStoreMode()" aria-label="Switch to my store">${lineIcon('store')}<span>My store</span></button>`) : ''}${rd ? `<button class="mode-pill" onclick="switchToRiderMode()" aria-label="Switch to my deliveries">${lineIcon('scooter')}<span>Deliveries</span></button>` : ''}</div>`;
 }
 
 /* =================== BUSINESS / DELIVERY PICKER (scoped to the signed-in account) === */
@@ -6788,7 +6830,8 @@ function drawerHTML(role){
     items = `
       <button class="drawer-item" onclick="go('bizHome')"><span class="ic">🏠</span> Dashboard</button>
       <button class="drawer-item" onclick="go('bizItems')"><span class="ic">📦</span> My items</button>
-      <button class="drawer-item" onclick="go('bizStorefront')"><span class="ic">🎨</span> Store page</button>
+      ${isPersonal(currentBiz()) ? '' : `<button class="drawer-item" onclick="go('bizStorefront')"><span class="ic">🎨</span> Store page</button>`}
+      <button class="drawer-item" onclick="toggleDrawer(false); openSheet('sellerComments')"><span class="ic">💬</span> Questions and offers${(()=>{ const n = currentBiz() ? sellerOpenComments(currentBiz().id).length : 0; return n ? ` <span class="sup-badge">${n}</span>` : ''; })()}</button>
       <button class="drawer-item" onclick="go('bizOrders')"><span class="ic">🧾</span> Orders & payments</button>
       <button class="drawer-item" onclick="go('bizPayouts')"><span class="ic">💸</span> Payouts</button>
       <button class="drawer-item" onclick="toggleDrawer(false); openSheet('bizSettings')"><span class="ic">⚙️</span> Settings</button>
@@ -6813,6 +6856,7 @@ function drawerHTML(role){
       <button class="drawer-item" onclick="toggleDrawer(false); openSheet('custSettings')"><span class="ic">⚙️</span> Settings</button>
       <button class="drawer-item" onclick="toggleDrawer(false); openSupport()"><span class="ic">🎧</span> Live support${supportUnreadBadge()}</button>
       <div class="divider"></div>
+      <button class="drawer-item" onclick="toggleDrawer(false); startSellItem()"><span class="ic">🏷️</span> Sell an item</button>
       <button class="drawer-item" onclick="toggleDrawer(false); enterRole('business')"><span class="ic">🏪</span> List your business</button>
       <button class="drawer-item" onclick="toggleDrawer(false); enterRole('delivery')"><span class="ic">🛵</span> Deliver with us</button>
       <div class="divider"></div>
@@ -6990,6 +7034,9 @@ function sheetHTML(){
   else if(state.sheet==='custEditAddress') body = sheetCustEditAddress();
   else if(state.sheet==='storeBill') body = sheetStoreBill();
   else if(state.sheet==='itemLimit') body = sheetItemLimit();
+  else if(state.sheet==='sellerSignup') body = sheetSellerSignup();
+  else if(state.sheet==='makeOffer') body = sheetMakeOffer();
+  else if(state.sheet==='sellerComments') body = sheetSellerComments();
   else if(state.sheet==='deliverUnpaid') body = sheetDeliverUnpaid();
   else if(state.sheet==='unpaidBlock') body = `<h2>Pay first</h2>${unpaidBlockHTML(DB.orders.find(x=>x.id===state.sheetData) || unpaidDeliveredOrder())}`;
   else if(state.sheet==='adminDeleteItems') body = sheetAdminDeleteItems();
@@ -7132,6 +7179,48 @@ async function submitBizSignup(){
   state.role='business';
   go('bizHome', {activeBizId:biz.id});
   toast('Store created! 🎉');
+}
+// ---- Sell an item (personal sellers) ----
+// Anyone can sell something they own without registering a store. The first
+// time, a short form makes a personal seller profile (a businesses row with
+// kind 'personal'); after that "Sell an item" goes straight to Add item.
+// Someone who already has a store sells through their store.
+function startSellItem(){
+  state.drawerOpen = false;
+  if(sb && !state.authed){ openSheet('signIn', {intent:'sell'}); return; }
+  const mine = sb ? myStores() : DB.businesses.filter(b=>b.ownerId===state.customerId);
+  const pick = mine.find(b=>!isPersonal(b)) || mine.find(isPersonal);
+  if(pick){ _screenHistory = []; state.role = 'business'; go('bizHome', {activeBizId:pick.id}); startAddItem(); return; }
+  openSheet('sellerSignup');
+}
+function sheetSellerSignup(){
+  const nm = state.customerName && state.customerName!=='Guest' ? state.customerName : '';
+  return `
+  <h2>Sell an item</h2>
+  <p class="muted" style="margin-bottom:12px;">No store needed. Sell something you own, like a phone, a bike or fishing gear. Tell buyers who you are and how to pay you, then add your item.</p>
+  <div class="field"><label>Your name</label><input id="ps_name" placeholder="Buyers see this as the seller" value="${escapeAttr(nm)}"></div>
+  <div class="field"><label>Phone</label><input id="ps_phone" inputmode="tel" placeholder="7XXXXXX" value="${escapeAttr(state.customerPhone||'')}"></div>
+  <div class="field"><label>Island</label>${islandPickerHTML('ps_isl', 'Malé', null)}</div>
+  <div class="field"><label>Bank account number</label><input id="ps_acc" inputmode="numeric" placeholder="77700001234567"></div>
+  <div class="field"><label>Account holder name</label><input id="ps_accname" placeholder="As on your bank account"></div>
+  <p class="muted" style="font-size:.8em;">Buyers pay you by bank transfer. Listing is free, up to 50 items. Maarukeytu keeps 1% of each paid sale, billed once a month.</p>
+  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitSellerSignup()">Continue to add your item</button>`;
+}
+async function submitSellerSignup(){
+  if(sb && !state.authed){ toast('Sign in first','bad'); return; }
+  const name = val('ps_name'), phone = val('ps_phone'), acc = val('ps_acc'), accname = val('ps_accname');
+  if(!name){ toast('Enter your name','bad'); return; }
+  if(!phone){ toast('Enter your phone number','bad'); return; }
+  if(!acc || !accname){ toast('Enter your bank account number and the name on it','bad'); return; }
+  const island = pickedIsland('ps_isl');
+  if(!island){ toast('Pick your island','bad'); return; }
+  const biz = { id:uid('biz'), kind:'personal', ownerId:state.customerId, island, name, ownerName:name, phone, accountNumber:acc, accountName:accname, tier:'free', joinDate:Date.now(), paidAt:null, category:'', categoryOtherName:'', address:'', logoUrl:null };
+  DB.businesses.push(biz);
+  if(await saveDB('businesses', [biz]) === false){ DB.businesses = DB.businesses.filter(b=>b!==biz); return; }
+  closeSheet();
+  _screenHistory = []; state.role = 'business';
+  go('bizHome', {activeBizId:biz.id});
+  startAddItem();
 }
 function val(id){ const el=document.getElementById(id); return el? el.value.trim(): ''; }
 // If "Other" was marked on the category checklist and a name was typed in,
@@ -7640,6 +7729,220 @@ function soldLabelHTML(item){ const n = unitsSold(item.id); return n ? `<span cl
 // Most sold first; items with no app sales keep their usual order after them.
 function sortByAppSales(list){ return list.map((it,i)=>[it,i]).sort((a,b)=>(unitsSold(b[0].id)-unitsSold(a[0].id)) || (a[1]-b[1])).map(x=>x[0]); }
 
+/* =================== QUESTIONS AND OFFERS =================== */
+// Public questions and price offers under an item (item_comments). Anyone
+// signed in can ask or offer (not on their own item); the seller answers,
+// accepts or declines (reply_item_comment / decide_item_offer, checked on the
+// server by item_comment_guard). An accepted offer lets that buyer buy one at
+// the offered price: a cart line keyed with '@offer' (cartLinesFromState()),
+// and the order line carries offerId. An offer counts as used once an order
+// with it isn't declined / cancelled.
+const _cmt = new Map();            // comment id -> comment
+const _cmtLoaded = {};             // itemId -> 'loading' | true
+let _myCmtSig = '';
+let _cmtDelArm = null;
+function cmtRow(r){ return { id:r.id, itemId:r.item_id, businessId:r.business_id, authorId:r.author_id, authorName:r.author_name||'Customer', kind:r.kind, body:r.body||'', offerAmount:r.offer_amount!=null?Number(r.offer_amount):null, offerStatus:r.offer_status||null, reply:r.reply||'', repliedAt:r.replied_at?new Date(r.replied_at).getTime():null, decidedAt:r.decided_at?new Date(r.decided_at).getTime():null, createdAt:new Date(r.created_at).getTime() }; }
+function putCmts(rows){ (rows||[]).filter(Boolean).forEach(r=>{ const c = cmtRow(r); _cmt.set(c.id, c); }); }
+function itemComments(itemId){ return [..._cmt.values()].filter(c=>c.itemId===itemId).sort((a,b)=>b.createdAt-a.createdAt); }
+async function loadItemComments(itemId, force){
+  if(!sb){ _cmtLoaded[itemId] = true; return; }
+  if(_cmtLoaded[itemId]==='loading' || (_cmtLoaded[itemId] && !force)) return;
+  _cmtLoaded[itemId] = 'loading';
+  try{
+    const { data, error } = await sb.from('item_comments').select('*').eq('item_id', itemId).order('created_at', { ascending:false }).limit(200);
+    if(!error){ [..._cmt.values()].filter(c=>c.itemId===itemId).forEach(c=>_cmt.delete(c.id)); putCmts(data); }
+  } finally { _cmtLoaded[itemId] = true; }
+  const typing = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+  if(state.screen==='custItem' && state.viewItemId===itemId && !state.sheet && !typing) render();
+}
+// The signed-in person's own questions / offers and those on their stores'
+// items. Returns true when something changed since the last load.
+async function loadMyComments(){
+  if(!sb || !state.authed || !state.customerId) return false;
+  const bizIds = myStores().map(b=>b.id);
+  let q = sb.from('item_comments').select('*').order('created_at', { ascending:false }).limit(500);
+  q = bizIds.length ? q.or(`author_id.eq.${state.customerId},business_id.in.(${bizIds.join(',')})`) : q.eq('author_id', state.customerId);
+  const { data, error } = await q;
+  if(error) return false;
+  putCmts(data);
+  const sig = JSON.stringify((data||[]).map(r=>[r.id, r.reply, r.offer_status]));
+  const changed = sig !== _myCmtSig; _myCmtSig = sig;
+  return changed;
+}
+function isMyItemBiz(bizId){ return state.authed && myStores().some(b=>b.id===bizId); }
+function sellerOpenComments(bizId){ return [..._cmt.values()].filter(c=>c.businessId===bizId && ((c.kind==='question' && !c.reply) || (c.kind==='offer' && c.offerStatus==='pending'))).sort((a,b)=>b.createdAt-a.createdAt); }
+function offerUsed(offerId){ return DB.orders.some(o=>o.customerId===state.customerId && o.status!=='declined' && (o.items||[]).some(l=>l.offerId===offerId)); }
+function usableOffer(offerId, itemId){ const c = _cmt.get(offerId); return c && c.kind==='offer' && c.offerStatus==='accepted' && c.itemId===itemId && c.authorId===state.customerId && !offerUsed(c.id) ? c : null; }
+function myAcceptedOffer(itemId){ return [..._cmt.values()].find(c=>c.itemId===itemId && usableOffer(c.id, itemId)) || null; }
+function cmtTime(ts){ return new Date(ts).toLocaleDateString([], { day:'numeric', month:'short' }); }
+function offerPillHTML(c){ const m = { pending:['wait','Waiting'], accepted:['ok','Accepted'], declined:['bad','Declined'], withdrawn:['','Withdrawn'] }[c.offerStatus] || ['','']; return `<span class="status-pill ${m[0]}">${m[1]}</span>`; }
+function commentHTML(c, seller){
+  const mine = state.authed && c.authorId===state.customerId;
+  return `<div class="qa-item ${c.kind}">
+    <div class="row between" style="gap:8px; align-items:flex-start;">
+      <div class="row" style="gap:8px; min-width:0;"><span class="rev-av">${escapeAttr((c.authorName||'C').trim().charAt(0).toUpperCase())}</span><div style="min-width:0;"><strong style="font-size:.9em;">${escapeAttr(c.authorName)}${mine?' (you)':''}</strong><div class="muted" style="font-size:.74em;">${c.kind==='offer'?'Price offer':'Question'} · ${cmtTime(c.createdAt)}</div></div></div>
+      ${c.kind==='offer' ? offerPillHTML(c) : ''}
+    </div>
+    ${c.kind==='offer' ? `<p class="qa-offer">Offered <strong>${money(c.offerAmount)}</strong></p>` : ''}
+    ${c.body ? `<p class="qa-text">${escapeAttr(c.body).replace(/\n/g,'<br>')}</p>` : ''}
+    ${c.reply && state.cmtEdit!==c.id ? `<div class="qa-reply"><span>Seller</span><p>${escapeAttr(c.reply).replace(/\n/g,'<br>')}</p></div>` : ''}
+    ${seller && ((c.kind==='question' && !c.reply) || state.cmtEdit===c.id) ? `<div class="qa-answer field"><textarea id="rp_${c.id}" rows="2" maxlength="500" placeholder="${c.kind==='offer'?'Add a note (optional)':'Write your answer'}">${escapeAttr(c.reply||'')}</textarea><button class="btn btn-outline btn-sm" onclick="replyComment('${c.id}')">${c.reply?'Save answer':'Send answer'}</button></div>` : ''}
+    ${commentActionsHTML(c, seller, mine)}
+  </div>`;
+}
+function commentActionsHTML(c, seller, mine){
+  const b = [];
+  if(seller && c.kind==='offer' && c.offerStatus==='pending') b.push(`<button class="btn btn-primary btn-sm" onclick="decideOffer('${c.id}', true)">Accept ${money(c.offerAmount)}</button>`, `<button class="btn btn-ghost btn-sm" onclick="decideOffer('${c.id}', false)">Decline</button>`);
+  if(seller && state.cmtEdit!==c.id && (c.reply || c.kind==='offer')) b.push(`<button class="link-btn" onclick="state.cmtEdit='${c.id}'; render();">${c.reply ? 'Edit answer' : 'Add a note'}</button>`);
+  if(mine && c.kind==='offer' && c.offerStatus==='pending') b.push(`<button class="btn btn-ghost btn-sm" onclick="withdrawOffer('${c.id}')">Withdraw offer</button>`);
+  if((mine && c.offerStatus!=='accepted' && !(c.kind==='offer' && c.offerStatus==='pending')) || seller) b.push(`<button class="link-btn qa-del" onclick="deleteComment('${c.id}')">${_cmtDelArm===c.id?'Tap again to delete':'Delete'}</button>`);
+  return b.length ? `<div class="qa-actions">${b.join('')}</div>` : '';
+}
+function itemCommentsHTML(item){
+  if(!_cmtLoaded[item.id]) loadItemComments(item.id);
+  const list = itemComments(item.id);
+  const seller = isMyItemBiz(item.businessId);
+  const canOffer = (item.listingType||'buy_now')==='buy_now' && !isOutOfStock(item) && !seller;
+  const myPending = state.authed ? list.find(c=>c.kind==='offer' && c.authorId===state.customerId && c.offerStatus==='pending') : null;
+  const acc = state.authed ? myAcceptedOffer(item.id) : null;
+  const shown = state.cmtShowAll===item.id ? list : list.slice(0,5);
+  return `<section class="ip-card ip-qa" id="ipQA">
+    <div class="row between" style="gap:10px; align-items:baseline;"><h2>Questions and offers</h2>${list.length?`<span class="muted" style="font-size:.84em;">${list.length}</span>`:''}</div>
+    ${acc ? `<div class="qa-accepted"><p><strong>The seller accepted your offer of ${money(acc.offerAmount)}.</strong> You can buy one at that price.</p><button class="btn btn-primary btn-sm" onclick="buyAtOffer('${acc.id}')">Buy at ${money(acc.offerAmount)}</button></div>` : ''}
+    ${seller ? `<p class="muted" style="font-size:.86em;">This is your item. Answer questions and offers below.</p>` : `
+    <div class="qa-ask field">
+      <textarea id="qaText_${item.id}" rows="2" maxlength="500" placeholder="Ask the seller a question" aria-label="Ask the seller a question"></textarea>
+      <div class="row" style="gap:8px; justify-content:flex-end; align-items:center;">
+        ${canOffer && !acc ? (myPending ? `<span class="muted" style="font-size:.82em; margin-right:auto;">Your offer of ${money(myPending.offerAmount)} is waiting for the seller</span>` : `<button class="btn btn-outline btn-sm" onclick="openMakeOffer('${item.id}')">Make an offer</button>`) : ''}
+        <button class="btn btn-primary btn-sm" onclick="postQuestion('${item.id}')">Ask</button>
+      </div>
+    </div>`}
+    ${_cmtLoaded[item.id]!==true ? `<p class="muted" style="font-size:.86em;">Loading…</p>` : !list.length ? `<p class="muted" style="font-size:.86em; margin-top:10px;">No questions yet. Ask the seller anything${canOffer?', or offer a price':''}.</p>` : `<div class="qa-list">${shown.map(c=>commentHTML(c, seller)).join('')}</div>${list.length>5 && state.cmtShowAll!==item.id ? `<button class="btn btn-ghost btn-sm" style="width:100%;" onclick="state.cmtShowAll='${item.id}'; render();">Show all ${list.length}</button>` : ''}`}
+  </section>`;
+}
+function cmtErrText(e){
+  const m = String(e && e.message || e || '');
+  if(/offer_not_below_price/.test(m)) return 'An offer has to be below the price';
+  if(/offer_pending/.test(m)) return 'You already have an offer waiting on this item';
+  if(/own_item/.test(m)) return "You can't ask or offer on your own item";
+  if(/too_many_comments/.test(m)) return 'Too many messages in an hour. Try again later';
+  if(/item_not_listed/.test(m)) return 'This item is no longer listed';
+  if(/offers_buy_now_only/.test(m)) return 'Offers are only for Buy now items';
+  if(/not_seller/.test(m)) return 'Only the seller can do that';
+  return 'Could not send: ' + m;
+}
+function cmtAuthorName(){ const n = (state.customerName && state.customerName!=='Guest') ? state.customerName.trim().split(/\s+/)[0] : ''; return n || 'Customer'; }
+async function postComment(item, kind, body, amount){
+  const row = { id:uid('cmt'), item_id:item.id, business_id:item.businessId, author_id:state.customerId, author_name:cmtAuthorName(), kind, body: body || null, offer_amount: amount || null, created_at: new Date().toISOString() };
+  if(!sb){ row.offer_status = kind==='offer' ? 'pending' : null; putCmts([row]); return true; }
+  const { data, error } = await sb.from('item_comments').insert(row).select().maybeSingle();
+  if(error){ toast(cmtErrText(error), 'bad'); return false; }
+  putCmts([data || row]); return true;
+}
+async function postQuestion(itemId){
+  if(sb && !state.authed){ openSheet('signIn'); return; }
+  const item = DB.items.find(i=>i.id===itemId); if(!item) return;
+  const el = document.getElementById('qaText_'+itemId); const text = el ? el.value.trim() : '';
+  if(!text){ toast('Write your question first', 'bad'); if(el) el.focus(); return; }
+  if(sb && !requireOnline()) return;
+  if(await postComment(item, 'question', text)){ if(el) el.value = ''; toast('Question sent to the seller'); render(); }
+}
+function openMakeOffer(itemId){
+  if(sb && !state.authed){ openSheet('signIn'); return; }
+  openSheet('makeOffer', itemId);
+}
+function sheetMakeOffer(){
+  const item = DB.items.find(i=>i.id===state.sheetData);
+  if(!item) return `<h2>Item not found</h2>`;
+  const p = effectivePrice(item);
+  const sug = [5,10,15].map(k=>Math.max(1, Math.floor(p*(1-k/100))));
+  return `<h2>Make an offer</h2>
+  <p class="muted" style="margin-bottom:12px;">${escapeAttr(item.name)} · listed at <strong>${money(p)}</strong>. Your offer shows under the item. If the seller accepts, you can buy one at your price.</p>
+  <div class="field"><label>Your offer (MVR)</label><input id="of_amt" type="number" inputmode="decimal" min="1" max="${p}" placeholder="Less than ${p}"></div>
+  <div class="cond-chips" style="margin:-4px 0 12px;">${sug.map(v=>`<button type="button" class="opt-chip" onclick="document.getElementById('of_amt').value='${v}'">${money(v)}</button>`).join('')}</div>
+  <div class="field"><label>Note to the seller (optional)</label><textarea id="of_note" rows="2" maxlength="500" placeholder="e.g. I can pick it up today"></textarea></div>
+  <button class="btn btn-primary" style="margin-top:8px;" onclick="submitOffer('${item.id}')">Send offer</button>`;
+}
+async function submitOffer(itemId){
+  const item = DB.items.find(i=>i.id===itemId); if(!item) return;
+  const amt = Math.round(Number(val('of_amt'))*100)/100;
+  if(!amt || amt <= 0){ toast('Enter your offer', 'bad'); return; }
+  if(amt >= effectivePrice(item)){ toast(`An offer has to be below ${money(effectivePrice(item))}`, 'bad'); return; }
+  if(sb && !requireOnline()) return;
+  if(await postComment(item, 'offer', val('of_note'), amt)){ closeSheet(); toast('Offer sent. You’ll get a notification when the seller answers'); render(); }
+}
+async function replyComment(id){
+  const el = document.getElementById('rp_'+id); const text = el ? el.value.trim() : '';
+  const c = _cmt.get(id); if(!c) return;
+  if(!text){ toast(c.kind==='question' ? 'Write your answer first' : 'Write a note first', 'bad'); return; }
+  if(sb && !requireOnline()) return;
+  if(sb){
+    const { data, error } = await sb.rpc('reply_item_comment', { p_id:id, p_reply:text });
+    if(error){ toast(cmtErrText(error), 'bad'); return; }
+    putCmts(data);
+  } else { c.reply = text; c.repliedAt = Date.now(); }
+  state.cmtEdit = null; toast('Answer posted'); render();
+}
+async function decideOffer(id, accept){
+  const c = _cmt.get(id); if(!c) return;
+  if(sb && !requireOnline()) return;
+  if(sb){
+    const { data, error } = await sb.rpc('decide_item_offer', { p_id:id, p_accept:!!accept });
+    if(error){ toast(cmtErrText(error), 'bad'); return; }
+    if(!data || !data.length){ toast('This offer was already answered or withdrawn', 'bad'); await loadMyComments(); render(); return; }
+    putCmts(data);
+  } else { c.offerStatus = accept ? 'accepted' : 'declined'; c.decidedAt = Date.now(); }
+  toast(accept ? `Offer accepted. ${c.authorName} can now buy it for ${money(c.offerAmount)}` : 'Offer declined'); render();
+}
+async function withdrawOffer(id){
+  const c = _cmt.get(id); if(!c) return;
+  if(sb){
+    const { data, error } = await sb.rpc('withdraw_item_offer', { p_id:id });
+    if(error){ toast(cmtErrText(error), 'bad'); return; }
+    if(!data || !data.length){ toast('The seller has already answered this offer', 'bad'); await loadItemComments(c.itemId, true); return; }
+    putCmts(data);
+  } else { c.offerStatus = 'withdrawn'; }
+  toast('Offer withdrawn'); render();
+}
+async function deleteComment(id){
+  if(_cmtDelArm !== id){ _cmtDelArm = id; render(); return; }
+  _cmtDelArm = null;
+  if(sb){ const { error } = await sb.from('item_comments').delete().eq('id', id); if(error){ toast('Could not delete: '+error.message, 'bad'); return; } }
+  _cmt.delete(id); toast('Deleted'); render();
+}
+function buyAtOffer(offerId){
+  const c = _cmt.get(offerId); const item = c && DB.items.find(i=>i.id===c.itemId);
+  if(!item || !usableOffer(offerId, item.id)){ toast('This offer can no longer be used', 'bad'); return; }
+  if(isOutOfStock(item)){ toast('Out of stock', 'bad'); return; }
+  const missing = missingOptions(item);
+  if(missing.length){ toast(`Choose ${missing.map(n=>n.toLowerCase()).join(' and ')} first`, 'bad'); return; }
+  const key = cartKey(item.id, { ...pickedOptsFor(item.id), '@offer': offerId });
+  if(Object.keys(state.cart||{}).some(k=>parseCartKey(k).opts['@offer']===offerId)){ go('custCart'); return; }
+  state.cart[key] = 1;
+  toast(`Added to cart at ${money(c.offerAmount)}`);
+  go('custCart');
+}
+// Seller: unanswered questions and offers on the store home, and all of them in a sheet.
+function sellerQACardHTML(biz){
+  const open = sellerOpenComments(biz.id);
+  if(!open.length) return '';
+  return `<div class="glass card qa-seller-card">
+    <div class="row between"><h3>Questions and offers</h3><span class="status-pill wait">${open.length} waiting</span></div>
+    ${open.slice(0,3).map(c=>{ const it = DB.items.find(i=>i.id===c.itemId); return `<button class="qa-seller-row" onclick="openSheet('sellerComments')"><strong>${escapeAttr(it?it.name:'Item')}</strong><span>${c.kind==='offer' ? `${escapeAttr(c.authorName)} offers ${money(c.offerAmount)}` : escapeAttr(c.body.slice(0,90))}</span></button>`; }).join('')}
+    <button class="btn btn-outline btn-sm" style="margin-top:10px; width:100%;" onclick="openSheet('sellerComments')">Answer ${open.length===1?'it':'them'}</button>
+  </div>`;
+}
+function sheetSellerComments(){
+  const biz = currentBiz(); if(!biz) return `<h2>Questions and offers</h2>`;
+  const all = [..._cmt.values()].filter(c=>c.businessId===biz.id);
+  const open = new Set(sellerOpenComments(biz.id).map(c=>c.id));
+  all.sort((a,b)=>(open.has(b.id)-open.has(a.id)) || (b.createdAt-a.createdAt));
+  return `<h2>Questions and offers</h2>
+  <p class="muted" style="margin-bottom:12px;">Buyers see your answers under the item. Accepting an offer lets that buyer buy one at their price.</p>
+  ${all.length ? `<div class="qa-list">${all.slice(0,60).map(c=>{ const it = DB.items.find(i=>i.id===c.itemId); return `<div class="qa-group"><span class="qa-item-link">${escapeAttr(it?it.name:'Item')}</span>${commentHTML(c, true)}</div>`; }).join('')}</div>`
+    : `<div class="empty"><span class="ic">💬</span>No questions or offers yet</div>`}`;
+}
+
 /* =================== REVIEWS =================== */
 // Customer reviews with 1-5 stars (item_reviews). Anyone can read; only a
 // customer with a delivered order containing the item can write one (the
@@ -7769,15 +8072,16 @@ function renderBizHome(biz,t){
   const trialBanner = '';
 
   document.getElementById('app').innerHTML = wrapShell('business','bizHome', `
-    ${topbar(`<span class="store-head">${storeLogoHTML(biz, 34)}<span>${escapeAttr(biz.name)}</span></span>`, biz.category, {badge})}
+    ${topbar(`<span class="store-head">${storeLogoHTML(biz, 34)}<span>${escapeAttr(biz.name)}</span></span>`, isPersonal(biz) ? 'Personal seller' : biz.category, {badge})}
     <div style="padding:4px 0 0;">
       ${bizHasBank(biz) ? '' : bankNeededCardHTML('store')}
       ${billNoticeHTML(biz)}
       ${trialBanner}
       <div class="biz-quick">
-        <button class="bq" onclick="openShare('store','${biz.id}')"><span class="bq-ic" aria-hidden="true">${ICON_SHARE}</span><span class="bq-t"><strong>Share your store</strong><small>WhatsApp, Viber, Instagram…</small></span></button>
-        <button class="bq" onclick="go('bizStorefront')"><span class="bq-ic" aria-hidden="true">🎨</span><span class="bq-t"><strong>Store page</strong><small>${storefrontOf(biz).length || sfSlidesOf(biz).length ? `${sfSlidesOf(biz).length} slide${sfSlidesOf(biz).length===1?'':'s'} · ${storefrontOf(biz).length} section${storefrontOf(biz).length===1?'':'s'}` : 'Slides, banners and rows'}</small></span></button>
+        <button class="bq" onclick="openShare('store','${biz.id}')"><span class="bq-ic" aria-hidden="true">${ICON_SHARE}</span><span class="bq-t"><strong>${isPersonal(biz) ? 'Share your items' : 'Share your store'}</strong><small>WhatsApp, Viber, Instagram…</small></span></button>
+        ${isPersonal(biz) ? `<button class="bq" onclick="startAddItem()"><span class="bq-ic" aria-hidden="true">🏷️</span><span class="bq-t"><strong>Sell another item</strong><small>Photos, price and condition</small></span></button>` : `<button class="bq" onclick="go('bizStorefront')"><span class="bq-ic" aria-hidden="true">🎨</span><span class="bq-t"><strong>Store page</strong><small>${storefrontOf(biz).length || sfSlidesOf(biz).length ? `${sfSlidesOf(biz).length} slide${sfSlidesOf(biz).length===1?'':'s'} · ${storefrontOf(biz).length} section${storefrontOf(biz).length===1?'':'s'}` : 'Slides, banners and rows'}</small></span></button>`}
       </div>
+      ${sellerQACardHTML(biz)}
       <div class="row" style="gap:10px; margin:14px 0 18px;">
         <div class="glass card tight stat-tile" style="flex:1; text-align:center;"><h1 style="font-size:1.5em;">${myItems.length}</h1><div class="muted" style="font-size:.78em;">Items listed</div></div>
         <div class="glass card tight stat-tile" style="flex:1; text-align:center;"><h1 style="font-size:1.5em;">${activeOrders}</h1><div class="muted" style="font-size:.78em;">Active orders</div></div>
@@ -8481,27 +8785,40 @@ function setRentRatePeriod(idPrefix, period){
   if(label) label.textContent = period==='month' ? 'Monthly rate (MVR)' : 'Daily rate (MVR)';
 }
 
+function conditionFieldHTML(prefix, cur, required){
+  return `<div class="field"><label>Condition${required?'':' (optional)'}</label>
+    <input type="hidden" id="${prefix}_cond" value="${escapeAttr(cur||'')}">
+    <div class="cond-chips" role="radiogroup" aria-label="Condition">${Object.entries(CONDITIONS).map(([k,v])=>`<button type="button" class="opt-chip ${cur===k?'on':''}" role="radio" aria-checked="${cur===k}" data-c="${k}" onclick="pickCondition('${prefix}', this)">${v}</button>`).join('')}</div>
+  </div>`;
+}
+function pickCondition(prefix, btn){
+  const h = document.getElementById(prefix+'_cond'); if(!h) return;
+  const k = btn.getAttribute('data-c'); h.value = h.value===k ? '' : k;
+  btn.parentNode.querySelectorAll('.opt-chip').forEach(b=>{ const on = b.getAttribute('data-c')===h.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+}
 function sheetAddItem(){
   const biz = currentBiz();
   const bizCats = String(biz&&biz.category||'').split(',').map(s=>s.trim());
   const defaultOtherName = (biz && bizCats.includes('Other')) ? (biz.categoryOtherName||'') : '';
   const defaultCat = defaultOtherName ? 'Other' : '';
+  const personal = isPersonal(biz);
   return `
-  <h2>Add item</h2>
-  <div class="tabs" style="margin-bottom:16px;">
+  <h2>${personal ? 'Sell an item' : 'Add item'}</h2>
+  <div class="tabs" style="margin-bottom:16px;${personal?' display:none;':''}">
     <button class="tab active" id="addItemTabBuyNow" onclick="setAddItemListingType('buy_now')">Buy Now</button>
     <button class="tab" id="addItemTabAuction" onclick="setAddItemListingType('auction')">Auction</button>
     <button class="tab" id="addItemTabRental" onclick="setAddItemListingType('rental')">Rental</button>
   </div>
   <input type="hidden" id="i_listing_type" value="buy_now">
-  <div class="field"><label>Item name</label><input id="i_name" placeholder="e.g. Fresh Rice 5kg"></div>
-  <div class="field"><label>More details (optional)</label><textarea id="i_desc" rows="3" placeholder="Anything buyers should know - size, ingredients, condition, rental terms, etc."></textarea></div>
+  <div class="field"><label>Item name</label><input id="i_name" placeholder="${personal ? 'e.g. iPhone 13, 128GB' : 'e.g. Fresh Rice 5kg'}"></div>
+  ${conditionFieldHTML('i', '', personal)}
+  <div class="field"><label>More details (optional)</label><textarea id="i_desc" rows="3" placeholder="${personal ? 'How old it is, any marks or faults, what comes with it' : 'Anything buyers should know - size, ingredients, condition, rental terms, etc.'}"></textarea></div>
   ${itemCatFieldHTML('i', defaultCat, defaultOtherName)}
-  ${optionsEditorHTML('i', defaultCat || MARKETPLACE_CATEGORIES[0], {})}
+  ${personal ? `<div style="display:none;">${optionsEditorHTML('i', defaultCat || MARKETPLACE_CATEGORIES[0], {})}</div>` : optionsEditorHTML('i', defaultCat || MARKETPLACE_CATEGORIES[0], {})}
   <div id="buyNowFields">
     <div class="field"><label>Price (MVR)</label><input id="i_price" type="number" placeholder="0.00"></div>
-    <div class="field"><label>Stock quantity</label><input id="i_stock" type="number" placeholder="0"></div>
-    <div class="field"><label>Discount % (optional)</label><input id="i_discount" type="number" min="0" max="90" placeholder="e.g. 10"></div>
+    <div class="field"><label>${personal ? 'How many do you have?' : 'Stock quantity'}</label><input id="i_stock" type="number" placeholder="0"${personal?' value="1"':''}></div>
+    <div class="field"${personal?' style="display:none;"':''}><label>Discount % (optional)</label><input id="i_discount" type="number" min="0" max="90" placeholder="e.g. 10"></div>
   </div>
   <div id="auctionFields" class="hidden">
     <div class="field"><label>Starting price (MVR)</label><input id="i_start_price" type="number" placeholder="0.00"></div>
@@ -8555,7 +8872,7 @@ function sheetAddItem(){
     <p class="muted" style="font-size:.78em; margin-top:6px;">The first photo is the cover. Tap ★ to make another one the cover.</p>
   </div>
   <div id="dupWarn"></div>
-  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitAddItem()">Add to store</button>`;
+  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitAddItem()">${personal ? 'List my item' : 'Add to store'}</button>`;
 }
 function setAddItemListingType(type){
   document.getElementById('i_listing_type').value = type;
@@ -8606,6 +8923,8 @@ async function submitAddItem(){
   const name=val('i_name'), cat=val('i_cat')||'General';
   const catOtherName = cat==='Other' ? (val('i_cat_other')||'') : '';
   if(!name){ toast('Enter an item name','bad'); return; }
+  const cond = val('i_cond');
+  if(isPersonal(biz) && !cond){ toast('Pick the condition of your item','bad'); return; }
   const listingType = val('i_listing_type') || 'buy_now';
   let price, stock, startingPrice, bidIncrement, days, discountPercent=0, rentalDeposit=0, rentalRatePeriod='day', rentalFulfillment='pickup', pickupLocation='', rentalAvailability='now', availableFrom='';
   if(listingType==='auction'){
@@ -8651,13 +8970,14 @@ async function submitAddItem(){
   const imageUrl = images[0] || null;
   if(replacing){
     const before = { ...replacing };
+    if(cond) replacing.condition = cond;
     Object.assign(replacing, { name, price, stock, category:cat, categoryOtherName:catOtherName, listingType, freeDelivery, extraDeliveryFee, discountPercent, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, options: readOptionsEditor('i') });
     if(images.length){ replacing.images = images; replacing.imageUrl = imageUrl; replacing.photoPrints = prints.slice(0, images.length); replacing.photoHashes = hashes.slice(0, images.length); }
     if(await saveDB('items', [replacing]) === false){ Object.assign(replacing, before); render(); return; }
     _dupReplaceId = null; _itemPhotoFile = null;
     closeSheet(); toast(`Replaced “${replacing.name}”`); render(); return;
   }
-  const item = {id:uid('it'), images, photoPrints: prints.slice(0, images.length), photoHashes: hashes.slice(0, images.length), businessId:biz.id, name, price, stock, category:cat, categoryOtherName:catOtherName, imageUrl, listingType, freeDelivery, extraDeliveryFee, discountPercent, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, approvalStatus: sb ? 'pending' : 'approved', submittedAt: Date.now(), options: readOptionsEditor('i')};
+  const item = {id:uid('it'), images, photoPrints: prints.slice(0, images.length), photoHashes: hashes.slice(0, images.length), businessId:biz.id, name, price, stock, category:cat, categoryOtherName:catOtherName, imageUrl, listingType, freeDelivery, extraDeliveryFee, discountPercent, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, approvalStatus: sb ? 'pending' : 'approved', submittedAt: Date.now(), options: readOptionsEditor('i'), ...(cond ? { condition: cond } : {})};
   DB.items.push(item);
   if(await saveDB('items', [item]) === false){ DB.items = DB.items.filter(i=>i.id!==item.id); render(); return; }
   if(catOtherName) await submitCategoryRequest(biz, catOtherName);
@@ -8671,7 +8991,7 @@ async function submitAddItem(){
     }
   }
   _itemPhotoFile = null;
-  closeSheet(); toast(sb ? 'Item added. It shows to customers once Maarukeytu approves it' : (listingType==='auction' ? 'Auction listed!' : 'Item added')); render();
+  closeSheet(); toast(sb ? (isPersonal(biz) ? 'Item sent. Buyers see it once Maarukeytu approves it' : 'Item added. It shows to customers once Maarukeytu approves it') : (listingType==='auction' ? 'Auction listed!' : 'Item added')); render();
 }
 
 // ---------- Upload a list of items (CSV template) ----------
@@ -9187,6 +9507,7 @@ function sheetEditItem(){
   <h2>Edit item</h2>
   ${isAuction? `<p class="muted" style="margin-bottom:10px; font-size:.85em;">This is an auction listing — price, bid increment, and duration can't be changed after it's created.</p>`:''}
   <div class="field"><label>Item name</label><input id="e_name" value="${item.name}"></div>
+  ${conditionFieldHTML('e', item.condition||'', isPersonal(DB.businesses.find(b=>b.id===item.businessId)))}
   <div class="field"><label>More details (optional)</label><textarea id="e_desc" rows="3">${item.description||''}</textarea></div>
   ${itemCatFieldHTML('e', item.category, item.categoryOtherName)}
   ${optionsEditorHTML('e', item.category, itemOptions(item))}
@@ -9268,6 +9589,11 @@ async function submitEditItem(itemId){
   item.category = val('e_cat') || 'General';
   item.categoryOtherName = item.category==='Other' ? (val('e_cat_other')||'') : '';
   if(item.categoryOtherName) await submitCategoryRequest(currentBiz(), item.categoryOtherName);
+  if(document.getElementById('e_cond')){
+    const c = val('e_cond');
+    if(!c && isPersonal(DB.businesses.find(b=>b.id===item.businessId))){ toast('Pick the condition of your item','bad'); return; }
+    if(c || item.condition) item.condition = c || null;
+  }
   item.description = val('e_desc');
   if(document.getElementById('e_opts')) item.options = readOptionsEditor('e');
   if(item.listingType==='rental'){
@@ -11202,7 +11528,7 @@ function renderCustFavourites(){
 // mixes items from every store into one market-wide list rather than grouping
 // by store. Reached from the drawer's "Browse stores" item.
 function renderCustStoresList(){
-  const stores = DB.businesses
+  const stores = DB.businesses.filter(b=>!isPersonal(b))
     .map(b=>({ biz:b, items: DB.items.filter(i=>i.businessId===b.id && isApprovedItem(i)) }))
     .filter(s=>s.items.length);
   document.getElementById('app').innerHTML = wrapShell('customer','custHome', `
@@ -11418,13 +11744,13 @@ function deskPanelHTML(){
   let body = '';
   if(k==='cart'){
     const lines = cartLinesFromState();
-    const total = lines.reduce((a,l)=>a + effectivePrice(l.it)*l.qty, 0);
+    const total = lines.reduce((a,l)=>a + linePrice(l)*l.qty, 0);
     body = lines.length ? `<div class="rp-list">${lines.map(l=>`
       <div class="rp-row">
         <button class="rp-thumb" onclick="openItemDetail('${l.it.id}')" aria-label="Open ${t(l.it.name)}">${itemThumbHTML(l.it)}</button>
         <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${l.it.id}')">${t(l.it.name)}</button>
           ${Object.keys(l.opts).length?`<span class="rp-sub">${Object.entries(l.opts).map(([n,v])=>t(n)+' '+t(v)).join(', ')}</span>`:''}
-          <span class="rp-price">${money(effectivePrice(l.it)*l.qty)}</span></div>
+          <span class="rp-price">${money(linePrice(l)*l.qty)}</span></div>
         <div class="rp-qty"><button aria-label="One less" data-k="${t(l.key)}" onclick="changeQty(this.dataset.k,-1)">−</button><span>${l.qty}</span><button aria-label="One more" data-k="${t(l.key)}" onclick="changeQty(this.dataset.k,1)">+</button></div>
       </div>`).join('')}</div>
       <div class="rp-foot"><div class="rp-total"><span>Items total</span><strong>${money(total)}</strong></div>
@@ -11740,6 +12066,12 @@ function customerNotifications(){
     else if(o.status==='delivered') notifs.push({ id:o.id, icon:'✅', text:`Order ${idTag} delivered`, ts:o.createdAt });
     else if(o.paymentStatus==='paid'||o.paymentStatus==='settled') notifs.push({ id:o.id, icon:'💳', text:`Order ${idTag} payment confirmed`, ts:o.createdAt });
   });
+  [..._cmt.values()].filter(c=>c.authorId===state.customerId).forEach(c=>{
+    const it = DB.items.find(i=>i.id===c.itemId); const nm = escapeAttr(it ? it.name : 'an item');
+    if(c.kind==='offer' && (c.offerStatus==='accepted' || c.offerStatus==='declined'))
+      notifs.push({ id:'cmt_'+c.id+'_'+c.offerStatus, itemId:c.itemId, icon: c.offerStatus==='accepted' ? '🤝' : '💬', text: c.offerStatus==='accepted' ? `Your offer of ${money(c.offerAmount)} on “${nm}” was accepted. Buy it at that price` : `Your offer on “${nm}” was declined`, ts:c.decidedAt||c.createdAt });
+    else if(c.reply) notifs.push({ id:'cmt_'+c.id+'_r', itemId:c.itemId, icon:'💬', text:`The seller answered you on “${nm}”`, ts:c.repliedAt||c.createdAt });
+  });
   return notifs.sort((a,b)=>b.ts-a.ts).slice(0,8);
 }
 // Closing the dropdown (any way - re-tapping the bell, tapping a
@@ -11760,10 +12092,10 @@ function toggleNotifDropdown(){
   render();
 }
 function toggleNotifClosedSection(){ state.notifClosedOpen = !state.notifClosedOpen; render(); }
-function openNotif(orderId){ closeNotifDropdown(); go('custOrders'); }
+function openNotif(orderId, itemId){ closeNotifDropdown(); if(itemId && DB.items.some(i=>i.id===itemId)) openItemDetail(itemId); else go('custOrders'); }
 function notifRowHTML(n){
   return `
-  <div class="notif-row" onclick="openNotif('${n.id}')">
+  <div class="notif-row" onclick="openNotif('${n.id}'${n.itemId ? `, '${n.itemId}'` : ''})">
     <span class="notif-ic">${n.icon}</span>
     <span class="notif-txt">${n.text}</span>
   </div>`;
@@ -12525,6 +12857,7 @@ function itemDetailRowsHTML(item){
   const rows = [];
   const add = (k,v)=>{ if(v!==undefined && v!==null && v!=='') rows.push([k,v]); };
   add('Type', isAuction ? 'Auction' : isRental ? 'Rental' : 'Buy now');
+  if(item.condition) add('Condition', conditionLabel(item.condition));
   add('Category', item.category==='Other' && item.categoryOtherName ? `${escapeAttr(item.categoryOtherName)} (Other)` : escapeAttr(item.category||'General'));
   Object.entries(itemOptions(item)).forEach(([n,vals])=>add(escapeAttr(n), vals.map(z=>escapeAttr(z)).join(' · ')));
   if(!isAuction && !isRental){
@@ -12634,6 +12967,8 @@ function renderCustItem(){
             <button class="ip-store" onclick="openFeedItem('${item.id}')">${biz?storeLogoHTML(biz, 22):''}${escapeAttr(biz?biz.name:'Store')}</button>
             ${biz && biz.rating!=null ? `<span class="rating-badge-static">⭐ ${Number(biz.rating).toFixed(1)}</span>` : ''}
             <span class="ip-type">${typeLbl}</span>
+            ${isPersonal(biz) ? `<span class="ip-type ip-personal">Personal seller</span>` : ''}
+            ${item.condition ? `<span class="ip-cond">${conditionLabel(item.condition)}</span>` : ''}
           </div>
           <h1 class="ip-name">${escapeAttr(item.name)}</h1>
           ${reviewSummaryChipHTML(item)}
@@ -12658,10 +12993,11 @@ function renderCustItem(){
           ${biz ? `
           <div class="ip-seller">
             ${storeLogoHTML(biz, 44)}
-            <div style="flex:1; min-width:0;"><strong>${escapeAttr(biz.name)}</strong><p class="muted" style="font-size:.86em;">${escapeAttr(bizIsland(biz))}${biz.category?` · ${escapeAttr(String(biz.category).split(',').slice(0,3).join(', '))}`:''}</p></div>
-            <button class="btn btn-outline btn-sm" onclick="openFeedItem('${item.id}')">Visit store</button>
+            <div style="flex:1; min-width:0;"><strong>${escapeAttr(biz.name)}</strong><p class="muted" style="font-size:.86em;">${escapeAttr(bizIsland(biz))}${isPersonal(biz) ? ' · Personal seller' : biz.category?` · ${escapeAttr(String(biz.category).split(',').slice(0,3).join(', '))}`:''}</p></div>
+            <button class="btn btn-outline btn-sm" onclick="openFeedItem('${item.id}')">${isPersonal(biz) ? 'Their items' : 'Visit store'}</button>
           </div>` : ''}
         </section>
+        ${itemCommentsHTML(item)}
       </div>
       ${related.length ? `
       <section class="ip-related">
@@ -13044,7 +13380,7 @@ function renderDeskHome(){
         ${featNow.length ? `<div class="desk-row desk-row-feat${featLoops(picks, deskFeatPerView())?' feat-loop':''}" id="deskFeatRow">${featLoopCardsHTML(picks, deskFeatPerView(), i=>topSellingCardHTML(i))}</div>` : `<div class="desk-row">${picks.map(i=>topSellingCardHTML(i)).join('')}</div>`}
       </section>` : ''}
       <section class="desk-promos">
-        <div class="desk-promo p-sell${siteImg('promo_sell')?' has-photo':''}" ${siteImg('promo_sell')?`style="--promo-img:url('${escapeAttr(siteImg('promo_sell'))}')"`:''}><div><h3>Sell on Maarukeytu</h3><p>Open a store for free and start selling across the islands. Customers pay you by bank transfer or Swipe.</p><button class="db-cta dark" onclick="enterRole('business')">Open a store</button></div><span class="dp-art">🏪</span></div>
+        <div class="desk-promo p-sell${siteImg('promo_sell')?' has-photo':''}" ${siteImg('promo_sell')?`style="--promo-img:url('${escapeAttr(siteImg('promo_sell'))}')"`:''}><div><h3>Sell on Maarukeytu</h3><p>Open a store for free and start selling across the islands. Customers pay you by bank transfer or Swipe.</p><button class="db-cta dark" onclick="enterRole('business')">Open a store</button> <button class="db-cta dark" onclick="startSellItem()">Sell one item</button></div><span class="dp-art">🏪</span></div>
         <div class="desk-promo p-ride${siteImg('promo_ride')?' has-photo':''}" ${siteImg('promo_ride')?`style="--promo-img:url('${escapeAttr(siteImg('promo_ride'))}')"`:''}><div><h3>Deliver on your island</h3><p>Pick your island, go online, and get jobs from stores on your island and near you.</p><button class="db-cta dark" onclick="enterRole('delivery')">Become a rider</button></div><span class="dp-art">🛵</span></div>
       </section>`}
       ${state.homeListingType==='rental' && !state.homeSearch && state.homeCategory==='All' ? `<section class="desk-sec" id="deskGrid">${rentalSectionsHTML(filtered)}</section>` : `
@@ -13073,7 +13409,7 @@ function siteFooterHTML(){
   <footer class="site-foot"><div class="site-wrap">
     <div class="sf-cols">
       <div><h4>Shop</h4><button onclick="deskListing('buy_now')">Buy now</button><button onclick="deskListing('auction')">Auctions</button><button onclick="deskListing('rental')">Rentals</button><button onclick="go('custStores')">All stores</button><button onclick="go('custFavourites')">Saved items</button></div>
-      <div><h4>Sell</h4><button onclick="enterRole('business')">Open a store</button><button onclick="enterRole('business')">List for free</button></div>
+      <div><h4>Sell</h4><button onclick="startSellItem()">Sell an item</button><button onclick="enterRole('business')">Open a store</button><button onclick="enterRole('business')">List for free</button></div>
       <div><h4>Deliver</h4><button onclick="enterRole('delivery')">Become a rider</button><button onclick="enterRole('delivery')">Jobs on your island</button></div>
       <div><h4>Your account</h4>${state.authed?`<button onclick="go('custOrders')">My orders</button>`:`<button onclick="openSheet('signIn')">Sign in or register</button>`}<button onclick="go('custCart')">Cart</button><button onclick="openSheet('custSettings')">Settings</button></div>
     </div>
@@ -13780,11 +14116,14 @@ function parseCartKey(k){
 function cartLinesFromState(){
   return Object.entries(state.cart||{}).map(([key,qty])=>{
     const { itemId, opts: raw } = parseCartKey(key); const it = DB.items.find(i=>i.id===itemId); if(!it) return null;
+    const offerId = raw['@offer']; delete raw['@offer'];   // a line bought at the buyer's accepted offer
+    const offer = offerId ? usableOffer(offerId, itemId) : null;
     const order = Object.keys(itemOptions(it)); const opts = {};   // in the item's own option order (Size, then Colour)
     [...order, ...Object.keys(raw).filter(k=>!order.includes(k))].forEach(k=>{ if(raw[k]) opts[k] = raw[k]; });
-    return { it, qty, opts, key, size: opts.Size||'' };
+    return { it, qty: offer ? Math.min(qty, 1) : qty, opts, key, size: opts.Size||'', offer, price: offer ? offer.offerAmount : effectivePrice(it) };
   }).filter(Boolean);
 }
+function linePrice(l){ return l.price!=null ? l.price : linePrice(l); }
 function cartQtyForItem(itemId){ return Object.entries(state.cart||{}).reduce((s,[k,q])=>s+(parseCartKey(k).itemId===itemId?q:0),0); }
 function pickedOptsFor(itemId){ return (state.pickedOpts||{})[itemId] || {}; }
 function missingOptions(item){ const chosen = pickedOptsFor(item.id); return Object.keys(itemOptions(item)).filter(n=>!chosen[n]); }
@@ -13879,6 +14218,7 @@ function changeQty(key, d){
   const max = item && item.stock!=null ? item.stock : Infinity;
   const others = cartQtyForItem(itemId) - (state.cart[key]||0);   // stock is shared by all option combinations
   state.cart[key] = Math.min(Math.max(0, max - others), Math.max(0,(state.cart[key]||0)+d));
+  if(parseCartKey(key).opts['@offer'] && state.cart[key] > 1){ state.cart[key] = 1; toast('An accepted offer is for one item'); }
   if(state.cart[key]===0) delete state.cart[key];
   render();
 }
@@ -13922,7 +14262,7 @@ function cartItemRowHTML(l){
       <div class="item-info">
         <h3>${l.it.name}</h3>
         ${Object.keys(l.opts||{}).length ? `<p class="cart-size">${Object.entries(l.opts).map(([k,v])=>`${escapeAttr(k)}: <strong>${escapeAttr(v)}</strong>`).join(' · ')}</p>` : ''}
-        <p class="muted" style="font-size:.85em;">${money(effectivePrice(l.it))} each</p>
+        <p class="muted" style="font-size:.85em;">${money(linePrice(l))} each${l.offer ? " · your accepted offer" : ""}</p>
         ${itemDeliveryNoteHTML(l.it)}
       </div>
       <div class="qty-ctrl"><button onclick="event.stopPropagation(); changeQty('${escapeAttr(l.key)}',-1)">−</button><strong>${l.qty}</strong><button ${atMax?'disabled style="opacity:.35;"':''} onclick="event.stopPropagation(); changeQty('${escapeAttr(l.key)}',1)">+</button></div>
@@ -13935,7 +14275,7 @@ function cartItemRowHTML(l){
 // no saved zone yet leaves the fee (and so the grand total) unknown rather
 // than guessing - same "+ delivery fee" treatment as the browse cards.
 function cartGroupTotals(lines){
-  const itemsTotal = lines.reduce((s,l)=>s+effectivePrice(l.it)*l.qty,0);
+  const itemsTotal = lines.reduce((s,l)=>s+linePrice(l)*l.qty,0);
   const extraFee = cartExtraFee(lines);
   if(!cartBuyerPaysFee(lines)) return { itemsTotal, fee:extraFee, feeKnown:true, grandTotal:itemsTotal+extraFee };
   const ownDefault = defaultAddress('own');
@@ -14080,7 +14420,7 @@ function refreshCheckoutCards(){
 // business id in every element id so several of these can be on screen at once.
 function storeCheckoutCardHTML(g){
   const biz = g.biz, lines = g.lines;
-  const itemsTotal = lines.reduce((s,l)=>s+effectivePrice(l.it)*l.qty,0);
+  const itemsTotal = lines.reduce((s,l)=>s+linePrice(l)*l.qty,0);
   const buyerPaysFee = cartBuyerPaysFee(lines);
   const extraFee = cartExtraFee(lines);
   const from = bizIsland(biz), dest = checkoutDestKey();
@@ -14094,7 +14434,7 @@ function storeCheckoutCardHTML(g){
   return `
   <div class="glass card" id="storeCard_${biz.id}" style="margin-bottom:16px;">
     <div class="row between" style="margin-bottom:8px; align-items:baseline;"><h3>${biz.name}</h3><span class="muted" style="font-size:.8em;">From ${from}</span></div>
-    ${lines.map(l=>`<div class="row between" style="margin-bottom:4px;"><span class="muted" style="font-size:.85em;">${l.qty}× ${l.it.name}</span><span style="font-size:.85em;">${money(effectivePrice(l.it)*l.qty)}</span></div>`).join('')}
+    ${lines.map(l=>`<div class="row between" style="margin-bottom:4px;"><span class="muted" style="font-size:.85em;">${l.qty}× ${l.it.name}</span><span style="font-size:.85em;">${money(linePrice(l)*l.qty)}</span></div>`).join('')}
     <div class="divider" style="margin:8px 0;"></div>
     ${routeText ? `<p class="route-note">⛴️ ${routeText}</p>` : ''}
     <div class="row between" style="font-size:.85em;"><span class="muted">Delivery</span><span id="ck_fee_${biz.id}">${zoneRoute ? (buyerPaysFee?money(shownFee):'Free') : route ? `Set by ${biz.name}` : '—'}</span></div>
@@ -14386,7 +14726,7 @@ function refreshCheckoutTotals(){
   const lines = cartCheckoutLines(allLines);
   const groups = groupCartLinesByBusiness(lines);
   for(const g of groups){
-    const itemsTotal = g.lines.reduce((s,l)=>s+effectivePrice(l.it)*l.qty,0);
+    const itemsTotal = g.lines.reduce((s,l)=>s+linePrice(l)*l.qty,0);
     const buyerPaysFee = cartBuyerPaysFee(g.lines);
     const extraFee = cartExtraFee(g.lines);
     const shownFee = buyerPaysFee ? zoneFee(_selectedZone) : 0;
@@ -14970,7 +15310,7 @@ async function signInWithIdentifierPassword(){
   // Captured now, before closeSheet() wipes state.sheetData - onAuthStateChange's
   // handlePostAuth() resumes this once sign-in (and any forced setupMobile step) finishes.
   const intent = state.sheetData && state.sheetData.intent;
-  if(intent==='business' || intent==='delivery') state.pendingIntent = intent;
+  if(intent==='business' || intent==='delivery' || intent==='sell') state.pendingIntent = intent;
   let email;
   if(identifier.includes('@')){
     email = identifier;
@@ -15308,7 +15648,7 @@ async function placeStoreOrder(bizId){
   const entries = Object.entries(state.cart);
   const allCartLines = cartLinesFromState();
   const cartLines = cartCheckoutLines(allCartLines).filter(l=>l.it.businessId===bizId);
-  const lines = cartLines.map(l=>({itemId:l.it.id, name: optsLabel(l.opts) ? `${l.it.name} (${optsLabel(l.opts)})` : l.it.name, options: Object.keys(l.opts||{}).length ? l.opts : undefined, price:effectivePrice(l.it), qty:l.qty}));
+  const lines = cartLines.map(l=>({itemId:l.it.id, name: (optsLabel(l.opts) ? `${l.it.name} (${optsLabel(l.opts)})` : l.it.name) + (l.offer ? ' · accepted offer' : ''), options: Object.keys(l.opts||{}).length ? l.opts : undefined, price:linePrice(l), qty:l.qty, ...(l.offer ? { offerId: l.offer.id } : {})}));
   const itemsTotal = lines.reduce((s,l)=>s+l.price*l.qty,0);
   const name = val('c_name')||state.customerName; const phone = val('c_phone');
   if(!lines.length){ toast('No items to place for this store','bad'); return; }

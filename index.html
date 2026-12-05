@@ -4282,7 +4282,7 @@ async function decryptOrderRow(order, dbRow){
 }
 
 function toDbRow(part, o){
-  if(part==='businesses') return { id:o.id, owner_id:o.ownerId, name:o.name, owner_name:o.ownerName, phone:o.phone, account_number:o.accountNumber, account_name:o.accountName, tier:o.tier, join_date:new Date(o.joinDate).toISOString(), paid_at:o.paidAt?new Date(o.paidAt).toISOString():null, category:o.category, category_other_name:o.categoryOtherName||null, rating:o.rating!=null?o.rating:null, address:o.address||null, island:o.island||null, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, ...(o.storefront?{storefront:o.storefront}:{}), ...(o.logoUrl!==undefined?{logo_url:o.logoUrl||null}:{}), ...(o.kind==='personal'?{kind:'personal'}:{}) };
+  if(part==='businesses') return { id:o.id, owner_id:o.ownerId, name:o.name, owner_name:o.ownerName, phone:o.phone, account_number:o.accountNumber, account_name:o.accountName, tier:o.tier, join_date:new Date(o.joinDate).toISOString(), paid_at:o.paidAt?new Date(o.paidAt).toISOString():null, category:o.category, category_other_name:o.categoryOtherName||null, rating:o.rating!=null?o.rating:null, address:o.address||null, island:o.island||null, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, ...(o.storefront?{storefront:o.storefront}:{}), ...(o.logoUrl!==undefined?{logo_url:o.logoUrl||null}:{}), ...(o.kind?{kind:o.kind}:{}) };
   if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}), ...(o.condition!==undefined ? { condition: o.condition||null } : {}), ...(o.offersEnabled!==undefined ? { offers_enabled: !!o.offersEnabled } : {}) };
   if(part==='delivery') return { id:o.id, user_id:o.userId, name:o.name, phone:o.phone, island:o.island||null, online:!!o.online, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, location_updated_at:o.locationUpdatedAt?new Date(o.locationUpdatedAt).toISOString():null };
   if(part==='orders') return { id:o.id, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone, items:o.items, items_total:o.itemsTotal, delivery_fee:o.deliveryFee, extra_delivery_fee:o.extraDeliveryFee||0, total:o.total, zone:o.zone, delivery_person_id:o.deliveryPersonId, delivery_person_name:o.deliveryPersonName, payment_method:o.paymentMethod, payment_status:o.paymentStatus, status:o.status, slip_url:o.slipDataUrl, created_at:new Date(o.createdAt).toISOString(), delivery_type:o.deliveryType||'zone', delivery_partner_payout:o.deliveryPartnerPayout!=null?o.deliveryPartnerPayout:null, payout_status:o.payoutStatus||null, delivery_target_type:o.deliveryTargetType||'person', receiver_name:o.receiverName||null, receiver_phone:o.receiverPhone||null, receiver_address:o.receiverAddress||null, boat_departure_at:o.boatDepartureAt?new Date(o.boatDepartureAt).toISOString():null, rental_item_id:o.rentalItemId||null, rental_days:o.rentalDays||null, rental_fulfillment:o.rentalFulfillment||null, pickup_location:o.pickupLocation||null, needs_delivery_partner:!!o.needsDeliveryPartner, rental_payout_timing:o.rentalPayoutTiming||null, rental_fee_amount:o.rentalFeeAmount||null, rental_fee_timing:o.rentalFeeTiming||null, rental_returned_at:o.rentalReturnedAt?new Date(o.rentalReturnedAt).toISOString():null, rental_return_fee_status:o.rentalReturnFeeStatus||null, origin_island:o.originIsland||null, dest_island:o.destIsland||null, route:o.route||null };
@@ -4294,7 +4294,7 @@ function toDbRow(part, o){
   if(part==='addresses') return { id:o.id, customer_id:o.customerId, category:o.category, name:o.name||null, phone:o.phone||null, address:o.address||null, zone:o.zone||null, island:o.island||null, harbour:o.harbour||null, is_default:!!o.isDefault, created_at:new Date(o.createdAt).toISOString() };
 }
 function fromDbRow(part, r){
-  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||'store' };
+  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||undefined };
   if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null), offersEnabled: !('offers_enabled' in r) ? undefined : !!r.offers_enabled };
   if(part==='delivery') return { id:r.id, userId:r.user_id, name:r.name, phone:r.phone, island:r.island||null, online:!!r.online, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, locationUpdatedAt:r.location_updated_at?new Date(r.location_updated_at).getTime():null };
   if(part==='orders') return { id:r.id, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone, items:r.items, itemsTotal:Number(r.items_total), deliveryFee:Number(r.delivery_fee), extraDeliveryFee:Number(r.extra_delivery_fee||0), total:Number(r.total), zone:r.zone, deliveryPersonId:r.delivery_person_id, deliveryPersonName:r.delivery_person_name, paymentMethod:r.payment_method, paymentStatus:r.payment_status, status:r.status, slipDataUrl:r.slip_url, createdAt:new Date(r.created_at).getTime(), deliveryType:r.delivery_type||'zone', deliveryPartnerPayout:r.delivery_partner_payout!=null?Number(r.delivery_partner_payout):Number(r.delivery_fee), payoutStatus:r.payout_status||null, deliveryTargetType:r.delivery_target_type||'person', receiverName:r.receiver_name||null, receiverPhone:r.receiver_phone||null, receiverAddress:r.receiver_address||null, boatDepartureAt:r.boat_departure_at?new Date(r.boat_departure_at).getTime():null, rentalItemId:r.rental_item_id||null, rentalDays:r.rental_days||null, rentalFulfillment:r.rental_fulfillment||null, pickupLocation:r.pickup_location||null, needsDeliveryPartner:!!r.needs_delivery_partner, rentalPayoutTiming:r.rental_payout_timing||null, readyForPickup:!!r.ready_for_pickup, selfDelivery:!!r.self_delivery, handoffPhotoUrl:r.handoff_photo_url||null, rentalFeeAmount:r.rental_fee_amount!=null?Number(r.rental_fee_amount):null, rentalFeeTiming:r.rental_fee_timing||null, rentalReturnedAt:r.rental_returned_at?new Date(r.rental_returned_at).getTime():null, rentalReturnFeeStatus:r.rental_return_fee_status||null, pendingRiderId:r.pending_rider_id||null, discountAmount:Number(r.discount_amount||0), slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null,
@@ -5299,16 +5299,27 @@ function seedIfEmpty(){
 // Listing is free for every store, up to STORE_ITEM_LIMIT items (no trial, no Pro).
 // The database enforces the same limit (items_store_limit trigger).
 const STORE_ITEM_LIMIT = 50;
+// Personal sellers (no store) list up to 5; to sell more they register a store.
+const PERSONAL_ITEM_LIMIT = 5;
 // Item extensions (2026-12-04, the owner's ask): a store at its limit can buy
 // a higher one, one-time, by bank transfer to Maarukeytu; the request goes to
 // Live support and the Super Admin raises the limit (Admin -> Stores -> a
 // store -> Item limit, or the 100 / 150 / 200 buttons there).
 const ITEM_EXTENSIONS = [ { limit:100, price:100 }, { limit:150, price:150 }, { limit:200, price:200 } ];
-function itemExtensionsFor(biz){ const cur = storeItemLimit(biz); return ITEM_EXTENSIONS.filter(e=>e.limit > cur); }
+function itemExtensionsFor(biz){ if(isPersonal(biz)) return []; const cur = storeItemLimit(biz); return ITEM_EXTENSIONS.filter(e=>e.limit > cur); }
 function storeAtLimit(biz){ return !!biz && DB.items.filter(i=>i.businessId===biz.id).length >= storeItemLimit(biz); }
 // Shown on the next try to add an item (or a list) once the store is full.
 function sheetItemLimit(){
   const biz = currentBiz(); const lim = storeItemLimit(biz);
+  if(isPersonal(biz)) return `
+  <h2>You've listed ${lim} items</h2>
+  <div class="card notice-warn" style="margin:-2px 0 14px;"><p style="font-size:.9em;">As a personal seller you can list up to ${lim} items. To sell more, register a store. Your items, orders and bank account move with you.</p></div>
+  <div class="ext-grid">
+    <div class="ext-card" style="cursor:default;"><span class="ext-up">Personal seller</span><strong class="ext-n">${PERSONAL_ITEM_LIMIT}</strong><span class="ext-up">items</span><span class="ext-price">Free</span></div>
+    <div class="ext-card" style="cursor:default;"><span class="ext-up">Store</span><strong class="ext-n">${STORE_ITEM_LIMIT}</strong><span class="ext-up">items</span><span class="ext-price">Free</span><span class="ext-once">more with paid extensions</span></div>
+  </div>
+  <p class="muted" style="font-size:.84em; margin-top:10px;">After ${STORE_ITEM_LIMIT} items a store can buy an extension: up to ${ITEM_EXTENSIONS.map(e=>`${e.limit} items for ${money(e.price)}`).join(', ')} (one-time). You can also delete an item you've sold.</p>
+  <button class="btn btn-primary" style="margin-top:12px;" onclick="openSheet('upgradeStore')">Register a store</button>`;
   const exts = itemExtensionsFor(biz);
   const st = DB.settings || {}; const hasBank = !!String(st.bankAccountNumber||'').trim();
   const ticket = e => escapeAttr(JSON.stringify({ topic:'other', subject: e ? `Item extension: up to ${e.limit} items` : 'More items for my store',
@@ -5327,7 +5338,7 @@ function sheetItemLimit(){
 }
 // A store's own limit: STORE_ITEM_LIMIT unless the Super Admin gave it another
 // (businesses.item_limit, Admin → Stores → a store → Item limit).
-function storeItemLimit(biz){ return (biz && biz.itemLimit) || STORE_ITEM_LIMIT; }
+function storeItemLimit(biz){ return (biz && biz.itemLimit) || (isPersonal(biz) ? PERSONAL_ITEM_LIMIT : STORE_ITEM_LIMIT); }
 function tierInfo(biz){ return { trialDaysLeft: 0, trialActive: false, trialExpired: false, limit: storeItemLimit(biz) }; }
 
 /* =================== STATE =================== */
@@ -7051,6 +7062,7 @@ function sheetHTML(){
   else if(state.sheet==='storeBill') body = sheetStoreBill();
   else if(state.sheet==='itemLimit') body = sheetItemLimit();
   else if(state.sheet==='sellerSignup') body = sheetSellerSignup();
+  else if(state.sheet==='upgradeStore') body = sheetUpgradeStore();
   else if(state.sheet==='makeOffer') body = sheetMakeOffer();
   else if(state.sheet==='sellerComments') body = sheetSellerComments();
   else if(state.sheet==='deliverUnpaid') body = sheetDeliverUnpaid();
@@ -7219,7 +7231,7 @@ function sheetSellerSignup(){
   <div class="field"><label>Island</label>${islandPickerHTML('ps_isl', 'Malé', null)}</div>
   <div class="field"><label>Bank account number</label><input id="ps_acc" inputmode="numeric" placeholder="77700001234567"></div>
   <div class="field"><label>Account holder name</label><input id="ps_accname" placeholder="As on your bank account"></div>
-  <p class="muted" style="font-size:.8em;">Buyers pay you by bank transfer. Listing is free, up to 50 items. Maarukeytu keeps 1% of each paid sale, billed once a month.</p>
+  <p class="muted" style="font-size:.8em;">List up to ${PERSONAL_ITEM_LIMIT} items for free. Want to sell more? Register a store: ${STORE_ITEM_LIMIT} items free, and paid extensions after that. Buyers pay you by bank transfer; Maarukeytu keeps 1% of each paid sale, billed once a month.</p>
   <button class="btn btn-primary" style="margin-top:14px;" onclick="submitSellerSignup()">Continue to add your item</button>`;
 }
 async function submitSellerSignup(){
@@ -7237,6 +7249,34 @@ async function submitSellerSignup(){
   _screenHistory = []; state.role = 'business';
   go('bizHome', {activeBizId:biz.id});
   startAddItem();
+}
+// A personal seller who wants more than PERSONAL_ITEM_LIMIT items registers a
+// store: their profile becomes kind 'store' (same id, so items, orders, bills
+// and bank account stay), with a store name, categories and address.
+function sheetUpgradeStore(){
+  const biz = currentBiz(); if(!biz) return `<h2>Register a store</h2>`;
+  return `
+  <h2>Register a store</h2>
+  <p class="muted" style="margin-bottom:12px;">List up to ${STORE_ITEM_LIMIT} items for free, with your own store page. Your ${DB.items.filter(i=>i.businessId===biz.id).length} item${DB.items.filter(i=>i.businessId===biz.id).length===1?'':'s'}, orders and bank account stay as they are.</p>
+  <div class="field"><label>Store name</label><input id="us_name" placeholder="e.g. Reef Corner Store" value="${escapeAttr(biz.name||'')}"></div>
+  ${storeLogoFieldHTML(null)}
+  <div class="field"><label>Store address / pickup location (optional)</label><input id="us_address" placeholder="e.g. H. Sample Building, Malé" value="${escapeAttr(biz.address||'')}"></div>
+  <div class="field"><label>Category (mark all that fit)</label>${catChecklistHTML('us_cat', '')}</div>
+  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitUpgradeStore()">Open my store</button>`;
+}
+async function submitUpgradeStore(){
+  const biz = currentBiz(); if(!biz) return;
+  const name = val('us_name'), cat = getCatChecklistValue('us_cat');
+  if(!name){ toast('Enter a store name','bad'); return; }
+  if(!cat){ toast('Mark at least one category','bad'); return; }
+  const before = { ...biz };
+  const catOtherName = cat.split(',').map(x=>x.trim()).includes('Other') ? getCatOtherName('us_cat') : '';
+  Object.assign(biz, { kind:'store', name, category:cat, categoryOtherName:catOtherName, address:val('us_address'), ...(_logoDraft.url ? { logoUrl:_logoDraft.url } : {}) });
+  if(await saveDB('businesses', [biz]) === false){ Object.assign(biz, before); render(); return; }
+  _logoDraft.url = undefined;
+  maybeSubmitCategoryRequest('us_cat', biz);
+  closeSheet(); go('bizHome');
+  toast(`Your store is open. You can list up to ${storeItemLimit(biz)} items`);
 }
 function val(id){ const el=document.getElementById(id); return el? el.value.trim(): ''; }
 // If "Other" was marked on the category checklist and a name was typed in,
@@ -8112,6 +8152,7 @@ function renderBizHome(biz,t){
         <button class="bq" onclick="openShare('store','${biz.id}')"><span class="bq-ic" aria-hidden="true">${ICON_SHARE}</span><span class="bq-t"><strong>${isPersonal(biz) ? 'Share your items' : 'Share your store'}</strong><small>WhatsApp, Viber, Instagram…</small></span></button>
         ${isPersonal(biz) ? `<button class="bq" onclick="startAddItem()"><span class="bq-ic" aria-hidden="true">🏷️</span><span class="bq-t"><strong>Sell another item</strong><small>Photos, price and condition</small></span></button>` : `<button class="bq" onclick="go('bizStorefront')"><span class="bq-ic" aria-hidden="true">🎨</span><span class="bq-t"><strong>Store page</strong><small>${storefrontOf(biz).length || sfSlidesOf(biz).length ? `${sfSlidesOf(biz).length} slide${sfSlidesOf(biz).length===1?'':'s'} · ${storefrontOf(biz).length} section${storefrontOf(biz).length===1?'':'s'}` : 'Slides, banners and rows'}</small></span></button>`}
       </div>
+      ${isPersonal(biz) ? `<div class="card notice-info" style="margin-top:12px;"><p style="font-size:.88em;">${DB.items.filter(i=>i.businessId===biz.id).length} of ${storeItemLimit(biz)} items listed. Personal sellers can list up to ${PERSONAL_ITEM_LIMIT}; register a store to list up to ${STORE_ITEM_LIMIT} free.</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('upgradeStore')">Register a store</button></div>` : ''}
       ${sellerQACardHTML(biz)}
       <div class="row" style="gap:10px; margin:14px 0 18px;">
         <div class="glass card tight stat-tile" style="flex:1; text-align:center;"><h1 style="font-size:1.5em;">${myItems.length}</h1><div class="muted" style="font-size:.78em;">Items listed</div></div>
@@ -8288,7 +8329,7 @@ function renderBizItems(biz,t){
     ${topbar('My items', `${myItems.length} listed`)}
     <div style="padding:4px 0 0;">
       ${canAdd ? `<div class="bulk-cta"><div><strong>Adding lots of items?</strong><p class="muted">Fill in our template in Excel or Google Sheets and upload it to add them all at once.</p></div><button class="btn btn-outline btn-sm" onclick="if(requireStoreBank()){ _bulk=null; _bulkPhotos={}; openSheet('bulkItems'); }">Upload a list</button></div>` : ''}
-      ${!canAdd ? `<div class="card notice-warn limit-note"><p style="font-size:.88em;">You've reached your ${t.limit}-item limit. To list more, get an item extension or contact Live support.</p><button class="btn btn-outline btn-sm" onclick="openSheet('itemLimit')">See extensions</button></div>` : ''}
+      ${!canAdd ? `<div class="card notice-warn limit-note"><p style="font-size:.88em;">${isPersonal(biz) ? `You've listed ${t.limit} items, the most for a personal seller. Register a store to list up to ${STORE_ITEM_LIMIT}.` : `You've reached your ${t.limit}-item limit. To list more, get an item extension or contact Live support.`}</p><button class="btn btn-outline btn-sm" onclick="openSheet('${isPersonal(biz) ? 'upgradeStore' : 'itemLimit'}')">${isPersonal(biz) ? 'Register a store' : 'See extensions'}</button></div>` : ''}
       <div class="items-head">
         <div class="tabs" style="margin-bottom:0;">${cats.map(c=>`<button class="tab ${state.filterCat===c?'active':''}" onclick="state.filterCat='${c}';render()">${c}</button>`).join('')}</div>
         ${myItems.length ? `<button class="btn btn-ghost btn-sm sel-toggle" onclick="toggleBizSelect()">${state.bizSelect?'Done':'☑ Select'}</button>` : ''}
@@ -9372,7 +9413,7 @@ function sheetBulkItems(){
     ${okNew.length>room?`<span class="status-pill wait">${okNew.length-room} over your limit</span>`:''}
     <span class="status-pill mid">${ok.filter(r=>['file','url'].includes(bulkPhotoFor(r).kind)).length} with photos</span>
   </div>
-  ${okNew.length>room ? `<div class="card notice-warn" style="margin-top:10px;"><p style="font-size:.9em;">Only the first ${room} new item${room===1?'':'s'} will be added because of your ${t.limit}-item limit.</p><button class="link-btn" style="margin-top:6px;" onclick="openSheet('itemLimit')">Get an item extension</button></div>` : ''}
+  ${okNew.length>room ? `<div class="card notice-warn" style="margin-top:10px;"><p style="font-size:.9em;">Only the first ${room} new item${room===1?'':'s'} will be added because of your ${t.limit}-item limit.</p><button class="link-btn" style="margin-top:6px;" onclick="openSheet('itemLimit')">${isPersonal(currentBiz()) ? 'Sell more: register a store' : 'Get an item extension'}</button></div>` : ''}
   ${audit.unused.length ? `<div class="card notice-warn" style="margin-top:10px;"><p style="font-size:.9em;"><strong>${audit.unused.length} photo${audit.unused.length===1?' isn\u2019t':'s aren\u2019t'} matched to any item:</strong> ${audit.unused.slice(0,12).map(f=>escapeAttr(f.name)).join(', ')}${audit.unused.length>12?'…':''}. Put the file name in that item's photo column, or use Choose photo on the item.</p></div>` : ''}
   ${flagged.length ? `<div class="card notice-warn bulk-flag-card" style="margin-top:10px;">
     <p style="font-size:.92em;"><strong>${flagged.length} item${flagged.length===1?' shares':'s share'} a photo</strong> with another row or with an item already in your store. Each is marked below: remove the item, remove its photo, or keep it if it only looks similar.</p>

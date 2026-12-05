@@ -195,3 +195,39 @@ drop trigger if exists item_comment_offer_allowed on item_comments;
 create trigger item_comment_offer_allowed before insert on item_comments for each row execute function public.item_comment_offer_allowed();
 -- An offer still waiting when the seller switches offers off can still be
 -- answered by the seller; new ones are refused.
+
+-- 8. Personal sellers list up to 5 items (2026-12-05, the owner's ask). To
+--    sell more they register a store (the app turns their profile into
+--    kind = 'store', keeping their items): 50 items free, then paid item
+--    extensions. A limit the Super Admin sets (item_limit) still wins.
+create or replace function public.items_store_limit()
+ returns trigger
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+declare lim integer;
+begin
+  select coalesce(item_limit, case when kind = 'personal' then 5 else 50 end) into lim from businesses where id = NEW.business_id;
+  if (select count(*) from items where business_id = NEW.business_id) >= coalesce(lim, 50) then
+    raise exception 'item_limit_reached';
+  end if;
+  return NEW;
+end; $function$;
+
+create or replace function public.admin_set_item_limit(p_business_id text, p_limit integer)
+ returns businesses
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+declare b public.businesses;
+begin
+  if not public.is_admin() then raise exception 'not_admin' using errcode = 'P0001'; end if;
+  if p_limit is not null and (p_limit < 1 or p_limit > 10000) then
+    raise exception 'bad_limit' using errcode = 'P0001';
+  end if;
+  update businesses set item_limit = nullif(p_limit, case when kind = 'personal' then 5 else 50 end) where id = p_business_id returning * into b;
+  if b.id is null then raise exception 'not_found' using errcode = 'P0001'; end if;
+  return b;
+end; $function$;

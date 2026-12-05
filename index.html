@@ -4294,7 +4294,7 @@ function toDbRow(part, o){
   if(part==='addresses') return { id:o.id, customer_id:o.customerId, category:o.category, name:o.name||null, phone:o.phone||null, address:o.address||null, zone:o.zone||null, island:o.island||null, harbour:o.harbour||null, is_default:!!o.isDefault, created_at:new Date(o.createdAt).toISOString() };
 }
 function fromDbRow(part, r){
-  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||undefined };
+  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||undefined, extensionPrice:r.extension_price!=null?Number(r.extension_price):null };
   if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null), offersEnabled: !('offers_enabled' in r) ? undefined : !!r.offers_enabled };
   if(part==='delivery') return { id:r.id, userId:r.user_id, name:r.name, phone:r.phone, island:r.island||null, online:!!r.online, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, locationUpdatedAt:r.location_updated_at?new Date(r.location_updated_at).getTime():null };
   if(part==='orders') return { id:r.id, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone, items:r.items, itemsTotal:Number(r.items_total), deliveryFee:Number(r.delivery_fee), extraDeliveryFee:Number(r.extra_delivery_fee||0), total:Number(r.total), zone:r.zone, deliveryPersonId:r.delivery_person_id, deliveryPersonName:r.delivery_person_name, paymentMethod:r.payment_method, paymentStatus:r.payment_status, status:r.status, slipDataUrl:r.slip_url, createdAt:new Date(r.created_at).getTime(), deliveryType:r.delivery_type||'zone', deliveryPartnerPayout:r.delivery_partner_payout!=null?Number(r.delivery_partner_payout):Number(r.delivery_fee), payoutStatus:r.payout_status||null, deliveryTargetType:r.delivery_target_type||'person', receiverName:r.receiver_name||null, receiverPhone:r.receiver_phone||null, receiverAddress:r.receiver_address||null, boatDepartureAt:r.boat_departure_at?new Date(r.boat_departure_at).getTime():null, rentalItemId:r.rental_item_id||null, rentalDays:r.rental_days||null, rentalFulfillment:r.rental_fulfillment||null, pickupLocation:r.pickup_location||null, needsDeliveryPartner:!!r.needs_delivery_partner, rentalPayoutTiming:r.rental_payout_timing||null, readyForPickup:!!r.ready_for_pickup, selfDelivery:!!r.self_delivery, handoffPhotoUrl:r.handoff_photo_url||null, rentalFeeAmount:r.rental_fee_amount!=null?Number(r.rental_fee_amount):null, rentalFeeTiming:r.rental_fee_timing||null, rentalReturnedAt:r.rental_returned_at?new Date(r.rental_returned_at).getTime():null, rentalReturnFeeStatus:r.rental_return_fee_status||null, pendingRiderId:r.pending_rider_id||null, discountAmount:Number(r.discount_amount||0), slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null,
@@ -5302,7 +5302,8 @@ const STORE_ITEM_LIMIT = 50;
 // Personal sellers (no store) list up to 5; to sell more they register a store.
 const PERSONAL_ITEM_LIMIT = 5;
 // Item extensions (2026-12-04, the owner's ask): a store at its limit can buy
-// a higher one, one-time, by bank transfer to Maarukeytu; the request goes to
+// a higher one for a monthly charge, added to the store's monthly bill (days
+// used that month); the request goes to
 // Live support and the Super Admin raises the limit (Admin -> Stores -> a
 // store -> Item limit, or the 100 / 150 / 200 buttons there).
 const ITEM_EXTENSIONS = [ { limit:100, price:100 }, { limit:150, price:150 }, { limit:200, price:200 } ];
@@ -5318,22 +5319,21 @@ function sheetItemLimit(){
     <div class="ext-card" style="cursor:default;"><span class="ext-up">Personal seller</span><strong class="ext-n">${PERSONAL_ITEM_LIMIT}</strong><span class="ext-up">items</span><span class="ext-price">Free</span></div>
     <div class="ext-card" style="cursor:default;"><span class="ext-up">Store</span><strong class="ext-n">${STORE_ITEM_LIMIT}</strong><span class="ext-up">items</span><span class="ext-price">Free</span><span class="ext-once">more with paid extensions</span></div>
   </div>
-  <p class="muted" style="font-size:.84em; margin-top:10px;">After ${STORE_ITEM_LIMIT} items a store can buy an extension: up to ${ITEM_EXTENSIONS.map(e=>`${e.limit} items for ${money(e.price)}`).join(', ')} (one-time). You can also delete an item you've sold.</p>
+  <p class="muted" style="font-size:.84em; margin-top:10px;">After ${STORE_ITEM_LIMIT} items a store can add a monthly extension: up to ${ITEM_EXTENSIONS.map(e=>`${e.limit} items for ${money(e.price)} a month`).join(', ')}. You can also delete an item you've sold.</p>
   <button class="btn btn-primary" style="margin-top:12px;" onclick="openSheet('upgradeStore')">Register a store</button>`;
   const exts = itemExtensionsFor(biz);
   const st = DB.settings || {}; const hasBank = !!String(st.bankAccountNumber||'').trim();
   const ticket = e => escapeAttr(JSON.stringify({ topic:'other', subject: e ? `Item extension: up to ${e.limit} items` : 'More items for my store',
-    body: e ? `Please extend ${biz?biz.name:'my store'} to list up to ${e.limit} items (${money(e.price)}, one-time). I'll pay by bank transfer${hasBank?' and send the slip here':''}.` : `${biz?biz.name:'My store'} has reached its ${lim}-item limit. I'd like to list more items.` }));
+    body: e ? `Please extend ${biz?biz.name:'my store'} to list up to ${e.limit} items (${money(e.price)} a month, on my monthly bill).` : `${biz?biz.name:'My store'} has reached its ${lim}-item limit. I'd like to list more items.` }));
   return `
   <h2>You've reached your ${lim}-item limit</h2>
   <div class="card notice-warn" style="margin:-2px 0 14px;"><p style="font-size:.9em;">Your store has ${lim} items, the most it can list right now. To add more, pick an extension below or contact Live support. You can also delete or replace an item.</p></div>
   ${exts.length ? `<div class="ext-grid">${exts.map(e=>`
     <button class="ext-card" onclick="closeSheet(); openNewTicket(${ticket(e)})">
       <span class="ext-up">List up to</span><strong class="ext-n">${e.limit}</strong><span class="ext-up">items</span>
-      <span class="ext-price">${money(e.price)}</span><span class="ext-once">one-time</span>
+      <span class="ext-price">${money(e.price)}</span><span class="ext-once">a month</span>
     </button>`).join('')}</div>
-  ${hasBank ? `<div class="acct-box" style="margin-top:12px;"><div class="lbl">Pay by bank transfer to</div><div class="val">${acctValHTML(st.bankAccountName, st.bankAccountNumber)}</div></div>` : ''}
-  <p class="muted" style="font-size:.84em; margin-top:10px;">Tap an extension to ask Live support for it. Maarukeytu raises your limit once your payment is confirmed.</p>` : ''}
+  <p class="muted" style="font-size:.84em; margin-top:10px;">Tap an extension to ask Live support for it. Maarukeytu raises your limit, and the monthly charge is added to your monthly bill: the first month only for the days you have it. To stop, tell Live support; you won't be charged after that, and you keep your items but can't add more until you're under ${STORE_ITEM_LIMIT}.</p>` : ''}
   <button class="btn ${exts.length?'btn-outline':'btn-primary'}" style="margin-top:12px;" onclick="closeSheet(); openNewTicket(${ticket(null)})">Contact Live support</button>`;
 }
 // A store's own limit: STORE_ITEM_LIMIT unless the Super Admin gave it another
@@ -5991,8 +5991,11 @@ function adminStoreView(){
       <label for="adm_limit">Item limit</label>
       <input id="adm_limit" type="number" inputmode="numeric" min="1" max="10000" value="${storeItemLimit(b)}">
       <button class="btn btn-ghost btn-sm" onclick="adminSetItemLimit('${b.id}')">Save</button>
-      <span class="muted">${b.itemLimit ? `Default is ${STORE_ITEM_LIMIT}` : 'Default limit'}</span>
-      <span class="adm-ext">Extensions: ${ITEM_EXTENSIONS.map(e=>`<button class="chip" onclick="document.getElementById('adm_limit').value=${e.limit}; adminSetItemLimit('${b.id}')">${e.limit} · ${money(e.price)}</button>`).join('')}</span>
+      <label for="adm_price">Monthly price (MVR)</label>
+      <input id="adm_price" type="number" inputmode="decimal" min="0" placeholder="Standard" value="${b.extensionPrice!=null?b.extensionPrice:''}">
+      <span class="muted">${b.itemLimit ? `Default is ${isPersonal(b)?PERSONAL_ITEM_LIMIT:STORE_ITEM_LIMIT}` : 'Default limit'}${b.extensionPrice ? ` · charged ${money(b.extensionPrice)} a month on its bill` : b.itemLimit ? ' · no monthly charge' : ''}</span>
+      <span class="adm-ext">Extensions: ${ITEM_EXTENSIONS.map(e=>`<button class="chip" onclick="document.getElementById('adm_limit').value=${e.limit}; document.getElementById('adm_price').value=''; adminSetItemLimit('${b.id}')">${e.limit} · ${money(e.price)}/month</button>`).join('')}<button class="chip" onclick="document.getElementById('adm_limit').value=${isPersonal(b)?PERSONAL_ITEM_LIMIT:STORE_ITEM_LIMIT}; document.getElementById('adm_price').value=''; adminSetItemLimit('${b.id}')">End extension</button></span>
+      <span class="muted" style="width:100%;">Empty price = the standard price for 100 / 150 / 200 items; any other limit is free unless you type a price. Changes are billed by the day.</span>
     </div>
   </div>
   <div class="adm-tools">
@@ -6099,7 +6102,7 @@ async function adminSettleFees(bizId){
 // the 10th. Stores see it on their home and in Payouts (print / save as PDF);
 // the admin marks it paid here, which settles its orders.
 DB.bills = DB.bills || [];
-function billFromRow(r){ return { id:r.id, number:r.number, businessId:r.business_id, periodStart:r.period_start, periodEnd:r.period_end, orderIds:r.order_ids||[], orderCount:Number(r.order_count||0), salesTotal:Number(r.sales_total||0), feeTotal:Number(r.fee_total||0), issuedAt:new Date(r.issued_at).getTime(), dueDate:r.due_date, status:r.status, paidAt:r.paid_at?new Date(r.paid_at).getTime():null }; }
+function billFromRow(r){ return { id:r.id, number:r.number, businessId:r.business_id, periodStart:r.period_start, periodEnd:r.period_end, orderIds:r.order_ids||[], orderCount:Number(r.order_count||0), salesTotal:Number(r.sales_total||0), feeTotal:Number(r.fee_total||0), extensionFee:Number(r.extension_fee||0), extensionLines:Array.isArray(r.extension_lines)?r.extension_lines:[], issuedAt:new Date(r.issued_at).getTime(), dueDate:r.due_date, status:r.status, paidAt:r.paid_at?new Date(r.paid_at).getTime():null }; }
 async function loadStoreBills(){
   if(!sb || !state.authed) return;
   const { data, error } = await sb.from('store_bills').select('*').order('period_start', { ascending:false });
@@ -6122,11 +6125,12 @@ function billNoticeHTML(biz){
 }
 function billsSectionHTML(biz){
   const bills = storeBillsOf(biz);
-  if(!bills.length) return '';
+  const ext = biz && biz.extensionPrice ? `<div class="card tight notice-info" style="margin-bottom:10px;"><p style="font-size:.86em;">Item extension: up to ${storeItemLimit(biz)} items, ${money(biz.extensionPrice)} a month, added to your monthly bill. To stop it, tell Live support.</p></div>` : '';
+  if(!bills.length) return ext ? `<div class="section" style="margin-top:18px;"><div class="section-head"><h2>Monthly bills</h2></div>${ext}<p class="muted" style="font-size:.86em;">Your first bill comes on the 1st of next month.</p></div>` : '';
   return `<div class="section" style="margin-top:18px;">
-    <div class="section-head"><h2>Monthly bills</h2></div>
+    <div class="section-head"><h2>Monthly bills</h2></div>${ext}
     ${bills.map(b=>`<button class="glass card tight bill-row" onclick="openSheet('storeBill','${b.id}')">
-      <span class="bn-t"><strong>${billMonth(b)}</strong><small>${b.number} · ${b.orderCount} order${b.orderCount===1?'':'s'} · ${b.status==='paid'?'Paid':'Due '+billDue(b)}</small></span>
+      <span class="bn-t"><strong>${billMonth(b)}</strong><small>${b.number} · ${b.orderCount} order${b.orderCount===1?'':'s'}${b.extensionFee ? ' + item extension' : ''} · ${b.status==='paid'?'Paid':'Due '+billDue(b)}</small></span>
       <span class="bill-amt">${money(b.feeTotal)}</span>${billPillHTML(b)}</button>`).join('')}
   </div>`;
 }
@@ -6144,15 +6148,16 @@ function billDocHTML(b){
       <div><span>Issued</span><strong>${new Date(b.issuedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</strong></div>
       <div><span>Due</span><strong>${billDue(b)}</strong></div>
     </div>
-    <table class="bd-table"><thead><tr><th>Order</th><th>Paid</th><th class="r">Order total</th><th class="r">Fee (1%)</th></tr></thead><tbody>
+    <table class="bd-table"><thead>${b.orderCount ? '<tr><th>Order</th><th>Paid</th><th class="r">Order total</th><th class="r">Fee (1%)</th></tr>' : '<tr><th colspan="3">Charge</th><th class="r">Amount</th></tr>'}</thead><tbody>
       ${lines.map(l=>`<tr><td>#${t(l.id.slice(-5).toUpperCase())}</td><td>${l.date}</td><td class="r">${l.total!=null?money(l.total):''}</td><td class="r">${l.fee!=null?money(l.fee):''}</td></tr>`).join('')}
     </tbody><tfoot>
-      <tr><td colspan="2">${b.orderCount} paid order${b.orderCount===1?'':'s'}</td><td class="r">${money(b.salesTotal)}</td><td class="r"></td></tr>
+      ${b.orderCount ? `<tr><td colspan="2">${b.orderCount} paid order${b.orderCount===1?'':'s'}</td><td class="r">${money(b.salesTotal)}</td><td class="r">${money(round2(b.feeTotal - (b.extensionFee||0)))}</td></tr>` : ''}
+      ${(b.extensionLines||[]).map(x=>`<tr><td colspan="3">Item extension: up to ${Number(x.limit)} items, ${money(Number(x.price))} a month (${fmtDateShort(String(x.from))} – ${fmtDateShort(String(x.to))})</td><td class="r">${money(Number(x.amount))}</td></tr>`).join('')}
       <tr class="bd-total"><td colspan="3">Amount due to Maarukeytu</td><td class="r">${money(b.feeTotal)}</td></tr>
     </tfoot></table>
     <div class="bd-pay">${b.status==='paid' ? `<strong>Paid${b.paidAt?' on '+new Date(b.paidAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}. Thank you.</strong>` :
       String(st.bankAccountNumber||'').trim() ? `<span>Pay by bank transfer to</span><strong>${t(st.bankAccountName||'Maarukeytu')} · ${t(st.bankAccountNumber)}</strong><span>Use <b>${t(b.number)}</b> as the reference.</span>` : `<span>Ask Live support how to pay this bill.</span>`}</div>
-    <p class="bd-note">Customers paid your store directly by Swipe or bank transfer. Maarukeytu's fee is 1% of each paid order; Swipe's own 1% charge was taken by Swipe.</p>
+    <p class="bd-note">Customers paid your store directly by Swipe or bank transfer. Maarukeytu's fee is 1% of each paid order; Swipe's own 1% charge was taken by Swipe.${(b.extensionLines||[]).length ? ' Item extensions are charged monthly for the days your store had them.' : ''}</p>
   </div>`;
 }
 function sheetStoreBill(){
@@ -6191,7 +6196,7 @@ function adminBillsHTML(){
     <p class="muted" style="font-size:.84em; margin:-4px 0 10px;">Sent to every store at 00:10 on the 1st for the month before, due on the 10th.${open.length?` ${open.length} unpaid · ${money(round2(open.reduce((a,b)=>a+b.feeTotal,0)))}`:''}</p>
     ${bills.length ? bills.map(b=>{ const biz = DB.businesses.find(x=>x.id===b.businessId);
       return `<button class="glass card tight bill-row" onclick="openSheet('storeBill','${b.id}')">
-        <span class="bn-t"><strong>${escapeAttr(biz?biz.name:'Store')} · ${billMonth(b)}</strong><small>${b.number} · ${b.orderCount} order${b.orderCount===1?'':'s'} · due ${billDue(b)}</small></span>
+        <span class="bn-t"><strong>${escapeAttr(biz?biz.name:'Store')} · ${billMonth(b)}</strong><small>${b.number} · ${b.orderCount} order${b.orderCount===1?'':'s'}${b.extensionFee ? ' + item extension' : ''} · due ${billDue(b)}</small></span>
         <span class="bill-amt">${money(b.feeTotal)}</span>${billPillHTML(b)}</button>`; }).join('') : `<div class="empty"><span class="ic">🧾</span>No bills yet. The first ones go out on the 1st</div>`}`;
 }
 async function adminIssueBills(){
@@ -6447,9 +6452,13 @@ async function adminSetItemLimit(bizId){
   const b = DB.businesses.find(x=>x.id===bizId); if(!b) return;
   const used = DB.items.filter(i=>i.businessId===bizId).length;
   if(n < used){ toast(`This store already has ${used} items. Set ${used} or more`,'bad'); return; }
-  const row = await adminRpc('admin_set_item_limit', { p_business_id: bizId, p_limit: n }); if(!row) return;
+  const pv = val('adm_price');
+  const args = { p_business_id: bizId, p_limit: n };
+  if(pv !== ''){ const pr = Number(pv); if(!(pr >= 0)){ toast('Enter a monthly price, or leave it empty','bad'); return; } args.p_price = pr; }
+  const row = await adminRpc('admin_set_item_limit', args); if(!row) return;
   b.itemLimit = row.item_limit!=null ? Number(row.item_limit) : null;
-  toast(`${b.name} can now list up to ${storeItemLimit(b)} items`); render();
+  b.extensionPrice = row.extension_price!=null ? Number(row.extension_price) : null;
+  toast(`${b.name} can now list up to ${storeItemLimit(b)} items${b.extensionPrice ? `, ${money(b.extensionPrice)} a month` : ''}`); render();
 }
 async function adminFeatureItem(itemId, days){
   const rows = await adminRpc('admin_feature_item', { p_item_id: itemId, p_days: days }); if(!rows) return;
@@ -15633,7 +15642,7 @@ const POLICY_CONTENT = {
     <h3>Auctions</h3>
     <p>When an auction ends, the highest bid becomes an order. You'll choose a delivery zone and payment method to finish placing it, the same as any other order.</p>
     <h3>Item extensions</h3>
-    <p>Every store can list up to 50 items for free. A store can raise its limit with a one-time item extension paid to Maarukeytu by bank transfer: up to 100 items for MVR 100, up to 150 items for MVR 150, or up to 200 items for MVR 200. Ask for one through Live support; the new limit applies once the payment is confirmed. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
+    <p>Every store can list up to 50 items for free. Personal sellers (selling without a store) can list up to 5 items. A store can raise its limit with a monthly item extension: up to 100 items for MVR 100 a month, up to 150 items for MVR 150 a month, or up to 200 items for MVR 200 a month. Ask for one through Live support. The charge is added to your store's monthly bill, counted by the days you had the extension that month. You can stop it any time through Live support; you keep your items but can't add more until you're under the free limit. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
     <h3>Payment disputes</h3>
     <p>If a payment looks wrong, contact the store first. If it isn't resolved, contact Maarukeytu support (see Contact us below).</p>
   `},
@@ -15659,7 +15668,7 @@ const POLICY_CONTENT = {
     <h3>Escalation</h3>
     <p>If a store doesn't respond or you can't reach a fair resolution, contact Maarukeytu support and we'll review the order to help mediate.</p>
     <h3>Item extension refunds</h3>
-    <p>An item extension fee is refundable within 7 days of payment if you haven't yet listed more than 50 items; otherwise it is non-refundable.</p>
+    <p>Item extensions are charged monthly, by the days you had them, on your store's monthly bill. If you stop an extension, you aren't charged after the day it ends. Charges for days already used are not refunded.</p>
   `}
 };
 function sheetPolicy(){

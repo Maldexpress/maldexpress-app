@@ -2563,6 +2563,127 @@
 .cond-chips{display:flex; flex-wrap:wrap; gap:6px;}
 .ip-cond{display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:.78em; font-weight:700; background:rgba(14,127,150,.1); color:var(--lagoon-700);}
 .ip-type.ip-personal{background:rgba(227,181,82,.22); color:var(--on-gold, #2A1F0A);}
+
+  /* ===== Admin dashboard (2026-12-05) =====
+     Dashboard home (Needs you, This month, sales chart, latest orders), grouped
+     side menu with counts, compact section headings, Orders / Riders / Reviews &
+     questions, filter chips. Golden glass look; wins over the older admin rules. */
+  .admin-side .an-ic{display:inline-flex; width:20px; height:20px; align-items:center; justify-content:center; color:var(--lagoon-700);}
+  .admin-side .an-ic svg.li{width:18px; height:18px;}
+  .admin-nav .an-l{flex:1; text-align:left; white-space:nowrap;}
+  .admin-nav .an-n{min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:var(--lagoon-700); color:#fff; font-size:.76em; font-weight:800; display:inline-flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums;}
+  .an-grp{display:none;}
+  .admin-panel-h{font-size:1.5em; margin:16px 0 14px; letter-spacing:-.01em;}
+  .adm-welcome{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:4px 16px; margin:16px 0 14px;}
+  .adm-welcome h1{font-size:1.7em; letter-spacing:-.015em; line-height:1.1;}
+  .adm-date{font-size:.86em; color:var(--ink-600); font-weight:600; margin-bottom:2px;}
+  .adm-sum{font-size:.92em; color:var(--lagoon-700); font-weight:700;}
+  .adm-home{display:grid; grid-template-columns:minmax(0,1fr); gap:14px;}
+  .adm-card{background:var(--surface); border-radius:20px; box-shadow:var(--shadow); padding:16px; min-width:0;}
+  .adm-card h2{font-size:1.06em; margin-bottom:10px;}
+  .adm-card h3{font-size:.98em;}
+  .adm-todo-row{display:flex; align-items:center; gap:12px; width:100%; padding:10px 4px; border:none; background:none; text-align:left; color:var(--ink-900); border-top:1px solid var(--edge); cursor:pointer; border-radius:0;}
+  .adm-todo-row:first-of-type{border-top:none;}
+  .adm-todo-row:hover .atr-t strong{color:var(--lagoon-700);}
+  .atr-ic{flex:0 0 38px; width:38px; height:38px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; background:var(--sand-2, #F6EEDC); color:var(--lagoon-700);}
+  .atr-ic svg.li{width:19px; height:19px;}
+  .atr-ic.ok{background:#E3F4EA; color:#1E7A4A;}
+  .atr-t{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px;}
+  .atr-t strong{font-size:.96em;}
+  .atr-t small, .adm-clear small{font-size:.82em; color:var(--ink-600);}
+  .adm-clear{display:flex; align-items:center; gap:12px; padding:6px 0;}
+  .adm-clear div{display:flex; flex-direction:column; gap:2px;}
+  .adm-kpis{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px;}
+  .adm-kpi{display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; padding:12px; border-radius:14px; border:1px solid var(--edge); background:rgba(255,255,255,.6); color:var(--ink-900); min-width:0; cursor:pointer;}
+  .adm-kpi:hover{border-color:var(--lagoon-500);}
+  .adm-kpi strong{font-family:var(--display); font-size:1.28em; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; max-width:100%; overflow-wrap:anywhere;}
+  .ak-l{font-size:.8em; color:var(--ink-600); font-weight:700;}
+  .ak-s{font-size:.8em; color:var(--ink-600);}
+  .adm-chart{position:relative; margin-top:12px;}
+  .ac-bars{display:flex; align-items:flex-end; gap:2px; height:150px; border-bottom:1px solid var(--edge);}
+  .ac-col{position:relative; flex:1; height:100%; display:flex; align-items:flex-end; padding:0; border:none; background:none; cursor:default; border-radius:0;}
+  .ac-bar{display:block; width:100%; max-width:30px; margin:0 auto; background:#B8862A; border-radius:4px 4px 0 0; min-height:0;}
+  .ac-col:hover .ac-bar, .ac-col:focus-visible .ac-bar{background:#8A6512;}
+  .ac-tip{position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); display:none; flex-direction:column; align-items:center; gap:1px; padding:6px 9px; border-radius:10px; background:var(--ink-900); color:#fff; font-size:.76em; white-space:nowrap; z-index:3; pointer-events:none; box-shadow:0 6px 18px rgba(0,0,0,.18);}
+  .ac-tip b{font-size:1.1em;}
+  .ac-col:hover .ac-tip, .ac-col:focus-visible .ac-tip{display:flex;}
+  .ac-col:nth-child(-n+3) .ac-tip{left:0; transform:none;}
+  .ac-col:nth-last-child(-n+3) .ac-tip{left:auto; right:0; transform:none;}
+  .ac-axis{display:flex; justify-content:space-between; font-size:.76em; color:var(--ink-600); margin-top:6px;}
+  .ac-empty{position:absolute; left:0; right:0; top:58px; text-align:center; font-size:.86em; color:var(--ink-600);}
+  .adm-table{width:100%; border-collapse:collapse; margin-top:10px; font-size:.88em; font-variant-numeric:tabular-nums;}
+  .adm-table th, .adm-table td{padding:7px 4px; text-align:right; border-bottom:1px solid var(--edge);}
+  .adm-table th:first-child, .adm-table td:first-child{text-align:left;}
+  .adm-table th{font-size:.86em; color:var(--ink-600);}
+  .adm-ord{display:flex; align-items:center; gap:12px; width:100%; padding:11px 12px; margin-top:8px; border:1px solid var(--edge); border-radius:14px; background:rgba(255,255,255,.7); color:var(--ink-900); text-align:left; cursor:pointer;}
+  .adm-ord:hover{border-color:var(--lagoon-500);}
+  .adm-recent .adm-ord:first-of-type{margin-top:4px;}
+  .ao-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+  .ao-main strong{font-size:.94em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .ao-main small{font-size:.8em; color:var(--ink-600); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .ao-side{display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;}
+  .ao-side strong{font-variant-numeric:tabular-nums; font-size:.94em;}
+  .adm-none{padding:8px 0;}
+  .adm-tools{display:flex; flex-direction:column; gap:10px; margin-bottom:12px;}
+  .adm-search{width:100%; height:44px; padding:0 14px; border-radius:14px; border:1px solid var(--edge); background:var(--surface); font:inherit; font-size:max(13px,1.06em); color:var(--ink-900);}
+  .adm-search:focus{outline:2px solid var(--lagoon-500); outline-offset:1px;}
+  .adm-chips{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:0 16px 2px; align-items:center;}
+  .adm-chips::-webkit-scrollbar{display:none;}
+  .adm-chips .chip{flex-shrink:0; display:inline-flex; align-items:center; padding:8px 13px; border-radius:99px; border:1px solid var(--edge); background:var(--surface); color:var(--ink-900); font:inherit; font-weight:700; font-size:.86em; cursor:pointer; white-space:nowrap;}
+  .adm-chips .chip:hover{border-color:var(--lagoon-500);}
+  .adm-chips .chip.active{background:var(--lagoon-700); border-color:var(--lagoon-700); color:#fff;}
+  .chip-n{display:inline-block; margin-left:4px; font-weight:800; opacity:.75; font-variant-numeric:tabular-nums;}
+  .adm-list{display:flex; flex-direction:column;}
+  .adm-list .adm-ord:first-child{margin-top:0;}
+  .adm-cards{display:grid; grid-template-columns:minmax(0,1fr); gap:12px;}
+  .adm-dot{font-size:.78em; font-weight:700; color:var(--ink-600); display:inline-flex; align-items:center; gap:6px; flex-shrink:0;}
+  .adm-dot::before{content:""; width:8px; height:8px; border-radius:50%; background:#B9B2A4;}
+  .adm-dot.on{color:#1E7A4A;} .adm-dot.on::before{background:#2BA866;}
+  .adm-mini{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:12px 0 4px;}
+  .adm-mini div{display:flex; flex-direction:column; padding:8px 10px; border-radius:12px; background:rgba(255,255,255,.6); border:1px solid var(--edge); min-width:0;}
+  .adm-mini strong{font-family:var(--display); font-size:.98em; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; line-height:1.2;}
+  .adm-mini span{font-size:.76em; color:var(--ink-600);}
+  .adm-warn{font-size:.82em; color:#A5361C; font-weight:600; margin:6px 0 2px;}
+  .adm-mod .am-item{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .am-text{margin-top:8px; font-size:.92em; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere;}
+  .am-reply{margin-top:6px; font-size:.86em; color:var(--ink-600); padding-left:10px; border-left:2px solid var(--edge); overflow-wrap:anywhere;}
+  .adm-del-on{color:#A5361C !important; border-color:#E2A493 !important;}
+  .adm-sec{padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.6); border:1px solid var(--edge); margin-bottom:10px;}
+  .adm-sec h3{font-size:.92em; margin-bottom:6px; color:var(--ink-600);}
+  .adm-kv{display:flex; justify-content:space-between; gap:12px; padding:4px 0; font-size:.92em;}
+  .adm-kv > span:first-child{color:var(--ink-600);}
+  .adm-kv > span:last-child{text-align:right; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;}
+  .adm-kv.total{font-weight:800; font-size:1em;}
+  @media (min-width:768px){ .adm-home{grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start;} .adm-home .adm-kpis{grid-template-columns:repeat(2, minmax(0,1fr));} }
+  @media (min-width:640px){
+    .adm-kpis{grid-template-columns:repeat(3, minmax(0,1fr));}
+    .adm-cards{grid-template-columns:repeat(2, minmax(0,1fr));}
+    .adm-chips{margin:0; padding:0 0 2px; flex-wrap:wrap; overflow:visible;}
+  }
+  @media (min-width:1024px){
+    .admin-side{padding:10px;}
+    .an-grp{display:block; font-size:.72em; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-600); padding:14px 14px 4px;}
+    .admin-nav{padding:10px 12px;}
+    .admin-panel-h{margin-top:0; font-size:1.8em;}
+    .adm-welcome{margin-top:0;}
+    .adm-welcome h1{font-size:2.1em;}
+    .adm-home{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start;}
+    .adm-kpis{grid-template-columns:repeat(2, minmax(0,1fr));}
+    .adm-card{padding:20px;}
+    .adm-tools{flex-direction:row; flex-wrap:wrap; align-items:center;}
+    .adm-tools .adm-search{flex:1 1 320px; max-width:440px;}
+    .adm-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
+    .adm-list .adm-ord{margin-top:0;}
+  }
+  @media (min-width:1440px){ .adm-cards{grid-template-columns:repeat(3, minmax(0,1fr));} }
+  .adm-store{display:flex; align-items:center; gap:12px; width:100%; text-align:left; cursor:pointer;}
+  .adm-store .as-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;}
+  .adm-store h3{font-size:1em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .as-tags{display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;}
+  .as-tag{font-size:.74em; font-weight:700; padding:3px 8px; border-radius:99px; background:var(--sand-2, #F6EEDC); color:var(--ink-900);}
+  .as-tag.warn{background:#FBE3DC; color:#8E2E16;}
+  .as-tag.gold{background:#F6E7C2; color:#5E430B;}
+  @media (prefers-reduced-transparency: reduce){ .adm-kpi, .adm-ord, .adm-mini div, .adm-sec{background:var(--surface);} }
 </style>
 </head>
 <body>
@@ -5387,7 +5508,7 @@ let state = {
   adminMode: typeof location!=='undefined' && /[?&]admin\b/.test(location.search),
   isAdmin: false,
   adminSearch: '',
-  adminTab: 'businesses',   // 'businesses' | 'catRequests' | 'fees' | …
+  adminTab: 'home',   // see adminNav()
   pendingIntent: null,      // 'business' | 'delivery' — signup intent to resume once auth (and any forced setupMobile step) finishes
   pendingCartItemId: null,  // set by addToCart() when a guest is sent to sign in - that item is added once auth resolves (see resolvePendingIntent)
   pendingItemAction: null,  // {type:'rent'|'book'|'checkout', itemId} - set when a guest's tap on Rent/Book/Checkout is redirected to sign in, so that same sheet reopens (instead of just vanishing) once auth resolves (see resolvePendingIntent)
@@ -5884,19 +6005,10 @@ function renderAdmin(){
   const catPending = DB.categoryRequests.filter(r=>r.status==='pending');
   const feeStores = new Set(DB.orders.filter(o=>o.platformFeeDue!=null && !o.feeSettledAt).map(o=>o.businessId)).size;
   const feesDueTotal = round2(DB.orders.filter(o=>o.platformFeeDue!=null && !o.feeSettledAt).reduce((a,o)=>a+Number(o.platformFeeDue||0),0));
-  const NAV = [
-    ['items','🆕','Item approvals',DB.items.filter(i=>i.approvalStatus==='pending').length],
-    ['featured','⭐','Featured',DB.featuredRequests.filter(r=>r.status==='pending').length],
-    ['businesses','🏪','Stores',0],
-    ['catRequests','🏷️','Category ideas',catPending.length],
-    ['support','🎧','Live support',_support.tickets.filter(t=>t.status==='open').length],
-    ['fees','💸','Fees',feeStores],
-    ['settings','⚙️','Settings',0],
-  ];
+  const NAV = adminNav();
   if(!_support.loaded && !_support.loading) loadSupport().then(()=>{ if(state.adminMode) render(); });
   const cur = NAV.find(n=>n[0]===state.adminTab) || NAV[0];
   const who = state.customerEmail||'';
-  const stat = (key,num,label,needs)=>`<button class="admin-stat ${needs?'needs':''}" onclick="state.adminTab='${key}'; render();"><strong>${num}</strong><span>${label}</span></button>`;
   app.innerHTML = `
   <div class="admin">
     <header class="admin-top"><div class="admin-top-in">
@@ -5908,25 +6020,12 @@ function renderAdmin(){
     </div></header>
     <div class="admin-layout">
       <nav class="admin-side" aria-label="Admin sections">
-        ${NAV.map(([k,ic,label,count])=>`<button class="admin-nav ${state.adminTab===k?'on':''}" ${state.adminTab===k?'aria-current="page"':''} onclick="state.adminTab='${k}'; state.adminStoreId=null; render();"><span class="an-ic">${ic}</span><span class="an-lbl">${label}</span>${count?`<span class="tab-count">${count}</span>`:''}</button>`).join('')}
+        ${NAV.map(([k,ic,label,count,grp],ix)=>`${grp && grp!==(NAV[ix-1]||[])[4] ? `<span class="an-grp">${grp}</span>` : ''}<button class="admin-nav ${state.adminTab===k?'on':''}" ${state.adminTab===k?'aria-current="page"':''} onclick="adminGo('${k}')"><span class="an-ic">${lineIcon(ic)}</span><span class="an-l">${label}</span>${count?`<span class="an-n">${count}</span>`:''}</button>`).join('')}
       </nav>
       <section class="admin-main">
-        <div class="admin-hero">
-          <h1>Overview</h1>
-          <p class="admin-sub">Everything on Maarukeytu that needs you, at a glance.</p>
-          <div class="admin-stats">
-            ${stat('items', DB.items.filter(i=>i.approvalStatus==='pending').length, 'Items to approve', DB.items.some(i=>i.approvalStatus==='pending'))}
-            ${stat('featured', DB.featuredRequests.filter(r=>r.status==='pending').length, 'Featured requests', DB.featuredRequests.some(r=>r.status==='pending'))}
-            ${stat('businesses', DB.businesses.length, 'Stores')}
-            ${stat('businesses', (DB.delivery||[]).length, 'Riders')}
-            ${stat('fees', (DB.orders||[]).length, 'Orders')}
-            ${stat('catRequests', catPending.length, 'Category ideas', catPending.length)}
-            ${stat('fees', money(feesDueTotal), 'Fees owed to Maarukeytu', feesDueTotal>0)}
-          </div>
-        </div>
         <div class="admin-panel">
-          <h2 class="admin-panel-h">${cur[2]}</h2>
-          <div class="admin-grid">
+          ${state.adminTab==='home' ? adminHomeTab() : `<h1 class="admin-panel-h">${cur[2]}</h1>`}
+          ${['home','orders','riders','moderation'].includes(state.adminTab) ? `${state.adminTab==='orders' ? adminOrdersTab() : state.adminTab==='riders' ? adminRidersTab() : state.adminTab==='moderation' ? adminModerationTab() : ''}` : `<div class="admin-grid">
             ${state.adminTab==='items' ? adminItemsTab() : ''}
             ${state.adminTab==='featured' ? adminFeaturedTab() : ''}
             ${state.adminTab==='settings' ? adminSettingsTab() : ''}
@@ -5934,7 +6033,7 @@ function renderAdmin(){
             ${state.adminTab==='catRequests' ? adminCategoryRequestsTab(DB.categoryRequests) : ''}
             ${state.adminTab==='fees' ? adminFeesTab() : ''}
             ${state.adminTab==='support' ? adminSupportTab() : ''}
-          </div>
+          </div>`}
         </div>
       </section>
     </div>
@@ -5958,7 +6057,265 @@ function adminSupportTab(){
       <p class="muted" style="font-size:.78em;">${escapeAttr(t.userEmail||'')} · ${new Date(t.updatedAt).toLocaleString([], { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}</p>
     </button>`).join('') : `<div class="empty" style="grid-column:1/-1;"><span class="ic">🎧</span>No ${f==='closed'?'closed ':f==='open'?'open ':''}tickets.</div>`}`;
 }
-function adminGoHome(){ state.adminTab='businesses'; state.adminSearch=''; state.sheet=null; render(); document.body.scrollTop=0; document.documentElement.scrollTop=0; }
+function adminGoHome(){ state.adminTab='home'; state.adminStoreId=null; state.adminSearch=''; state.sheet=null; render(); document.body.scrollTop=0; document.documentElement.scrollTop=0; }
+
+// ---------- Admin dashboard (2026-12-05): Dashboard, Orders, Riders, Reviews & questions ----------
+// Sections, grouped in the side menu. Each entry: [tab, line icon, label, count, group].
+function adminNav(){
+  const pendingItems = DB.items.filter(i=>i.approvalStatus==='pending').length;
+  const feeStores = new Set(DB.orders.filter(o=>o.platformFeeDue!=null && Number(o.platformFeeDue)>0 && !o.feeSettledAt).map(o=>o.businessId)).size;
+  return [
+    ['home','grid','Dashboard',0,''],
+    ['items','check','Item approvals',pendingItems,'To do'],
+    ['featured','star','Featured',DB.featuredRequests.filter(r=>r.status==='pending').length,'To do'],
+    ['support','headset','Live support',_support.tickets.filter(t=>t.status==='open').length,'To do'],
+    ['catRequests','tag','Category ideas',DB.categoryRequests.filter(r=>r.status==='pending').length,'To do'],
+    ['orders','receipt','Orders',adminOrders().filter(o=>adminOrderState(o)==='waiting' && Date.now()-o.createdAt>864e5).length,'Manage'],
+    ['businesses','store','Stores',0,'Manage'],
+    ['riders','scooter','Riders',0,'Manage'],
+    ['moderation','inbox','Reviews & questions',0,'Manage'],
+    ['fees','wallet','Fees & bills',feeStores,'Money'],
+    ['settings','gear','Settings',0,'Money'],
+  ];
+}
+function adminGo(tab, extra){ state.adminTab = tab; state.adminStoreId = null; if(extra) Object.assign(state, extra); state.sheet = null; render(); window.scrollTo(0,0); }
+
+// Orders in the admin's view: newest first.
+function adminOrders(){ return (DB.orders||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); }
+const ADMIN_ORDER_STATES = {
+  waiting:   ['Waiting for store','wait'],
+  to_pay:    ['Waiting for payment','mid'],
+  preparing: ['Paid · preparing','ok'],
+  on_way:    ['On the way','ok'],
+  delivered: ['Delivered','ok'],
+  cancelled: ['Cancelled','bad'],
+};
+function adminOrderState(o){
+  if(['declined','cancelled'].includes(o.status)) return 'cancelled';
+  if(o.paymentStatus==='awaiting_approval') return 'waiting';
+  const st = orderStage(o);
+  return st==='closed' ? 'cancelled' : st;
+}
+function adminOrderPill(o){ const [l,c] = ADMIN_ORDER_STATES[adminOrderState(o)] || ['',''];
+  return `<span class="status-pill ${c}">${l}</span>`; }
+function orderKind(o){ return o.rentalItemId ? 'Rental' : (DB.auctions||[]).some(a=>a.orderId===o.id) ? 'Auction' : 'Buy now'; }
+function orderRef(o){ return '#'+String(o.id||'').slice(-5).toUpperCase(); }
+const PAY_STATUS_LABEL = { awaiting_approval:'Waiting for the store', pending_transfer:'Waiting for the bank transfer', awaiting_swipe:'Waiting for the Swipe payment', slip_uploaded:'Slip sent, store checking', paid:'Paid', settled:'Paid', pending_cash:'Cash due to the store', cash_collected:'Cash collected', awaiting_delivery_charge:'Waiting for the delivery charge', awaiting_completion:'Waiting for the customer' };
+function isPaidOrder(o){ return ['paid','settled'].includes(o.paymentStatus) || !!o.slipConfirmedAt; }
+function startOfMonth(){ const d = new Date(); d.setDate(1); d.setHours(0,0,0,0); return d.getTime(); }
+
+function adminHomeTab(){
+  const now = Date.now(), m0 = startOfMonth();
+  const orders = adminOrders();
+  const pendingItems = DB.items.filter(i=>i.approvalStatus==='pending');
+  const itemStores = new Set(pendingItems.map(i=>i.businessId)).size;
+  const openTickets = _support.tickets.filter(t=>t.status==='open').length;
+  const overdueBills = (DB.bills||[]).filter(billOverdue);
+  const heldStores = DB.businesses.filter(b=>heldItemsOf(b).length);
+  const slowOrders = orders.filter(o=>adminOrderState(o)==='waiting' && now-o.createdAt>864e5);
+  const slips = orders.filter(o=>o.paymentStatus==='slip_uploaded' && now-o.createdAt>2*864e5);
+  const featReq = DB.featuredRequests.filter(r=>r.status==='pending').length;
+  const ideas = DB.categoryRequests.filter(r=>r.status==='pending').length;
+  const todo = [
+    [pendingItems.length, 'check', `${pendingItems.length} item${pendingItems.length===1?'':'s'} to approve`, `from ${itemStores} store${itemStores===1?'':'s'}`, "adminGo('items')"],
+    [openTickets, 'headset', `${openTickets} support ticket${openTickets===1?'':'s'} open`, 'Customers, stores and riders waiting for you', "adminGo('support',{adminSupFilter:'open'})"],
+    [featReq, 'star', `${featReq} featured request${featReq===1?'':'s'}`, 'Check the slip and approve', "adminGo('featured')"],
+    [overdueBills.length, 'receipt', `${overdueBills.length} bill${overdueBills.length===1?'':'s'} overdue`, money(round2(overdueBills.reduce((a,b)=>a+b.feeTotal,0)))+' unpaid', "adminGo('fees')"],
+    [heldStores.length, 'hourglass', `${heldStores.length} store${heldStores.length===1?' has':'s have'} items on hold`, 'Deleted a month after the hold unless they pay', "adminGo('businesses',{adminStoreFilter:'held'})"],
+    [slowOrders.length, 'clock', `${slowOrders.length} order${slowOrders.length===1?'':'s'} waiting over a day`, 'The store hasn\'t accepted or declined', "adminGo('orders',{adminOrdF:'waiting'})"],
+    [slips.length, 'file', `${slips.length} slip${slips.length===1?'':'s'} unchecked for 2+ days`, 'The store hasn\'t confirmed the payment', "adminGo('orders',{adminOrdF:'to_pay'})"],
+    [ideas, 'tag', `${ideas} category idea${ideas===1?'':'s'}`, 'Stores asked for a new category', "adminGo('catRequests')"],
+  ].filter(t=>t[0]>0);
+  const paidMonth = orders.filter(o=>isPaidOrder(o) && (o.paidAt||o.createdAt)>=m0);
+  const sales = round2(paidMonth.reduce((a,o)=>a+(Number(o.total)||0),0));
+  const feesMonth = round2(paidMonth.reduce((a,o)=>a+(Number(o.platformFeeDue)||0),0));
+  const feesOwed = round2(orders.filter(o=>o.platformFeeDue!=null && !o.feeSettledAt).reduce((a,o)=>a+(Number(o.platformFeeDue)||0),0));
+  const ordersMonth = orders.filter(o=>o.createdAt>=m0 && adminOrderState(o)!=='cancelled').length;
+  const stores = DB.businesses.filter(b=>!isPersonal(b)).length, sellers = DB.businesses.length - stores;
+  const riders = (DB.delivery||[]), online = riders.filter(d=>d.online).length;
+  const buyers = new Set(orders.map(o=>o.customerId).filter(Boolean)).size;
+  const kpi = (v,l,sub,tab)=>`<button class="adm-kpi" onclick="adminGo('${tab}')"><span class="ak-l">${l}</span><strong>${v}</strong>${sub?`<span class="ak-s">${sub}</span>`:''}</button>`;
+  const hour = new Date().getHours();
+  return `
+  <div class="adm-welcome">
+    <div><p class="adm-date">${new Date().toLocaleDateString('en-GB',{ weekday:'long', day:'numeric', month:'long' })}</p>
+    <h1>${hour<12?'Good morning':hour<18?'Good afternoon':'Good evening'}</h1></div>
+    <p class="adm-sum">${todo.length ? `${todo.length} thing${todo.length===1?' needs':'s need'} you` : 'Nothing needs you right now'}</p>
+  </div>
+  <div class="adm-home">
+    <section class="adm-card adm-todo" aria-labelledby="admTodoH">
+      <h2 id="admTodoH">Needs you</h2>
+      ${todo.length ? todo.map(([n,ic,t,sub,go])=>`<button class="adm-todo-row" onclick="${go}"><span class="atr-ic">${lineIcon(ic)}</span><span class="atr-t"><strong>${t}</strong><small>${sub}</small></span><span class="adm-chev" aria-hidden="true">›</span></button>`).join('')
+        : `<div class="adm-clear"><span class="atr-ic ok">${lineIcon('check')}</span><div><strong>All clear</strong><small>New items, tickets, requests and late payments show up here.</small></div></div>`}
+    </section>
+    <section class="adm-card adm-month" aria-labelledby="admMonthH">
+      <h2 id="admMonthH">This month</h2>
+      <div class="adm-kpis">
+        ${kpi(money(sales),'Sales through the app',`${paidMonth.length} paid order${paidMonth.length===1?'':'s'}`,'orders')}
+        ${kpi(money(feesMonth),'Maarukeytu fees earned','1% of paid orders','fees')}
+        ${kpi(money(feesOwed),'Fees not yet received',feesOwed>0?'Owed by stores':'Nothing owed','fees')}
+        ${kpi(ordersMonth,'Orders placed',`${buyers} buyer${buyers===1?'':'s'} in total`,'orders')}
+        ${kpi(stores,'Stores',`${sellers} personal seller${sellers===1?'':'s'}`,'businesses')}
+        ${kpi(riders.length,'Riders',`${online} online now`,'riders')}
+      </div>
+    </section>
+    <section class="adm-card adm-chart-card" aria-labelledby="admChartH">${adminSalesChartHTML(orders)}</section>
+    <section class="adm-card adm-recent" aria-labelledby="admRecentH">
+      <div class="row between"><h2 id="admRecentH">Latest orders</h2><button class="btn btn-ghost btn-sm" onclick="adminGo('orders')">See all</button></div>
+      ${orders.length ? orders.slice(0,6).map(adminOrderRowHTML).join('') : `<p class="muted adm-none">No orders yet.</p>`}
+    </section>
+  </div>`;
+}
+
+// Sales over the last 14 days: one gold bar per day (paid orders, by payment date).
+function adminSalesChartHTML(orders){
+  const days = [], d0 = new Date(); d0.setHours(0,0,0,0);
+  for(let i=13;i>=0;i--){ const d = new Date(d0); d.setDate(d.getDate()-i); days.push({ t:d.getTime(), v:0, n:0 }); }
+  orders.filter(isPaidOrder).forEach(o=>{ const t = o.paidAt||o.createdAt; const k = days.findIndex((d,i)=>t>=d.t && t<d.t+864e5); if(k>=0){ days[k].v += Number(o.total)||0; days[k].n++; } });
+  const max = Math.max(...days.map(d=>d.v)), total = round2(days.reduce((a,d)=>a+d.v,0));
+  const lbl = t => new Date(t).toLocaleDateString('en-GB',{ day:'numeric', month:'short' });
+  const showTable = state.adminChartTable;
+  return `
+    <div class="row between" style="align-items:flex-start; gap:8px;">
+      <div><h2 id="admChartH">Sales, last 14 days</h2><p class="muted ak-s">${money(total)} from paid orders</p></div>
+      <button class="btn btn-ghost btn-sm" onclick="state.adminChartTable=!state.adminChartTable; render();" aria-pressed="${showTable?'true':'false'}">${showTable?'Chart':'Table'}</button>
+    </div>
+    ${showTable ? `<table class="adm-table"><thead><tr><th>Day</th><th>Paid orders</th><th>Sales</th></tr></thead><tbody>${days.slice().reverse().map(d=>`<tr><td>${lbl(d.t)}</td><td>${d.n}</td><td>${money(round2(d.v))}</td></tr>`).join('')}</tbody></table>`
+    : `<div class="adm-chart" role="group" aria-label="Sales per day for the last 14 days, ${money(total)} in total">
+      <div class="ac-bars">${days.map(d=>{ const h = max>0 ? Math.max(d.v>0?4:0, Math.round(d.v/max*100)) : 0;
+        return `<button class="ac-col" aria-label="${lbl(d.t)}: ${money(round2(d.v))}, ${d.n} order${d.n===1?'':'s'}"><span class="ac-bar" style="height:${h}%"></span><span class="ac-tip">${lbl(d.t)}<b>${money(round2(d.v))}</b>${d.n} order${d.n===1?'':'s'}</span></button>`; }).join('')}</div>
+      <div class="ac-axis"><span>${lbl(days[0].t)}</span><span>${lbl(days[7].t)}</span><span>Today</span></div>
+      ${max===0 ? `<p class="ac-empty">No paid orders in the last 14 days</p>` : ''}
+    </div>`}`;
+}
+
+function adminOrderRowHTML(o){
+  return `<button class="adm-ord" onclick="openSheet('adminOrder','${o.id}')">
+    <span class="ao-main"><strong>${orderRef(o)} · ${escapeAttr(o.businessName||'Store')}</strong><small>${escapeAttr(o.customerName||'Customer')} · ${orderKind(o)} · ${fmtDateTime(o.createdAt)}</small></span>
+    <span class="ao-side"><strong>${money(o.total)}</strong>${adminOrderPill(o)}</span></button>`;
+}
+
+function adminOrdersTab(){
+  const f = state.adminOrdF || 'all', q = (state.adminOrdQ||'').trim().toLowerCase();
+  const all = adminOrders();
+  const cnt = k => all.filter(o=>adminOrderState(o)===k).length;
+  const list = all.filter(o=>(f==='all' || adminOrderState(o)===f) && (!q || [orderRef(o), o.id, o.businessName, o.customerName, o.customerPhone, o.customerEmail, o.receiverName, o.deliveryPersonName].some(x=>String(x||'').toLowerCase().includes(q.replace(/^#/,'')))));
+  const shown = state.adminOrdN || 40;
+  return `
+  <div class="adm-tools">
+    <input type="search" class="adm-search" id="admOrdQ" aria-label="Search orders" placeholder="Search order #, store, customer, phone…" value="${escapeAttr(state.adminOrdQ||'')}" oninput="state.adminOrdQ=this.value; state.adminOrdN=40; render(); const e=document.getElementById('admOrdQ'); e.focus(); e.setSelectionRange(e.value.length,e.value.length);">
+    <div class="adm-chips">${[['all','All',all.length],...Object.entries(ADMIN_ORDER_STATES).map(([k,[l]])=>[k,l,cnt(k)])].map(([k,l,n])=>`<button class="chip ${f===k?'active':''}" onclick="state.adminOrdF='${k}'; state.adminOrdN=40; render();">${l} <span class="chip-n">${n}</span></button>`).join('')}</div>
+  </div>
+  <div class="adm-list">${list.length ? list.slice(0,shown).map(adminOrderRowHTML).join('') : `<div class="empty"><span class="ic">${lineIcon('receipt')}</span>No orders match</div>`}</div>
+  ${list.length>shown ? `<button class="btn btn-outline" style="margin-top:12px;" onclick="state.adminOrdN=${shown+40}; render();">Show more (${list.length-shown} left)</button>` : ''}`;
+}
+
+function sheetAdminOrder(){
+  const o = (DB.orders||[]).find(x=>x.id===state.sheetData); if(!o) return '<p class="muted">Order not found.</p>';
+  const biz = DB.businesses.find(b=>b.id===o.businessId) || {};
+  const rider = (DB.delivery||[]).find(d=>d.id===o.deliveryPersonId);
+  const row = (l,v)=> v==null||v==='' ? '' : `<div class="adm-kv"><span>${l}</span><span>${v}</span></div>`;
+  const pm = { swipe:'Swipe', transfer:'Bank transfer', cash_on_pickup:'Cash to the store' }[o.paymentMethod] || (o.paymentMethod||'Not chosen yet');
+  const lines = (o.items||[]).map(l=>`<div class="adm-kv"><span>${escapeAttr(l.name||'Item')} × ${l.qty||1}</span><span>${money((Number(l.price)||0)*(l.qty||1))}</span></div>`).join('');
+  return `<h2>Order ${orderRef(o)}</h2>
+    <div class="row" style="gap:6px; margin:-4px 0 14px; flex-wrap:wrap;">${adminOrderPill(o)}<span class="status-pill">${orderKind(o)}</span></div>
+    <div class="adm-sec"><h3>Items</h3>${lines || '<p class="muted">No items</p>'}
+      <div class="divider"></div>
+      ${row('Items', money(o.itemsTotal||0))}${o.discountAmount?row('Discount','−'+money(o.discountAmount)):''}${row('Delivery', o.deliveryFee ? money(o.deliveryFee) : 'Free')}
+      <div class="adm-kv total"><span>Total</span><span>${money(o.total)}</span></div></div>
+    <div class="adm-sec"><h3>Payment</h3>
+      ${row('Method', pm)}${row('Status', PAY_STATUS_LABEL[o.paymentStatus] || escapeAttr(String(o.paymentStatus||'').replace(/_/g,' ')))}${o.paidAt?row('Paid', fmtDateTime(o.paidAt)):''}
+      ${o.platformFeeDue!=null ? row('Maarukeytu fee', money(o.platformFeeDue)+(o.feeSettledAt?' · received':' · not received yet')) : ''}
+      ${o.billId ? row('Bill', escapeAttr(((DB.bills||[]).find(b=>b.id===o.billId)||{}).number||'')) : ''}</div>
+    <div class="adm-sec"><h3>People</h3>
+      ${row('Store', `<a href="javascript:void 0" onclick="closeSheet(); openAdminStore('${o.businessId}')">${escapeAttr(o.businessName||biz.name||'Store')}</a>`)}
+      ${contactHTML(biz.phone, 'Store')}
+      ${row('Customer', escapeAttr(o.customerName||'')+(o.customerEmail?` · ${escapeAttr(o.customerEmail)}`:''))}
+      ${contactHTML(o.customerPhone, 'Customer')}
+      ${o.receiverName ? row('Deliver to', escapeAttr(o.receiverName)+(o.receiverAddress?` · ${escapeAttr(o.receiverAddress)}`:'')) : ''}
+      ${rider ? row('Rider', escapeAttr(rider.name)) + contactHTML(rider.phone,'Rider') : row('Rider', o.selfDelivery ? 'The store delivers' : 'None yet')}</div>
+    ${row('Placed', fmtDateTime(o.createdAt))}`;
+}
+
+function adminRidersTab(){
+  const q = (state.adminRidQ||'').trim().toLowerCase(), f = state.adminRidF || 'all';
+  const all = (DB.delivery||[]).slice().sort((a,b)=>(b.online?1:0)-(a.online?1:0) || String(a.name).localeCompare(String(b.name)));
+  const list = all.filter(d=>(f==='all' || (f==='online' ? d.online : !riderHasBank(d))) && (!q || [d.name,d.phone,d.island].some(x=>String(x||'').toLowerCase().includes(q))));
+  return `
+  <div class="adm-tools">
+    <input type="search" class="adm-search" id="admRidQ" aria-label="Search riders" placeholder="Search name, phone or island…" value="${escapeAttr(state.adminRidQ||'')}" oninput="state.adminRidQ=this.value; render(); const e=document.getElementById('admRidQ'); e.focus(); e.setSelectionRange(e.value.length,e.value.length);">
+    <div class="adm-chips">${[['all','All',all.length],['online','Online now',all.filter(d=>d.online).length],['nobank','No bank account',all.filter(d=>!riderHasBank(d)).length]].map(([k,l,n])=>`<button class="chip ${f===k?'active':''}" onclick="state.adminRidF='${k}'; render();">${l} <span class="chip-n">${n}</span></button>`).join('')}</div>
+  </div>
+  <div class="adm-cards">${list.length ? list.map(d=>{
+    const mine = (DB.orders||[]).filter(o=>o.deliveryPersonId===d.id);
+    const done = mine.filter(o=>o.status==='delivered').length, active = mine.filter(o=>!['delivered','declined','cancelled'].includes(o.status)).length;
+    const owed = round2(mine.filter(o=>o.payoutStatus==='pending').reduce((a,o)=>a+(Number(o.deliveryPartnerPayout)||0),0));
+    return `<div class="adm-card adm-rider">
+      <div class="row" style="gap:12px; align-items:center;"><span class="admin-av">${escapeAttr(String(d.name||'?').trim().charAt(0).toUpperCase())}</span>
+        <div style="flex:1; min-width:0;"><h3>${escapeAttr(d.name||'Rider')}</h3><p class="muted ak-s">${escapeAttr(d.island||'No island set')}</p></div>
+        <span class="adm-dot ${d.online?'on':''}">${d.online?'Online':'Offline'}</span></div>
+      <div class="adm-mini"><div><strong>${done}</strong><span>Delivered</span></div><div><strong>${active}</strong><span>Active</span></div><div><strong>${money(owed)}</strong><span>Unpaid fees</span></div></div>
+      ${riderHasBank(d) ? '' : `<p class="adm-warn">No bank account yet, so they can't take jobs</p>`}
+      ${contactHTML(d.phone, 'Rider')}
+    </div>`; }).join('') : `<div class="empty"><span class="ic">${lineIcon('scooter')}</span>No riders match</div>`}</div>`;
+}
+
+// Reviews, questions and offers from every store, newest first, for removing abuse.
+const _admMod = { loaded:false, loading:false, reviews:[], comments:[], del:null };
+async function loadAdminModeration(force){
+  if(_admMod.loading || (_admMod.loaded && !force)) return;
+  if(!sb){ _admMod.loaded = true; return; }
+  _admMod.loading = true;
+  try{
+    const [r, c] = await Promise.all([
+      sb.from('item_reviews').select('*').order('created_at', { ascending:false }).limit(300),
+      sb.from('item_comments').select('*').order('created_at', { ascending:false }).limit(300)]);
+    _admMod.reviews = r.data||[]; _admMod.comments = c.data||[];
+  } finally { _admMod.loading = false; _admMod.loaded = true; }
+}
+function adminModerationTab(){
+  if(!_admMod.loaded){ loadAdminModeration().then(()=>{ if(state.adminTab==='moderation') render(); }); return `<p class="muted">Loading…</p>`; }
+  const f = state.adminModF || 'reviews', q = (state.adminModQ||'').trim().toLowerCase();
+  const itemName = id => { const it = DB.items.find(i=>i.id===id); return it ? it.name : 'Removed item'; };
+  const bizName = id => (DB.businesses.find(b=>b.id===id)||{}).name || 'Store';
+  const rows = f==='reviews' ? _admMod.reviews.map(r=>({ id:r.id, table:'item_reviews', item:r.item_id, biz:r.business_id, who:r.reviewer_name||'Customer', text:r.comment||'', rating:r.rating, at:r.created_at }))
+    : _admMod.comments.filter(c=>c.kind===(f==='offers'?'offer':'question')).map(c=>({ id:c.id, table:'item_comments', item:c.item_id, biz:c.business_id, who:c.author_name||'Customer', text:c.body||'', offer:c.offer_amount, status:c.offer_status, reply:c.reply, at:c.created_at }));
+  const list = rows.filter(r=>!q || [r.who, r.text, r.reply, itemName(r.item), bizName(r.biz)].some(x=>String(x||'').toLowerCase().includes(q)));
+  const counts = { reviews:_admMod.reviews.length, questions:_admMod.comments.filter(c=>c.kind==='question').length, offers:_admMod.comments.filter(c=>c.kind==='offer').length };
+  return `
+  <div class="adm-tools">
+    <input type="search" class="adm-search" id="admModQ" aria-label="Search reviews and questions" placeholder="Search words, names, items, stores…" value="${escapeAttr(state.adminModQ||'')}" oninput="state.adminModQ=this.value; render(); const e=document.getElementById('admModQ'); e.focus(); e.setSelectionRange(e.value.length,e.value.length);">
+    <div class="adm-chips">${[['reviews','Reviews'],['questions','Questions'],['offers','Offers']].map(([k,l])=>`<button class="chip ${f===k?'active':''}" onclick="state.adminModF='${k}'; render();">${l} <span class="chip-n">${counts[k]}</span></button>`).join('')}
+      <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="loadAdminModeration(true).then(render)">Refresh</button></div>
+  </div>
+  <div class="adm-cards">${list.length ? list.map(r=>`<div class="adm-card adm-mod">
+      <div class="row between" style="gap:8px;"><strong class="am-item"><a href="${escapeAttr(shareLink('item', r.item))}" target="_blank" rel="noopener">${escapeAttr(itemName(r.item))}</a></strong>${r.rating?starsHTML(r.rating, 12):''}${r.offer!=null?`<span class="status-pill ${r.status==='accepted'?'ok':r.status==='pending'?'wait':''}">${money(r.offer)} · ${r.status}</span>`:''}</div>
+      <p class="muted ak-s">${escapeAttr(r.who)} · ${escapeAttr(bizName(r.biz))} · ${fmtDateTime(new Date(r.at).getTime())}</p>
+      ${r.text ? `<p class="am-text">${escapeAttr(r.text)}</p>` : ''}
+      ${r.reply ? `<p class="am-reply"><b>Store:</b> ${escapeAttr(r.reply)}</p>` : ''}
+      <div class="row" style="justify-content:flex-end; margin-top:8px;"><button class="btn btn-sm ${_admMod.del===r.id?'btn-outline adm-del-on':'btn-ghost'}" onclick="adminDeleteMod('${r.table}','${r.id}')">${_admMod.del===r.id?'Tap again to delete':'Delete'}</button></div>
+    </div>`).join('') : `<div class="empty"><span class="ic">${lineIcon('inbox')}</span>Nothing here</div>`}</div>`;
+}
+async function adminDeleteMod(table, id){
+  if(_admMod.del!==id){ _admMod.del = id; render(); setTimeout(()=>{ if(_admMod.del===id){ _admMod.del=null; if(state.adminTab==='moderation') render(); } }, 4000); return; }
+  _admMod.del = null;
+  if(!requireOnline()) return;
+  const { error } = await sb.from(table).delete().eq('id', id);
+  if(error){ toast('Failed: '+error.message,'bad'); return; }
+  if(table==='item_reviews') _admMod.reviews = _admMod.reviews.filter(r=>r.id!==id); else _admMod.comments = _admMod.comments.filter(c=>c.id!==id);
+  toast('Deleted'); render();
+}
+
+// Stores list filters.
+const ADMIN_STORE_FILTERS = [
+  ['all','All', ()=>true],
+  ['stores','Stores', b=>!isPersonal(b)],
+  ['personal','Personal sellers', b=>isPersonal(b)],
+  ['waiting','Items waiting', b=>DB.items.some(i=>i.businessId===b.id && i.approvalStatus==='pending')],
+  ['extension','Extensions', b=>!!b.itemLimit],
+  ['overdue','Bill overdue', b=>storeBillsOf(b).some(billOverdue)],
+  ['held','Items on hold', b=>heldItemsOf(b).length>0],
+];
 
 // ---- Admin -> Stores -> one store: its listings by category, with actions ----
 const ADMIN_ITEM_FILTERS = [['all','All'],['pending','Waiting'],['live','Live'],['paused','Paused'],['held','On hold'],['rejected','Taken down']];
@@ -6056,23 +6413,25 @@ async function adminDeleteItemsNow(){
   const kept = ids.length - gone.length;
   toast(gone.length ? `${gone.length} deleted${kept?` · ${kept} in use, not deleted`:''}` : 'In use (bids or bookings), not deleted', gone.length?'':'bad'); render();
 }
-function adminBusinessesTab(list){
+function adminBusinessesTab(all){
+  const sf = state.adminStoreFilter || 'all', fdef = ADMIN_STORE_FILTERS.find(x=>x[0]===sf) || ADMIN_STORE_FILTERS[0];
+  const list = all.filter(fdef[2]);
   return `
-  <div class="field" style="margin-bottom:14px;">
-    <input id="adminSearchInput" type="search" aria-label="Search stores" placeholder="Search by store, owner, or phone…" value="${state.adminSearch}" oninput="adminSearchInput(this.value)">
+  <div class="adm-tools" style="grid-column:1/-1;">
+    <input id="adminSearchInput" class="adm-search" type="search" aria-label="Search stores" placeholder="Search by store, owner, or phone…" value="${escapeAttr(state.adminSearch)}" oninput="adminSearchInput(this.value)">
+    <div class="adm-chips">${ADMIN_STORE_FILTERS.map(([k,l,fn])=>{ const n = DB.businesses.filter(fn).length; return (k==='all'||n) ? `<button class="chip ${sf===k?'active':''}" onclick="state.adminStoreFilter='${k}'; render();">${l} <span class="chip-n">${n}</span></button>` : ''; }).join('')}</div>
   </div>
-  ${list.length? list.map(b=>`
-    <div class="glass card admin-store" role="button" tabindex="0" onclick="openAdminStore('${b.id}')" onkeydown="if(event.key==='Enter')openAdminStore('${b.id}')">
-      <div class="row" style="align-items:flex-start;">
-        <span class="admin-av">${escapeAttr((b.name||'?').trim().charAt(0).toUpperCase())}</span>
-        <div style="flex:1; min-width:0;">
-          <div class="row between" style="gap:8px;"><h3 style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${b.name}</h3><span class="badge free">${DB.items.filter(i=>i.businessId===b.id).length} / ${storeItemLimit(b)} items</span></div>
-          <p class="muted" style="font-size:.86em; margin-top:2px;">${b.ownerName}${b.phone?` · ${b.phone}`:''}</p>
-          <p class="muted" style="font-size:.8em; margin-top:2px;">Joined ${new Date(b.joinDate).toLocaleDateString()}${(()=>{ const w=DB.items.filter(i=>i.businessId===b.id && i.approvalStatus==='pending').length; return w?` · <strong style="color:var(--amber);">${w} waiting</strong>`:''; })()}</p>
-        </div>
-        <span class="adm-chev" aria-hidden="true">›</span>
+  ${list.length? list.map(b=>{
+    const n = DB.items.filter(i=>i.businessId===b.id).length, wait = DB.items.filter(i=>i.businessId===b.id && i.approvalStatus==='pending').length, held = heldItemsOf(b).length, late = storeBillsOf(b).some(billOverdue);
+    return `<div class="glass card adm-store" role="button" tabindex="0" onclick="openAdminStore('${b.id}')" onkeydown="if(event.key==='Enter')openAdminStore('${b.id}')">
+      ${storeLogoHTML(b, 44)}
+      <div class="as-main">
+        <h3>${escapeAttr(b.name||'Store')}</h3>
+        <p class="muted ak-s">${escapeAttr(b.ownerName||'')}${b.phone?` · ${escapeAttr(b.phone)}`:''}${b.island?` · ${escapeAttr(b.island)}`:''}</p>
+        <div class="as-tags"><span class="as-tag">${n} / ${storeItemLimit(b)} items</span>${isPersonal(b)?'<span class="as-tag">Personal seller</span>':''}${wait?`<span class="as-tag gold">${wait} waiting</span>`:''}${b.itemLimit&&b.extensionUntil?`<span class="as-tag">Extension to ${extEndText(b)}</span>`:''}${late?'<span class="as-tag warn">Bill overdue</span>':''}${held?`<span class="as-tag warn">${held} on hold</span>`:''}</div>
       </div>
-    </div>`).join('') : `<div class="empty"><span class="ic">🏝️</span>No businesses match</div>`}
+      <span class="adm-chev" aria-hidden="true">›</span>
+    </div>`; }).join('') : `<div class="empty"><span class="ic">🏝️</span>No businesses match</div>`}
   `;
 }
 // What each store owes Maarukeytu from paid Swipe orders (5% less half of
@@ -7041,6 +7400,7 @@ function sheetHTML(){
   else if(state.sheet==='itemLimit') body = sheetItemLimit();
   else if(state.sheet==='sellerSignup') body = sheetSellerSignup();
   else if(state.sheet==='upgradeStore') body = sheetUpgradeStore();
+  else if(state.sheet==='adminOrder') body = sheetAdminOrder();
   else if(state.sheet==='makeOffer') body = sheetMakeOffer();
   else if(state.sheet==='sellerComments') body = sheetSellerComments();
   else if(state.sheet==='deliverUnpaid') body = sheetDeliverUnpaid();

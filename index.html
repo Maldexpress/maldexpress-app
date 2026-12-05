@@ -2684,6 +2684,69 @@
   .as-tag.warn{background:#FBE3DC; color:#8E2E16;}
   .as-tag.gold{background:#F6E7C2; color:#5E430B;}
   @media (prefers-reduced-transparency: reduce){ .adm-kpi, .adm-ord, .adm-mini div, .adm-sec{background:var(--surface);} }
+
+  /* ===== Phone Home (2026-12-05, the owner's ask): a slim header that stays
+     at the top (logo, work modes, bell, menu, search), no name; the Home
+     pictures move into a rounded banner under it. Wins over the old hero rules. */
+  .ph-sr{position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:-1px; padding:0;}
+  @media (min-width:1024px){ .ph-head, .ph-head-space, .ph-banner{display:none !important;} }
+  @media (max-width:1023px){
+    .ph-head{position:fixed; z-index:60; top:0; left:0; right:0; display:flex; flex-direction:column; gap:8px;
+      padding:calc(8px + env(safe-area-inset-top)) 16px 10px;
+      background:linear-gradient(135deg, rgba(242,212,138,.9), rgba(227,181,82,.88) 55%, rgba(201,150,46,.88));
+      -webkit-backdrop-filter:blur(18px) saturate(170%); backdrop-filter:blur(18px) saturate(170%);
+      border-bottom:1px solid rgba(255,255,255,.55); border-radius:0 0 22px 22px; transition:box-shadow .25s;}
+    .ph-head.scrolled{box-shadow:0 12px 28px -14px rgba(138,101,18,.75);}
+    .ph-head-space{height:calc(110px + env(safe-area-inset-top));}
+    .ph-row{display:flex; align-items:center; justify-content:space-between; gap:8px; height:40px;}
+    .ph-acts{display:flex; align-items:center; gap:8px; min-width:0;}
+    .ph-head .ph-logo{width:40px; height:40px; border-radius:12px; padding:5px; flex:0 0 40px; display:flex !important;}
+    .ph-head .ph-btn{width:40px; height:40px; border-radius:50%; position:relative; display:grid; place-items:center; padding:0;
+      background:rgba(255,255,255,.42) !important; border:1px solid rgba(255,255,255,.7) !important; color:var(--on-gold) !important; box-shadow:none !important;}
+    .ph-head .ph-btn svg{width:20px; height:20px;}
+    .ph-head .av-letter{color:var(--on-gold); font-weight:800;}
+    .ph-head .notif-dot{top:7px; right:8px; box-shadow:0 0 0 2px #E3B552;}
+    .ph-head .mode-group{display:inline-flex; align-items:center; height:40px; padding:3px; border-radius:999px; background:rgba(255,255,255,.42); border:1px solid rgba(255,255,255,.7);}
+    .ph-head .mode-group .mode-pill{height:32px; padding:0 11px; gap:5px; color:var(--on-gold) !important; border:none !important; background:none !important; box-shadow:none !important; font-weight:700; -webkit-backdrop-filter:none; backdrop-filter:none;}
+    .ph-head .mode-group.two .mode-pill + .mode-pill{border-left:1px solid rgba(58,42,12,.18) !important; border-radius:0 999px 999px 0;}
+    .ph-head .mode-pill svg{width:18px; height:18px;}
+    .ph-head .search-row.hero{margin:0 !important; padding:0 !important; gap:8px !important;}
+    .ph-head .search-row.hero .home-search-wrap{height:44px; background:rgba(255,255,255,.9) !important; border:1px solid rgba(255,255,255,.95) !important; box-shadow:0 6px 18px -10px rgba(58,42,12,.45) !important;}
+    .ph-head .search-row.hero .cat-open-btn{width:44px; height:44px; flex:0 0 44px; background:var(--navy, #3A2A0C) !important; color:#F6E2B0 !important; border:1px solid rgba(255,255,255,.35) !important; box-shadow:none !important;}
+    body.tab-tinted .ph-head .search-row.hero .cat-open-btn{background:var(--tab-accent) !important; color:#fff !important;}
+
+    .ph-home{padding:12px 0 0;}
+    .ph-home .section{scroll-margin-top:calc(124px + env(safe-area-inset-top));}
+    .ph-banner{position:relative; aspect-ratio:2 / 1; max-height:300px; border-radius:22px; overflow:hidden; isolation:isolate;
+      box-shadow:0 14px 30px -18px rgba(58,42,12,.6); background:#3A2A0C;}
+    .ph-banner .hero-slides{position:absolute; inset:0;}
+    .ph-banner .hs-slide{position:absolute; inset:0; opacity:0; transition:opacity 1s ease; background:center 40% / cover no-repeat; pointer-events:none;}
+    .ph-banner .hs-slide.on{opacity:1; pointer-events:auto; animation:hs-kb 9s ease-out forwards;}
+    .ph-banner .hs-slide::after{content:""; position:absolute; inset:0; z-index:0;
+      background:linear-gradient(90deg, rgba(20,14,4,.62) 0%, rgba(20,14,4,.25) 55%, rgba(20,14,4,0) 80%), linear-gradient(0deg, rgba(20,14,4,.35), transparent 45%);}
+    .ph-banner .hs-slide:not(.has-photo)::after{background:radial-gradient(80% 90% at 100% 0%, rgba(255,255,255,.28), transparent 60%);}
+    .ph-banner .hs-slide.tone-lagoon:not(.has-photo){background:linear-gradient(150deg, #F2D48A, #E3B552 55%, #C9962E);}
+    .ph-banner .hs-slide.tone-sunset:not(.has-photo){background:linear-gradient(150deg, #C8573C, #8E2F1E);}
+    .ph-banner .hs-slide.tone-ocean:not(.has-photo){background:linear-gradient(150deg, #2D6FB8, #173E78);}
+    .phb-art{position:absolute; right:-6%; top:50%; transform:translateY(-50%); z-index:0; width:46%; aspect-ratio:1; display:grid; place-items:center; color:rgba(255,255,255,.28);}
+    .phb-art svg{width:100%; height:100%; stroke-width:1.2;}
+    .tone-lagoon .phb-art{color:rgba(58,42,12,.18);}
+    .phb-copy{position:absolute; z-index:1; left:18px; right:34%; top:0; bottom:26px; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:12px;}
+    .phb-copy h2{margin:0; color:#fff; font-family:var(--display); font-size:clamp(17px, 5vw, 24px); line-height:1.18; letter-spacing:-.02em; text-shadow:0 2px 12px rgba(0,0,0,.3);}
+    .tone-lagoon:not(.has-photo) .phb-copy h2{color:var(--on-gold); text-shadow:none;}
+    .phb-cta{height:34px; padding:0 16px; border-radius:999px; border:1px solid rgba(255,255,255,.7); background:linear-gradient(135deg, #F2D48A, #E3B552 60%, #C9962E); color:var(--on-gold); font-weight:800; font-size:.92em; cursor:pointer;}
+    .ph-banner .hs-bars{position:absolute; z-index:2; left:18px; bottom:10px; display:flex; gap:6px;}
+    .ph-home > .hero-tabs{margin:14px 0 18px !important;}
+    .ph-home > .hero-tabs + .section{margin-top:0;}
+    .feat-grid .top-card .info{padding:4px 6px 8px !important;}   /* the price never touches the card's rounded corner */
+    .feat-grid .top-card .price{font-size:.84em !important; letter-spacing:-.02em;}
+    .ph-home > .cat-bar:not(.empty){margin:10px 0 4px !important;}
+  }
+  @media (min-width:640px) and (max-width:1023px){ .ph-banner{aspect-ratio:3 / 1;} .phb-copy{right:45%;} }
+  @media (max-width:389px){ .ph-head .mode-group .mode-pill{padding:0 9px;} }
+  @media (prefers-reduced-motion: reduce){ .ph-banner .hs-slide{transition:none;} .ph-banner .hs-slide.on{animation:none;} .ph-head{transition:none;} }
+  body.tab-tinted .hero-tabs .ht.on{color:#fff !important;}
+  body:has(.ph-head):not(:has(.overlay.show)):not(:has(.sheet-wrap.show))::before{background:transparent;}
 </style>
 </head>
 <body>
@@ -12212,7 +12275,7 @@ function deskPickSubcat(c, sc){
   state.homeCategory = c; state.homeSubcat = sc || '';
   if(!isDesktop()) state.deskCatsOpen = false;   // phones: show the results
   if(state.screen!=='custHome') go('custHome'); else render();
-  const g = document.getElementById('deskGrid') || (!isDesktop() && document.querySelector('.home-hero ~ div .section')); if(g) g.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
+  const g = document.getElementById('deskGrid') || (!isDesktop() && document.querySelector('.ph-home .section')); if(g) g.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
 }
 function homeFilteredItems(){
   const q = (state.homeSearch||'').trim().toLowerCase();
@@ -12850,7 +12913,7 @@ function heroSlidesHTML(){
 function heroSlideShow(i){
   const slides = document.querySelectorAll('.hero-slides .hs-slide'); if(!slides.length) return;
   _heroSlide = (i + slides.length) % slides.length;
-  slides.forEach((el,k)=>el.classList.toggle('on', k===_heroSlide));
+  slides.forEach((el,k)=>{ el.classList.toggle('on', k===_heroSlide); if(k===_heroSlide) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden','true'); el.querySelectorAll('button').forEach(b=>{ if(k===_heroSlide) b.removeAttribute('tabindex'); else b.tabIndex = -1; }); });
   document.querySelectorAll('.hs-bars .hs-bar').forEach((el,k)=>{ el.classList.toggle('done', k<_heroSlide); el.classList.remove('on'); void el.offsetWidth; el.classList.toggle('on', k===_heroSlide); });
 }
 function heroSlideGo(i){ heroSlideShow(i); clearInterval(_heroSlideTimer); _heroSlideTimer = null; ensureHeroSlideTimer(); }
@@ -12861,6 +12924,55 @@ function ensureHeroSlideTimer(){
     if(document.hidden || state.sheet || state.drawerOpen) return;
     heroSlideShow(_heroSlide + 1);
   }, HERO_SLIDE_MS);
+}
+// ---- Phone Home (2026-12-05, the owner's ask): a slim header that is always
+// there (logo, work modes, bell, account, then the search), and the Home
+// pictures in a rounded banner under it instead of a tall header with the name.
+function phHeaderHTML(){
+  const notifs = customerNotifications();
+  const hasUnread = notifs.some(n=>!state.notifSeenIds[n.id]);
+  return `<header class="ph-head${pageScrollY() > 4 ? ' scrolled' : ''}" id="phHead">
+    <div class="ph-row">
+      <button class="ph-logo brand-mark" aria-label="Maarukeytu.app home" onclick="goHomeFromLogo()">${BRAND_MARK_SVG}</button>
+      <div class="ph-acts">
+        ${workModeButtonsHTML()}
+        <div style="position:relative;">
+          <button class="iconbtn ph-btn" aria-label="Notifications" onclick="event.stopPropagation(); toggleNotifDropdown()">${ICON_BELL}${hasUnread?`<span class="notif-dot"></span>`:''}</button>
+          ${state.notifOpen ? notifDropdownHTML(notifs) : ''}
+        </div>
+        <button class="iconbtn ph-btn avatar-btn" aria-label="Menu" onclick="toggleDrawer(true)">${(state.authed && state.customerEmail) ? `<span class="av-letter">${escapeAttr(state.customerEmail[0].toUpperCase())}</span>` : ICON_HAMBURGER}</button>
+      </div>
+    </div>
+    ${homeSearchRowHTML('hero')}
+  </header>
+  <div class="ph-head-space" aria-hidden="true"></div>`;
+}
+function updatePhHeader(){
+  const h = document.getElementById('phHead'); if(h) h.classList.toggle('scrolled', pageScrollY() > 4);
+}
+document.body.addEventListener('scroll', updatePhHeader, { passive:true });
+window.addEventListener('scroll', updatePhHeader, { passive:true });
+// The banner: on Buy now every Home picture takes a turn (gold bars fill while
+// one shows; same timer as before: heroSlideShow / ensureHeroSlideTimer); on
+// Auctions / Rentals just that tab's picture. Without a picture a slide is a
+// gold / sunset / ocean wash with its icon.
+const PH_BANNER_ICON = { lagoon:'bag', sunset:'gavel', ocean:'repeat' };
+function phBannerHTML(){
+  const t = state.homeListingType || 'buy_now';
+  const list = t === 'auction' ? [DESK_BANNERS[1]] : t === 'rental' ? [DESK_BANNERS[2]] : DESK_BANNERS;
+  if(_heroSlide >= list.length) _heroSlide = 0;
+  const many = list.length > 1;
+  if(many) setTimeout(ensureHeroSlideTimer, 0);
+  return `<section class="ph-banner" aria-roledescription="carousel" aria-label="Highlights">
+    <div class="hero-slides">${list.map((b,i)=>{
+      const photo = deskBannerPhoto(b), on = !many || i===_heroSlide;
+      const cta = t === 'buy_now' && b.art !== 'scene';
+      return `<div class="hs-slide tone-${b.tone}${photo?' has-photo':''}${on?' on':''}" ${on?'':'aria-hidden="true"'} ${photo?`style="background-image:url('${escapeAttr(photo)}')"`:''}>
+        ${photo ? '' : `<span class="phb-art" aria-hidden="true">${lineIcon(PH_BANNER_ICON[b.tone]||'bag')}</span>`}
+        <div class="phb-copy"><h2>${b.title}</h2>${cta ? `<button class="phb-cta" onclick="${b.act}" ${on?'':'tabindex="-1"'}>${b.cta}</button>` : ''}</div>
+      </div>`; }).join('')}</div>
+    ${many ? `<div class="hs-bars" role="group" aria-label="Banner pictures">${list.map((_,i)=>`<button class="hs-bar${i===_heroSlide?' on':''}${i<_heroSlide?' done':''}" aria-label="Picture ${i+1} of ${list.length}" onclick="heroSlideGo(${i})" style="--slide-ms:${HERO_SLIDE_MS}ms"></button>`).join('')}</div>` : ''}
+  </section>`;
 }
 function heroTabsHTML(){
   const cur = state.homeListingType || 'buy_now';
@@ -13541,18 +13653,14 @@ function renderCustHome(){
   // already have an item in them - so a shopper can browse into a category before
   // any business has listed anything there yet, same as a real marketplace app.
   const cats = [...MARKETPLACE_CATEGORIES, 'All'];
-  setTimeout(updateHomeMiniHeader, 0);
+  { const ph = phoneHeroPhoto(); if(ph) heroFitInfo(ph); }   // the Auctions / Rentals tint comes from that tab's picture
+  setTimeout(updatePhHeader, 0);
   document.getElementById('app').innerHTML = wrapShell('customer','custHome', `
-    ${homeMiniHeaderHTML()}
-    <div class="home-hero ${phoneHeroPhoto()?'has-photo':''}" style="${phoneHeroPhoto()?`--hero-img:url('${escapeAttr(phoneHeroPhoto())}')`:''}">
-      ${homeHeaderHTML()}
-      ${heroSlidesHTML()}
-      ${phoneHeroPhoto() ? `<div class="hero-scene hero-photo-space" aria-hidden="true"></div>` : HERO_SCENE_SVG}
-      <h1 class="hero-wordmark">Maarukeytu.app</h1>
-      ${homeSearchRowHTML('hero')}
+    ${phHeaderHTML()}
+    <h1 class="ph-sr">Maarukeytu.app</h1>
+    <div class="ph-home">
+      ${phBannerHTML()}
       ${heroTabsHTML()}
-    </div>
-    <div style="padding:0 4px;">
       ${homeScreenTipHTML()}
       ${addressPromptHTML()}
       <div class="cat-bar${state.homeCategory!=='All' ? '' : ' empty'}">

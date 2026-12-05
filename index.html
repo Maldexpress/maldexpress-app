@@ -4063,8 +4063,8 @@ create policy "customer insert own order" on orders for insert
 --------------------------------------------------- */
 
 /* =================== DATA LAYER =================== */
-const TABLES = { businesses:'businesses', items:'items', orders:'orders', delivery:'delivery_persons', proRequests:'pro_upgrade_requests', auctions:'auction_listings', bookings:'rental_bookings', bids:'auction_bids', categoryRequests:'category_requests', addresses:'customer_addresses' };
-let DB = { businesses:[], items:[], orders:[], delivery:[], proRequests:[], auctions:[], bookings:[], bids:[], categoryRequests:[], customCategories:[], addresses:[] };
+const TABLES = { businesses:'businesses', items:'items', orders:'orders', delivery:'delivery_persons', auctions:'auction_listings', bookings:'rental_bookings', bids:'auction_bids', categoryRequests:'category_requests', addresses:'customer_addresses' };
+let DB = { businesses:[], items:[], orders:[], delivery:[], auctions:[], bookings:[], bids:[], categoryRequests:[], customCategories:[], addresses:[] };
 let storageReady = false;
 
 // ============================================================
@@ -4287,7 +4287,6 @@ function toDbRow(part, o){
   if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}), ...(o.condition!==undefined ? { condition: o.condition||null } : {}), ...(o.offersEnabled!==undefined ? { offers_enabled: !!o.offersEnabled } : {}) };
   if(part==='delivery') return { id:o.id, user_id:o.userId, name:o.name, phone:o.phone, island:o.island||null, online:!!o.online, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, location_updated_at:o.locationUpdatedAt?new Date(o.locationUpdatedAt).toISOString():null };
   if(part==='orders') return { id:o.id, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone, items:o.items, items_total:o.itemsTotal, delivery_fee:o.deliveryFee, extra_delivery_fee:o.extraDeliveryFee||0, total:o.total, zone:o.zone, delivery_person_id:o.deliveryPersonId, delivery_person_name:o.deliveryPersonName, payment_method:o.paymentMethod, payment_status:o.paymentStatus, status:o.status, slip_url:o.slipDataUrl, created_at:new Date(o.createdAt).toISOString(), delivery_type:o.deliveryType||'zone', delivery_partner_payout:o.deliveryPartnerPayout!=null?o.deliveryPartnerPayout:null, payout_status:o.payoutStatus||null, delivery_target_type:o.deliveryTargetType||'person', receiver_name:o.receiverName||null, receiver_phone:o.receiverPhone||null, receiver_address:o.receiverAddress||null, boat_departure_at:o.boatDepartureAt?new Date(o.boatDepartureAt).toISOString():null, rental_item_id:o.rentalItemId||null, rental_days:o.rentalDays||null, rental_fulfillment:o.rentalFulfillment||null, pickup_location:o.pickupLocation||null, needs_delivery_partner:!!o.needsDeliveryPartner, rental_payout_timing:o.rentalPayoutTiming||null, rental_fee_amount:o.rentalFeeAmount||null, rental_fee_timing:o.rentalFeeTiming||null, rental_returned_at:o.rentalReturnedAt?new Date(o.rentalReturnedAt).toISOString():null, rental_return_fee_status:o.rentalReturnFeeStatus||null, origin_island:o.originIsland||null, dest_island:o.destIsland||null, route:o.route||null };
-  if(part==='proRequests') return { id:o.id, business_id:o.businessId, payment_method:o.paymentMethod, status:o.status, amount:o.amount, slip_url:o.slipDataUrl, swipe_reference:o.swipeReference, swipe_payment_link:o.swipePaymentLink, created_at:new Date(o.createdAt).toISOString(), resolved_at:o.resolvedAt?new Date(o.resolvedAt).toISOString():null, resolved_by:o.resolvedBy||null };
   if(part==='auctions') return { id:o.id, item_id:o.itemId, business_id:o.businessId, starting_price:o.startingPrice, bid_increment:o.bidIncrement, start_time:new Date(o.startTime).toISOString(), end_time:new Date(o.endTime).toISOString(), current_highest_bid:o.currentHighestBid, current_highest_bidder:o.currentHighestBidder, bid_count:o.bidCount||0, status:o.status, order_id:o.orderId||null };
   if(part==='bookings') return { id:o.id, item_id:o.itemId, item_name:o.itemName, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone||'', requested_date:o.requestedDate, days:o.days||1, note:o.note||null, status:o.status||'pending', booking_charge:o.bookingCharge!=null?o.bookingCharge:null, charge_status:o.chargeStatus||null, created_at:new Date(o.createdAt).toISOString(), decided_at:o.decidedAt?new Date(o.decidedAt).toISOString():null };
   if(part==='bids') return { id:o.id, auction_id:o.auctionId, bidder_id:o.bidderId, bid_amount:o.bidAmount, created_at:new Date(o.createdAt).toISOString() };
@@ -4303,7 +4302,6 @@ function fromDbRow(part, r){
     swipeFee:r.swipe_fee!=null?Number(r.swipe_fee):null, platformFee:r.platform_fee!=null?Number(r.platform_fee):null,
     platformFeeDue:r.platform_fee_due!=null?Number(r.platform_fee_due):null, feeSettledAt:r.fee_settled_at?new Date(r.fee_settled_at).getTime():null,
     originIsland:r.origin_island||null, destIsland:r.dest_island||null, route:r.route||null , billId:r.bill_id||null, cancelledAt: r.cancelled_at ? new Date(r.cancelled_at).getTime() : null };
-  if(part==='proRequests') return { id:r.id, businessId:r.business_id, paymentMethod:r.payment_method, status:r.status, amount:Number(r.amount), slipDataUrl:r.slip_url, swipeReference:r.swipe_reference, swipePaymentLink:r.swipe_payment_link, createdAt:new Date(r.created_at).getTime(), resolvedAt:r.resolved_at?new Date(r.resolved_at).getTime():null, resolvedBy:r.resolved_by };
   if(part==='auctions') return { id:r.id, itemId:r.item_id, businessId:r.business_id, startingPrice:Number(r.starting_price), bidIncrement:Number(r.bid_increment), startTime:new Date(r.start_time).getTime(), endTime:new Date(r.end_time).getTime(), currentHighestBid:r.current_highest_bid!=null?Number(r.current_highest_bid):null, currentHighestBidder:r.current_highest_bidder, bidCount:Number(r.bid_count||0), status:r.status, orderId:r.order_id };
   if(part==='bookings') return { id:r.id, itemId:r.item_id, itemName:r.item_name, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone||'', requestedDate:r.requested_date, days:Number(r.days||1), note:r.note||'', status:r.status||'pending', bookingCharge:r.booking_charge!=null?Number(r.booking_charge):null, chargeStatus:r.charge_status||null, slipDataUrl:r.slip_url||null, slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null, createdAt:new Date(r.created_at).getTime(), decidedAt:r.decided_at?new Date(r.decided_at).getTime():null };
   if(part==='bids') return { id:r.id, auctionId:r.auction_id, bidderId:r.bidder_id, bidAmount:Number(r.bid_amount), createdAt:new Date(r.created_at).getTime() };
@@ -4340,7 +4338,7 @@ async function loadDB(opts){
       sales: loadItemSales(), likes: loadLikeCounts(), swipe: Promise.resolve(sb.rpc('swipe_connected_business_ids')),
       cc: selectAll('custom_categories', 'name'), au: selectAll('auction_listings'), d: selectAll('delivery_persons'),
       fr: selectAll('featured_requests'),
-      o: selectAll('orders'), pr: selectAll('pro_upgrade_requests'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
+      o: selectAll('orders'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
       cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(), bills: loadStoreBills(), cm: loadMyComments(), lk: loadLikes(),
     };
     Object.values(q).forEach(pr=>Promise.resolve(pr).catch(()=>{}));   // no unhandled rejections while stage 1 runs
@@ -4383,11 +4381,10 @@ async function loadDB(opts){
     // Home only needs the first batch, and needAllItems() fetches the rest the
     // moment something needs it (search, a category, a store, the cart, PC...).
     if(_itemsPartial && fullCatalogueNeeded()) needAllItems();
-    const [o,pr,bk,bd,cr,ad] = await Promise.all([q.o,q.pr,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills,q.cm,q.lk]);
-    reportFailed([['orders',o],['pro upgrade requests',pr],['rental bookings',bk],['auction bids',bd],['category requests',cr],['addresses',ad]]);
+    const [o,bk,bd,cr,ad] = await Promise.all([q.o,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills,q.cm,q.lk]);
+    reportFailed([['orders',o],['rental bookings',bk],['auction bids',bd],['category requests',cr],['addresses',ad]]);
     DB.orders = await Promise.all((o.data||[]).map(async r=>{ const ord=fromDbRow('orders',r); await decryptOrderRow(ord, r); return ord; }));
     DB.orders.sort((a,b2)=>b2.createdAt-a.createdAt);
-    DB.proRequests = (pr.data||[]).map(r=>fromDbRow('proRequests',r)).sort((a,b2)=>b2.createdAt-a.createdAt);
     DB.bookings = await Promise.all((bk.data||[]).map(async r=>{ const bkg=fromDbRow('bookings',r); await decryptBookingRow(bkg, r); return bkg; }));
     DB.bookings.sort((a,b2)=>b2.createdAt-a.createdAt);
     DB.bids = (bd.data||[]).map(r=>fromDbRow('bids',r));
@@ -4600,7 +4597,7 @@ function transferFeeRowsHTML(o){
   const due = o.platformFeeDue!=null ? o.platformFeeDue : platformFeeFor(total);
   return `
   <div class="glass card tight fee-card" style="margin-top:10px;">
-    <div class="row between"><span class="muted">Customer paid by transfer</span><span>${money(total)}</span></div>
+    <div class="row between"><span class="muted">Customer paid ${o.paymentMethod==='cash_on_pickup' ? 'in cash' : 'by transfer'}</span><span>${money(total)}</span></div>
     <div class="row between"><span class="muted">Maarukeytu fee (1%)</span><span>−${money(due)}</span></div>
     <div class="divider" style="margin:8px 0;"></div>
     <div class="row between"><strong>You keep</strong><strong>${money(round2(total-due))}</strong></div>
@@ -5008,7 +5005,7 @@ function ensureCountdownTimer(){
 // item, short of a manual page reload. This polls those three tables in the
 // background and, if we're actually looking at a screen that renders from them,
 // re-renders so new listings/price changes/stock just show up. Orders/delivery/
-// proRequests aren't included - only the customer home feed and store screen
+// aren't included - only the customer home feed and store screen
 // consume this data, so those are the only tables worth the extra reads.
 const LIVE_REFRESH_MS = 8000;
 let _liveRefreshTimer = null;
@@ -5282,7 +5279,7 @@ function seedIfEmpty(){
   const now = Date.now();
   DB.businesses = [
     {swipeConnected:true, island:'Malé', lat:4.1755, lng:73.5093, id:'biz_reef', name:'Reef Corner Store', ownerName:'Aisha Hassan', phone:'7712345', accountNumber:'7770000123456', accountName:'Aisha Hassan', tier:'free', joinDate: now - 5*86400000, paidAt:null, category:'Grocery', rating:4.6},
-    {swipeConnected:true, island:'K. Maafushi', lat:3.9431, lng:73.4906, id:'biz_atoll', name:'Atoll Bakes', ownerName:'Moosa Ibrahim', phone:'7798765', accountNumber:'7770009876543', accountName:'Moosa Ibrahim', tier:'pro', joinDate: now - 60*86400000, paidAt: now-60*86400000, category:'Bakery', rating:4.9}
+    {swipeConnected:true, island:'K. Maafushi', lat:3.9431, lng:73.4906, id:'biz_atoll', name:'Atoll Bakes', ownerName:'Moosa Ibrahim', phone:'7798765', accountNumber:'7770009876543', accountName:'Moosa Ibrahim', tier:'free', joinDate: now - 60*86400000, paidAt: now-60*86400000, category:'Bakery', rating:4.9}
   ];
   DB.items = [
     {id:uid('it'), businessId:'biz_reef', name:'Fresh Rice 5kg', price:145, stock:20, category:'Grocery'},
@@ -5390,7 +5387,7 @@ let state = {
   adminMode: typeof location!=='undefined' && /[?&]admin\b/.test(location.search),
   isAdmin: false,
   adminSearch: '',
-  adminTab: 'businesses',   // 'businesses' | 'bankRequests' | 'swipeRequests' | 'catRequests'
+  adminTab: 'businesses',   // 'businesses' | 'catRequests' | 'fees' | …
   pendingIntent: null,      // 'business' | 'delivery' — signup intent to resume once auth (and any forced setupMobile step) finishes
   pendingCartItemId: null,  // set by addToCart() when a guest is sent to sign in - that item is added once auth resolves (see resolvePendingIntent)
   pendingItemAction: null,  // {type:'rent'|'book'|'checkout', itemId} - set when a guest's tap on Rent/Book/Checkout is redirected to sign in, so that same sheet reopens (instead of just vanishing) once auth resolves (see resolvePendingIntent)
@@ -5664,9 +5661,6 @@ function render(){
   // it. Appended here (rather than baked into each render*() above) since "Back
   // to shopping" is reachable from several different screens/sheets at once.
   if(_confirmSwitchOpen) app.insertAdjacentHTML('beforeend', confirmSwitchOverlayHTML());
-  // Same reasoning, same pattern - see planCompareOverlayHTML() for why this
-  // is an overlay rather than a sheet.
-  if(_planCompareOpen) app.insertAdjacentHTML('beforeend', planCompareOverlayHTML());
   const _scrKey = [state.adminMode?'admin':state.role, state.screen, state.viewItemId||''].join(':');
   if(_scrKey !== render._last && !REDUCED_MOTION){ const first = app.querySelector('.shell, .admin, .landing, .wrap') || app.firstElementChild; if(first){ first.classList.remove('screen-in'); void first.offsetWidth; first.classList.add('screen-in'); } }
   render._last = _scrKey;
@@ -5887,18 +5881,13 @@ function renderAdmin(){
     if(!q) return true;
     return b.name.toLowerCase().includes(q) || (b.ownerName||'').toLowerCase().includes(q) || (b.phone||'').includes(q);
   }).sort((a,b)=>b.joinDate-a.joinDate);
-  const bankPending = DB.proRequests.filter(r=>r.paymentMethod==='bank_transfer' && r.status==='pending');
-  const swipeLog = DB.proRequests.filter(r=>r.paymentMethod==='swipe');
   const catPending = DB.categoryRequests.filter(r=>r.status==='pending');
-  const proCount = DB.businesses.filter(b=>b.tier==='pro').length;
   const feeStores = new Set(DB.orders.filter(o=>o.platformFeeDue!=null && !o.feeSettledAt).map(o=>o.businessId)).size;
   const feesDueTotal = round2(DB.orders.filter(o=>o.platformFeeDue!=null && !o.feeSettledAt).reduce((a,o)=>a+Number(o.platformFeeDue||0),0));
   const NAV = [
     ['items','🆕','Item approvals',DB.items.filter(i=>i.approvalStatus==='pending').length],
     ['featured','⭐','Featured',DB.featuredRequests.filter(r=>r.status==='pending').length],
     ['businesses','🏪','Stores',0],
-    ['bankRequests','🏦','Bank transfers',bankPending.length],
-    ['swipeRequests','💳','Swipe payments',0],
     ['catRequests','🏷️','Category ideas',catPending.length],
     ['support','🎧','Live support',_support.tickets.filter(t=>t.status==='open').length],
     ['fees','💸','Fees',feeStores],
@@ -5931,7 +5920,6 @@ function renderAdmin(){
             ${stat('businesses', DB.businesses.length, 'Stores')}
             ${stat('businesses', (DB.delivery||[]).length, 'Riders')}
             ${stat('fees', (DB.orders||[]).length, 'Orders')}
-            ${stat('bankRequests', bankPending.length, 'Transfers to check', bankPending.length)}
             ${stat('catRequests', catPending.length, 'Category ideas', catPending.length)}
             ${stat('fees', money(feesDueTotal), 'Fees owed to Maarukeytu', feesDueTotal>0)}
           </div>
@@ -5943,8 +5931,6 @@ function renderAdmin(){
             ${state.adminTab==='featured' ? adminFeaturedTab() : ''}
             ${state.adminTab==='settings' ? adminSettingsTab() : ''}
             ${state.adminTab==='businesses' ? (state.adminStoreId && DB.businesses.some(b=>b.id===state.adminStoreId) ? adminStoreView() : adminBusinessesTab(businesses)) : ''}
-            ${state.adminTab==='bankRequests' ? adminBankRequestsTab(bankPending) : ''}
-            ${state.adminTab==='swipeRequests' ? adminSwipeRequestsTab(swipeLog) : ''}
             ${state.adminTab==='catRequests' ? adminCategoryRequestsTab(DB.categoryRequests) : ''}
             ${state.adminTab==='fees' ? adminFeesTab() : ''}
             ${state.adminTab==='support' ? adminSupportTab() : ''}
@@ -6252,32 +6238,6 @@ async function adminMarkBillPaid(id){
   if(b && data && data.length){ Object.assign(b, billFromRow(data[0])); const now = Date.now(); DB.orders.forEach(o=>{ if(o.billId===id && !o.feeSettledAt) o.feeSettledAt = now; }); }
   if(b) await refreshHeldItems(b.businessId);
   closeSheet(); toast('Bill marked as paid'); render();
-}
-function adminBankRequestsTab(list){
-  return list.length ? list.map(r=>{
-    const biz = DB.businesses.find(b=>b.id===r.businessId);
-    return `
-    <div class="glass card" style="margin-bottom:10px;">
-      <div class="row between"><h3>${biz?biz.name:'Unknown store'}</h3><span class="status-pill wait">Pending</span></div>
-      <p class="muted" style="font-size:.85em; margin-top:4px;">${money(r.amount)} · Requested ${new Date(r.createdAt).toLocaleDateString()}</p>
-      ${r.slipDataUrl ? `<img src="${r.slipDataUrl}" style="width:100%; border-radius:14px; margin-top:10px; max-height:200px; object-fit:cover;">` : ''}
-      <div class="row" style="gap:8px; margin-top:10px;">
-        <button class="btn btn-primary btn-sm" onclick="adminResolveRequest('${r.id}', true)">Approve</button>
-        <button class="btn btn-outline btn-sm" onclick="adminResolveRequest('${r.id}', false)">Reject</button>
-      </div>
-    </div>`;
-  }).join('') : `<div class="empty"><span class="ic">🏦</span>No pending bank transfer requests</div>`;
-}
-function adminSwipeRequestsTab(list){
-  return list.length ? list.map(r=>{
-    const biz = DB.businesses.find(b=>b.id===r.businessId);
-    const pill = r.status==='approved' ? `<span class="status-pill ok">Auto-approved</span>` : r.status==='pending' ? `<span class="status-pill wait">Awaiting payment</span>` : `<span class="status-pill bad">Failed</span>`;
-    return `
-    <div class="glass card" style="margin-bottom:10px;">
-      <div class="row between"><h3>${biz?biz.name:'Unknown store'}</h3>${pill}</div>
-      <p class="muted" style="font-size:.85em; margin-top:4px;">${money(r.amount)} · ${new Date(r.createdAt).toLocaleDateString()}${r.swipeReference?` · Ref ${r.swipeReference}`:''}</p>
-    </div>`;
-  }).join('') : `<div class="empty"><span class="ic">💳</span>No Swipe payments yet</div>`;
 }
 // A business marked "Other" on the category checklist and typed in what kind
 // of business it actually is (see catChecklistHTML()/maybeSubmitCategoryRequest())
@@ -6624,7 +6584,7 @@ function adminSettingsTab(){
     <label class="chk-row" style="margin:8px 0 6px;"><input type="checkbox" id="set_swipe" ${st.swipeEnabled?'checked':''}><span class="chk-circle">${'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6l3 3 5-6"/></svg>'}</span><span>Swipe is set up. Offer Swipe at checkout for stores that connected it</span></label>
     <p class="muted" style="font-size:.84em; margin-bottom:12px;">Turn this on only after the Swipe server keys (SWIPE_TOKEN_URL and SWIPE_API_BASE_URL) are added in Supabase. While it's off, customers pay by bank transfer.</p>
     <h3 style="margin-top:8px;">Maarukeytu bank account</h3>
-    <p class="muted" style="font-size:.86em; margin:4px 0 10px;">Shown to stores paying Maarukeytu by bank transfer (featured items, Pro upgrade).</p>
+    <p class="muted" style="font-size:.86em; margin:4px 0 10px;">Shown to stores paying Maarukeytu by bank transfer (item extensions, featured items, monthly bills).</p>
     <div class="field"><label for="set_bank_name">Account name</label><input id="set_bank_name" value="${escapeAttr(st.bankAccountName||'')}" placeholder="e.g. Maarukeytu Pvt Ltd"></div>
     <div class="field"><label for="set_bank_no">Account number</label><input id="set_bank_no" inputmode="numeric" value="${escapeAttr(st.bankAccountNumber||'')}" placeholder="e.g. 7730000000000"></div>
     <h3 style="margin-top:18px;">Main header picture</h3>
@@ -6739,36 +6699,6 @@ function adminSearchInput(v){
   const el = document.getElementById('adminSearchInput');
   if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
 }
-async function adminSetTier(bizId, tier){
-  if(!requireOnline()) return;
-  const biz = DB.businesses.find(b=>b.id===bizId);
-  if(!biz) return;
-  const paidAt = tier==='pro' ? Date.now() : null;
-  const { error } = await sb.from('businesses').update({ tier, paid_at: paidAt?new Date(paidAt).toISOString():null }).eq('id', bizId);
-  if(error){ toast('Failed: '+error.message,'bad'); return; }
-  biz.tier = tier; biz.paidAt = paidAt;
-  toast(tier==='pro' ? 'Pro granted' : 'Pro revoked');
-  render();
-}
-async function adminResolveRequest(reqId, approve){
-  if(!requireOnline()) return;
-  const req = DB.proRequests.find(r=>r.id===reqId);
-  if(!req) return;
-  const status = approve ? 'approved' : 'rejected';
-  const nowIso = new Date().toISOString();
-  const { error } = await sb.from('pro_upgrade_requests').update({ status, resolved_at: nowIso, resolved_by: state.customerId }).eq('id', reqId);
-  if(error){ toast('Failed: '+error.message,'bad'); return; }
-  req.status = status; req.resolvedAt = Date.now(); req.resolvedBy = state.customerId;
-  if(approve){
-    const { error: bizErr } = await sb.from('businesses').update({ tier:'pro', paid_at: nowIso }).eq('id', req.businessId);
-    if(bizErr){ toast('Approved request but failed to grant Pro: '+bizErr.message,'bad'); return; }
-    const biz = DB.businesses.find(b=>b.id===req.businessId);
-    if(biz){ biz.tier='pro'; biz.paidAt=Date.now(); }
-  }
-  toast(approve ? 'Approved — Pro granted' : 'Rejected');
-  render();
-}
-
 // Enters business/delivery role setup, gating on sign-in first. This is the sole
 // entry point for both roles (from the customer drawer's "List your business" /
 // "Deliver with us" items) - there's no separate role-picker landing screen.
@@ -7104,8 +7034,6 @@ function sheetHTML(){
   else if(state.sheet==='supportNew') body = sheetSupportNew();
   else if(state.sheet==='supportTicket') body = sheetSupportTicket();
   else if(state.sheet==='bulkEdit') body = sheetBulkEdit();
-  else if(state.sheet==='upgradeTier') body = sheetUpgrade();
-  else if(state.sheet==='upgradeBankSlip') body = sheetUpgradeBankSlip();
   else if(state.sheet==='uploadSlip') body = sheetUploadSlip();
   else if(state.sheet==='cancelOrder') body = sheetCancelOrder();
   else if(state.sheet==='custEditAddress') body = sheetCustEditAddress();
@@ -7206,37 +7134,6 @@ function sheetBizSignup(){
     ${catChecklistHTML('f_cat', '')}
   </div>
   <button class="btn btn-primary" style="margin-top:14px;" onclick="submitBizSignup()">Create store</button>`;
-}
-// A plain side-by-side Free vs Pro comparison, opened from the "Upgrade to
-// Pro" mention in the signup promo card. This is a standalone overlay (like
-// confirmSwitchOverlayHTML()) rather than another sheet, on purpose - the
-// signup form the user is filling in doesn't capture a draft the way the
-// create-account form does (see _signupDraft), so navigating to a *sheet*
-// and back would reopen it blank. An overlay just floats on top and leaves
-// whatever's already open untouched underneath. Purely informational - no
-// store exists yet at signup time to actually upgrade.
-let _planCompareOpen = false;
-function openPlanCompare(){ _planCompareOpen = true; render(); }
-function closePlanCompare(){ _planCompareOpen = false; render(); }
-function planCompareOverlayHTML(){
-  return `
-  <div class="cal-warn-overlay" onclick="if(event.target===this) closePlanCompare()">
-    <div class="glass cal-warn-card" style="text-align:left;">
-      <h2 style="margin-bottom:12px;">Free vs Pro</h2>
-      <div class="glass card tight" style="margin-bottom:10px;">
-        <div class="row between"><h3>Free</h3><span class="muted">MVR 0</span></div>
-        <div class="divider"></div>
-        <div class="row between"><span>List up to</span><strong>10 items</strong></div>
-      </div>
-      <div class="glass card tight" style="background:rgba(61,220,151,.1); border:1px solid rgba(61,220,151,.3);">
-        <div class="row between"><h3>Pro</h3><strong class="price">${money(500)}</strong></div>
-        <div class="divider"></div>
-        <div class="row between"><span>List up to</span><strong>500 items</strong></div>
-        <p class="muted" style="font-size:.78em; margin-top:8px;">One-time fee - no monthly charges, no expiry.</p>
-      </div>
-      <button class="btn btn-outline" style="width:100%; margin-top:14px;" onclick="closePlanCompare()">Close</button>
-    </div>
-  </div>`;
 }
 async function submitBizSignup(){
   if(sb && !state.authed){ toast('Sign in first','bad'); return; }
@@ -8252,90 +8149,6 @@ function renderBizHome(biz,t){
       </div>
     </div>
   `);
-}
-
-function sheetUpgrade(){
-  const biz = currentBiz();
-  const existing = DB.proRequests.find(r=>r.businessId===biz.id && r.status==='pending');
-  if(existing){
-    return `
-    <h2>Upgrade to Pro</h2>
-    <div class="card tight" style="background:rgba(255,207,92,.1); border:1px solid rgba(255,207,92,.3);">
-      <p style="font-size:.9em;">Your ${existing.paymentMethod==='swipe'?'Swipe':'bank transfer'} payment is ${existing.paymentMethod==='swipe'?'awaiting confirmation':'awaiting admin approval'}. We'll activate Pro as soon as it's confirmed.</p>
-    </div>`;
-  }
-  return `
-    <h2>Upgrade to Pro</h2>
-    <div class="card tight" style="background:rgba(61,220,151,.1); border:1px solid rgba(61,220,151,.3);">
-      <div class="row between"><span>List up to</span><strong>500 items</strong></div>
-      <div class="divider"></div>
-      <div class="row between"><span>One-time fee</span><strong class="price">${money(500)}</strong></div>
-    </div>
-    <p class="muted" style="font-size:.85em; margin:12px 0;">Choose how you'd like to pay:</p>
-    <div class="stack">
-      <button class="glass role-card" style="padding:14px;" onclick="startProPayment('bank_transfer')">
-        <div class="ic" style="width:40px;height:40px;font-size:1.1em;">🏦</div>
-        <div class="txt"><h3 style="font-size:1em;">Bank transfer</h3><small>Upload a slip — reviewed by our team</small></div>
-      </button>
-${swipeLive() ? `      <button class="glass role-card" style="padding:14px;" onclick="startProPayment('swipe')">
-        <div class="ic" style="width:40px;height:40px;font-size:1.1em;">💳</div>
-        <div class="txt"><h3 style="font-size:1em;">Pay with Swipe</h3><small>Instant activation once payment confirms</small></div>
-      </button>` : ''}
-    </div>`;
-}
-async function startProPayment(method){
-  const biz = currentBiz();
-  if(method==='bank_transfer'){ openSheet('upgradeBankSlip'); return; }
-  toast('Creating your Swipe payment link…');
-  try{
-    const { data, error } = await sb.functions.invoke('create-swipe-payment', { body: { businessId: biz.id, amount: 500 } });
-    if(error || !data || !data.paymentLink){
-      // The edge function returns a JSON { error } body on failure - log it so
-      // misconfiguration (e.g. a missing secret) is diagnosable from the
-      // browser console instead of only showing this generic toast.
-      let detail = error?.message || data?.error;
-      if(error?.context?.json){ try{ detail = (await error.context.json()).error || detail; }catch(_){} }
-      console.error('create-swipe-payment failed:', detail || error || data);
-      toast("Swipe payment isn't set up yet — try bank transfer for now",'bad');
-      return;
-    }
-    // The edge function already recorded the pro_upgrade_requests row and
-    // registered the reference with SeaFare before returning this link —
-    // both must succeed there before a link is ever payable, so there's
-    // nothing left to track client-side.
-    window.open(data.paymentLink, '_blank');
-    closeSheet();
-    toast('Complete payment in the new tab — Pro activates automatically once confirmed');
-    await loadDB(); render();
-  }catch(e){ toast("Swipe payment isn't set up yet — try bank transfer for now",'bad'); }
-}
-function sheetUpgradeBankSlip(){
-  return `
-  <h2>Bank transfer — Pro upgrade</h2>
-  <p class="muted">${money(500)} one-time. Upload your transfer slip and we'll review it.</p>
-  ${String(DB.settings.bankAccountNumber||'').trim() ? `<div class="acct-box" style="margin-top:10px;"><div class="lbl">Transfer ${money(500)} to</div><div class="val">${acctValHTML(DB.settings.bankAccountName, DB.settings.bankAccountNumber)}</div></div>` : ''}
-  <div class="field" style="margin-top:14px;">
-    <label>Slip / screenshot</label>
-    <input type="file" accept="image/*" id="proSlipFile" style="display:none;" onchange="previewSlip(event)">
-    <label for="proSlipFile" class="filebtn">📎 Tap to choose an image</label>
-    <div class="slip-preview-wrap" id="slipPreviewWrap" style="display:none; margin-top:10px;">
-      <img id="slipPreview" style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);">
-      <button type="button" class="slip-remove-btn" onclick="removeSlip()" title="Remove image">✕</button>
-    </div>
-  </div>
-  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitProBankSlip()">Submit for approval</button>`;
-}
-async function submitProBankSlip(){
-  if(!requireOnline()) return;
-  if(!_slipData){ toast('Choose a slip image first','bad'); return; }
-  const biz = currentBiz();
-  const reqId = uid('pr');
-  const { error } = await sb.from('pro_upgrade_requests').insert({ id:reqId, business_id:biz.id, payment_method:'bank_transfer', status:'pending', amount:500, slip_url:_slipData });
-  if(error){ toast('Failed: '+error.message,'bad'); return; }
-  _slipData = null;
-  closeSheet();
-  toast('Submitted — waiting for admin approval');
-  await loadDB(); render();
 }
 
 function orderCardBiz(o){
@@ -10032,14 +9845,14 @@ function orderDetailBizBody(o){
         </div>
         <button class="btn btn-good" style="margin-top:12px;" onclick="approveOrderPayment('${o.id}')">Mark payment received ✓</button>`;
     } else {
-      actionArea = `<div class="status-pill ok" style="display:inline-block;">Payment received</div>${isBuyNowOrder(o) && (o.paymentStatus==='paid'||o.paymentStatus==='settled') ? transferFeeRowsHTML(o) : ''}`;
+      actionArea = `<div class="status-pill ok" style="display:inline-block;">Payment received</div>${(o.paymentStatus==='paid'||o.paymentStatus==='settled') ? transferFeeRowsHTML(o) : ''}`;
     }
   } else if(o.paymentMethod==='cash_on_pickup'){
     // A rental paid in cash goes straight to the renter (you) - no rider ever
     // touches it, so this reuses the same approve_order_payment RPC the
     // transfer flow uses instead of the rider cash-collection dance below.
     if(o.paymentStatus==='paid'){
-      actionArea = `<div class="status-pill ok" style="display:inline-block;">Payment received</div>`;
+      actionArea = `<div class="status-pill ok" style="display:inline-block;">Payment received</div>${transferFeeRowsHTML(o)}`;
     } else {
       actionArea = `<div class="card tight" style="background:rgba(255,207,92,.1);"><p style="font-size:.85em;">Waiting for the customer to pay ${money(o.total)} cash on ${o.rentalFulfillment==='pickup'?'pickup':'delivery'}.</p></div>
         <button class="btn btn-good" style="margin-top:12px;" onclick="approveOrderPayment('${o.id}')">Mark payment received ✓</button>`;
@@ -15683,6 +15496,7 @@ const POLICY_CONTENT = {
     <h3>Auctions</h3>
     <p>When an auction ends, the highest bid becomes an order. You'll choose a delivery zone and payment method to finish placing it, the same as any other order.</p>
     <h3>Item extensions</h3>
+    <p>Maarukeytu's fee is 1% of every paid order (Buy now, rentals and auction wins), however the customer pays: Swipe, bank transfer or cash. Swipe's own 1% charge is separate and taken by Swipe. The fees are billed to the store once a month.</p>
     <p>Every store can list up to 50 items for free. Personal sellers (selling without a store) can list up to 5 items. A store can raise its limit with an item extension for 1, 2 or 3 months, paid once, up front, to Maarukeytu by bank transfer: up to 100 items for MVR 100 a month, up to 150 items for MVR 150 a month, or up to 200 items for MVR 200 a month. Ask for one through Live support; it starts once the payment is confirmed. When it ends, you can't add items until you renew. If it isn't renewed within 15 days, only the first 50 items you added stay listed; the rest are put on hold and hidden from customers, and one month later items still on hold are deleted permanently. Renewing before then brings them back. The same applies to a monthly bill for Maarukeytu's fee that is still unpaid 15 days after its due date: only the first 50 items stay listed, the rest are put on hold and deleted a month later, and paying the bill brings them back. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
     <h3>Payment disputes</h3>
     <p>If a payment looks wrong, contact the store first. If it isn't resolved, contact Maarukeytu support (see Contact us below).</p>

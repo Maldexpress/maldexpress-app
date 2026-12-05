@@ -5355,7 +5355,7 @@ function extensionNoticeHTML(biz){
   const held = heldItemsOf(biz);
   if(held.length){
     const first = Math.min(...held.map(i=>i.heldAt));
-    return `<div class="card notice-warn" style="margin-bottom:12px;"><p style="font-size:.88em;"><strong>${held.length} item${held.length===1?' is':'s are'} on hold.</strong> Your item extension wasn't renewed, so only your first ${storeItemLimit(biz)} items are listed. Held items are hidden from customers and will be deleted on ${holdDeleteText(first)} unless you renew.</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('itemLimit')">Renew</button></div>`;
+    return `<div class="card notice-warn" style="margin-bottom:12px;"><p style="font-size:.88em;">${(()=>{ const ob = overdueBillOf(biz); return `<strong>${held.length} item${held.length===1?' is':'s are'} on hold.</strong> ${ob ? `Your ${billMonth(ob)} bill (${money(ob.feeTotal)}) wasn't paid` : `Your item extension wasn't renewed`}, so only your first ${freeLimitOf(biz)} items are listed. Held items are hidden from customers and will be deleted on ${holdDeleteText(first)} unless you ${ob ? 'pay' : 'renew'}.</p>${ob ? `<button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('storeBill','${ob.id}')">Pay the bill</button>` : `<button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('itemLimit')">Renew</button>`}</div>`; })()}`;
   }
   if(!biz || !biz.itemLimit || !biz.extensionUntil || isPersonal(biz)) return '';
   const left = biz.extensionUntil - Date.now();
@@ -6112,6 +6112,12 @@ function adminFeesByStoreHTML(){
     </div>`;
   }).join('');
 }
+// After a renewal or a paid bill the server releases held items: refresh which are still held.
+async function refreshHeldItems(bizId){
+  if(!sb || !DB.items.some(i=>i.businessId===bizId && i.heldAt)) return;
+  const { data } = await sb.from('items').select('id,held_at').eq('business_id', bizId);
+  (data||[]).forEach(r=>{ const it = DB.items.find(i=>i.id===r.id); if(it) it.heldAt = r.held_at ? new Date(r.held_at).getTime() : null; });
+}
 async function adminSettleFees(bizId){
   if(!requireOnline()) return;
   const { data, error } = await sb.rpc('settle_platform_fees', { p_business_id: bizId });
@@ -6119,6 +6125,7 @@ async function adminSettleFees(bizId){
   const now = Date.now();
   (data||[]).forEach(r=>{ const o = DB.orders.find(x=>x.id===r.id); if(o) o.feeSettledAt = now; });
   (DB.bills||[]).forEach(b=>{ if(b.businessId===bizId && b.status==='unpaid'){ b.status='paid'; b.paidAt=now; } });
+  await refreshHeldItems(bizId);
   toast('Fees marked as received'); render();
 }
 // ---------- Monthly bills (store_bills, 2026-12-04) ----------
@@ -6137,6 +6144,12 @@ async function loadStoreBills(){
 function billMonth(b){ const d = new Date(b.periodStart+'T00:00:00'); return d.toLocaleDateString('en-GB', { month:'long', year:'numeric' }); }
 function billDue(b){ return new Date(b.dueDate+'T00:00:00').toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }); }
 function billOverdue(b){ return b.status==='unpaid' && new Date(b.dueDate+'T23:59:59') < new Date(); }
+// Last day to pay before items after the free limit go on hold (due date + 15 days; same rule as extensions).
+function billHoldDate(b){ const d = new Date(b.dueDate+'T00:00:00'); d.setDate(d.getDate()+15); return d; }
+function billHoldText(b){ return billHoldDate(b).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }); }
+function billHoldExempt(biz){ return !!(biz && biz.itemLimit && !biz.extensionUntil); }   // limit with no end date (GREENLINK)
+function freeLimitOf(biz){ return isPersonal(biz) ? PERSONAL_ITEM_LIMIT : STORE_ITEM_LIMIT; }
+function overdueBillOf(biz){ return storeBillsOf(biz).find(b=>b.status==='unpaid' && billHoldDate(b).getTime() + 86400000 <= Date.now()); }
 function billPillHTML(b){ return b.status==='paid' ? `<span class="status-pill ok">Paid</span>` : billOverdue(b) ? `<span class="status-pill bad">Overdue</span>` : `<span class="status-pill wait">Unpaid</span>`; }
 function storeBillsOf(biz){ return (DB.bills||[]).filter(b=>biz && b.businessId===biz.id); }
 function billNoticeHTML(biz){
@@ -6145,7 +6158,7 @@ function billNoticeHTML(biz){
   const total = round2(open.reduce((a,b)=>a+b.feeTotal,0)), b = open[0], late = open.some(billOverdue);
   return `<button class="glass card tight bill-notice${late?' late':''}" onclick="openSheet('storeBill','${b.id}')">
     <span class="bn-ic" aria-hidden="true">🧾</span>
-    <span class="bn-t"><strong>${open.length>1 ? `${open.length} bills to pay · ${money(total)}` : `Your ${billMonth(b)} bill · ${money(b.feeTotal)}`}</strong><small>${late ? 'Overdue. Please pay Maarukeytu now' : `Due ${billDue(b)}`}</small></span>
+    <span class="bn-t"><strong>${open.length>1 ? `${open.length} bills to pay · ${money(total)}` : `Your ${billMonth(b)} bill · ${money(b.feeTotal)}`}</strong><small>${late ? (billHoldExempt(biz) ? 'Overdue. Please pay Maarukeytu now' : `Overdue. Pay by ${billHoldText(b)} or items after your first ${freeLimitOf(biz)} go on hold`) : `Due ${billDue(b)}`}</small></span>
     <span class="adm-chev" aria-hidden="true">›</span></button>`;
 }
 function billsSectionHTML(biz){
@@ -6188,6 +6201,7 @@ function sheetStoreBill(){
   const biz = DB.businesses.find(x=>x.id===b.businessId) || {};
   return `<h2>${billMonth(b)} bill</h2><div style="margin:-6px 0 12px;">${billPillHTML(b)}</div>
     ${billDocHTML(b)}
+    ${b.status==='unpaid' && !billHoldExempt(biz) ? `<p class="muted" style="font-size:.84em; margin-top:10px;">Please pay by ${billDue(b)}. If it's still unpaid on ${billHoldText(b)}, only the first ${freeLimitOf(biz)} items the store added stay listed; the rest go on hold and are deleted a month later. Paying brings them back.</p>` : ''}
     <div class="row" style="gap:8px; margin-top:14px; flex-wrap:wrap;">
       ${b.status==='unpaid' && !isAdminView() ? `<button class="btn btn-primary" style="flex:2;" onclick="openNewTicket(${escapeAttr(JSON.stringify({ topic:'payment', subject:'Bill '+b.number+' paid', body:'I transferred '+money(b.feeTotal)+' for bill '+b.number+' ('+billMonth(b)+'). Store: '+(biz.name||'') }))})">I've paid. Tell Maarukeytu</button>` : ''}
       ${b.status==='unpaid' && isAdminView() ? `<button class="btn btn-primary" style="flex:2;" onclick="adminMarkBillPaid('${b.id}')">Mark ${money(b.feeTotal)} received</button>` : ''}
@@ -6236,6 +6250,7 @@ async function adminMarkBillPaid(id){
   if(error){ toast('Failed: '+error.message,'bad'); return; }
   const b = (DB.bills||[]).find(x=>x.id===id);
   if(b && data && data.length){ Object.assign(b, billFromRow(data[0])); const now = Date.now(); DB.orders.forEach(o=>{ if(o.billId===id && !o.feeSettledAt) o.feeSettledAt = now; }); }
+  if(b) await refreshHeldItems(b.businessId);
   closeSheet(); toast('Bill marked as paid'); render();
 }
 function adminBankRequestsTab(list){
@@ -6369,7 +6384,7 @@ function fmtDateTime(ms){ return new Date(ms).toLocaleString([], { day:'numeric'
 
 // Seller: status line on each item card.
 function itemStatusNoteHTML(i){
-  if(i.heldAt) return `<p class="item-status bad">On hold: your item extension wasn't renewed. Customers can't see it, and it will be deleted on ${holdDeleteText(i.heldAt)} unless you renew</p>`;
+  if(i.heldAt) return `<p class="item-status bad">On hold: a payment to Maarukeytu is overdue. Customers can't see it, and it will be deleted on ${holdDeleteText(i.heldAt)} unless you pay</p>`;
   if(i.paused) return `<p class="item-status paused">Paused. Customers can't see it until you resume it</p>`;
   if(i.approvalStatus==='pending') return `<p class="item-status wait">🕓 Waiting for Maarukeytu approval. Customers can't see it yet</p>`;
   if(i.approvalStatus==='rejected') return `<p class="item-status bad">✕ Not approved${i.approvalNote?`: ${escapeAttr(i.approvalNote)}`:''}. Edit it to send it again</p>`;
@@ -6483,10 +6498,7 @@ async function adminSetItemLimit(bizId){
   b.itemLimit = row.item_limit!=null ? Number(row.item_limit) : null;
   b.extensionUntil = row.extension_until ? new Date(row.extension_until).getTime() : null;
   b.itemsHeldAt = row.items_held_at ? new Date(row.items_held_at).getTime() : null;
-  if(heldItemsOf(b).length && sb){   // a renewal brings held items back: refresh which are still held
-    const { data } = await sb.from('items').select('id,held_at').eq('business_id', bizId);
-    (data||[]).forEach(r=>{ const it = DB.items.find(i=>i.id===r.id); if(it) it.heldAt = r.held_at ? new Date(r.held_at).getTime() : null; });
-  }
+  await refreshHeldItems(bizId);   // a renewal brings held items back
   toast(`${b.name} can now list up to ${storeItemLimit(b)} items${b.extensionUntil ? ` until ${extEndText(b)}` : ''}`); render();
 }
 async function adminFeatureItem(itemId, days){
@@ -15671,7 +15683,7 @@ const POLICY_CONTENT = {
     <h3>Auctions</h3>
     <p>When an auction ends, the highest bid becomes an order. You'll choose a delivery zone and payment method to finish placing it, the same as any other order.</p>
     <h3>Item extensions</h3>
-    <p>Every store can list up to 50 items for free. Personal sellers (selling without a store) can list up to 5 items. A store can raise its limit with an item extension for 1, 2 or 3 months, paid once, up front, to Maarukeytu by bank transfer: up to 100 items for MVR 100 a month, up to 150 items for MVR 150 a month, or up to 200 items for MVR 200 a month. Ask for one through Live support; it starts once the payment is confirmed. When it ends, you can't add items until you renew. If it isn't renewed within 15 days, only the first 50 items you added stay listed; the rest are put on hold and hidden from customers, and one month later items still on hold are deleted permanently. Renewing before then brings them back. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
+    <p>Every store can list up to 50 items for free. Personal sellers (selling without a store) can list up to 5 items. A store can raise its limit with an item extension for 1, 2 or 3 months, paid once, up front, to Maarukeytu by bank transfer: up to 100 items for MVR 100 a month, up to 150 items for MVR 150 a month, or up to 200 items for MVR 200 a month. Ask for one through Live support; it starts once the payment is confirmed. When it ends, you can't add items until you renew. If it isn't renewed within 15 days, only the first 50 items you added stay listed; the rest are put on hold and hidden from customers, and one month later items still on hold are deleted permanently. Renewing before then brings them back. The same applies to a monthly bill for Maarukeytu's fee that is still unpaid 15 days after its due date: only the first 50 items stay listed, the rest are put on hold and deleted a month later, and paying the bill brings them back. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
     <h3>Payment disputes</h3>
     <p>If a payment looks wrong, contact the store first. If it isn't resolved, contact Maarukeytu support (see Contact us below).</p>
   `},

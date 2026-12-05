@@ -64,7 +64,7 @@ as $$
 declare it record; v_owner text; v_recent int;
 begin
   select i.*, b.owner_id into it from items i join businesses b on b.id = i.business_id where i.id = new.item_id;
-  if not found or it.approval_status <> 'approved' or it.paused then raise exception 'item_not_listed'; end if;
+  if not found or it.approval_status <> 'approved' or it.paused or it.held_at is not null then raise exception 'item_not_listed'; end if;
   v_owner := it.owner_id;
   if new.author_id is distinct from public.app_uid() then raise exception 'not_signed_in'; end if;
   if v_owner = new.author_id then raise exception 'own_item'; end if;

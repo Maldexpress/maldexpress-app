@@ -4295,8 +4295,8 @@ function toDbRow(part, o){
   if(part==='addresses') return { id:o.id, customer_id:o.customerId, category:o.category, name:o.name||null, phone:o.phone||null, address:o.address||null, zone:o.zone||null, island:o.island||null, harbour:o.harbour||null, is_default:!!o.isDefault, created_at:new Date(o.createdAt).toISOString() };
 }
 function fromDbRow(part, r){
-  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||undefined, extensionUntil:r.extension_until?new Date(r.extension_until).getTime():null };
-  if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null), offersEnabled: !('offers_enabled' in r) ? undefined : !!r.offers_enabled };
+  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||undefined, extensionUntil:r.extension_until?new Date(r.extension_until).getTime():null, itemsHeldAt:r.items_held_at?new Date(r.items_held_at).getTime():null };
+  if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , heldAt: r.held_at ? new Date(r.held_at).getTime() : null, createdAt: r.created_at ? new Date(r.created_at).getTime() : null, photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null), offersEnabled: !('offers_enabled' in r) ? undefined : !!r.offers_enabled };
   if(part==='delivery') return { id:r.id, userId:r.user_id, name:r.name, phone:r.phone, island:r.island||null, online:!!r.online, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, locationUpdatedAt:r.location_updated_at?new Date(r.location_updated_at).getTime():null };
   if(part==='orders') return { id:r.id, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone, items:r.items, itemsTotal:Number(r.items_total), deliveryFee:Number(r.delivery_fee), extraDeliveryFee:Number(r.extra_delivery_fee||0), total:Number(r.total), zone:r.zone, deliveryPersonId:r.delivery_person_id, deliveryPersonName:r.delivery_person_name, paymentMethod:r.payment_method, paymentStatus:r.payment_status, status:r.status, slipDataUrl:r.slip_url, createdAt:new Date(r.created_at).getTime(), deliveryType:r.delivery_type||'zone', deliveryPartnerPayout:r.delivery_partner_payout!=null?Number(r.delivery_partner_payout):Number(r.delivery_fee), payoutStatus:r.payout_status||null, deliveryTargetType:r.delivery_target_type||'person', receiverName:r.receiver_name||null, receiverPhone:r.receiver_phone||null, receiverAddress:r.receiver_address||null, boatDepartureAt:r.boat_departure_at?new Date(r.boat_departure_at).getTime():null, rentalItemId:r.rental_item_id||null, rentalDays:r.rental_days||null, rentalFulfillment:r.rental_fulfillment||null, pickupLocation:r.pickup_location||null, needsDeliveryPartner:!!r.needs_delivery_partner, rentalPayoutTiming:r.rental_payout_timing||null, readyForPickup:!!r.ready_for_pickup, selfDelivery:!!r.self_delivery, handoffPhotoUrl:r.handoff_photo_url||null, rentalFeeAmount:r.rental_fee_amount!=null?Number(r.rental_fee_amount):null, rentalFeeTiming:r.rental_fee_timing||null, rentalReturnedAt:r.rental_returned_at?new Date(r.rental_returned_at).getTime():null, rentalReturnFeeStatus:r.rental_return_fee_status||null, pendingRiderId:r.pending_rider_id||null, discountAmount:Number(r.discount_amount||0), slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null,
     swipeReference:r.swipe_reference||null, swipePaymentLink:r.swipe_payment_link||null, paidAt:r.paid_at?new Date(r.paid_at).getTime():null,
@@ -4425,7 +4425,7 @@ async function selectAll(table, orderCol = 'id', opts = {}){
 // Items without their photo fingerprints (photo_prints / photo_hashes): only
 // a store owner's duplicate-photo checks use those, and they were a fifth of
 // the download. loadBizPrints() fetches them for the owner's own store.
-const ITEM_COLS = 'id,business_id,name,price,stock,category,category_other_name,image_url,listing_type,free_delivery,extra_delivery_fee,discount_percent,rental_deposit,rental_fulfillment,pickup_location,rental_availability,available_from,description,rental_rate_period,approval_status,approval_note,submitted_at,featured_until,featured_source,options,images,paused,condition,offers_enabled';
+const ITEM_COLS = 'id,business_id,name,price,stock,category,category_other_name,image_url,listing_type,free_delivery,extra_delivery_fee,discount_percent,rental_deposit,rental_fulfillment,pickup_location,rental_availability,available_from,description,rental_rate_period,approval_status,approval_note,submitted_at,featured_until,featured_source,options,images,paused,condition,offers_enabled,created_at,held_at';
 function selectItems(){ return selectAll('items', 'id', { cols: ITEM_COLS, pages: 3 }); }
 async function loadBizPrints(bizId){
   if(!sb) return;
@@ -5017,12 +5017,12 @@ const _liveSig = {}; let _liveSeen = false;   // last data seen by the live refr
 const LIVE_LISTINGS_EVERY = 8;  // items/stores/auctions every 8th tick (~64 s)
 // The live check asks only for these small columns of every item, then
 // downloads full rows just for items that are new or changed (refreshItemsLight).
-const ITEM_SLIM_COLS = 'id,name,image_url,price,stock,discount_percent,approval_status,paused,featured_until,submitted_at,listing_type,category';
+const ITEM_SLIM_COLS = 'id,name,image_url,price,stock,discount_percent,approval_status,paused,held_at,featured_until,submitted_at,listing_type,category';
 // Live refresh of the catalogue without downloading all of it: compare the
 // small columns (ITEM_SLIM_COLS) with what the app has, drop items that are
 // gone, and fetch full rows only for new or changed ones (100 per request).
 // Riders don't refresh the catalogue at all (they work from orders).
-const _slimKey = r => [r.name, r.image_url, r.price, r.stock, r.discount_percent, r.approval_status, r.paused, r.featured_until, r.submitted_at, r.listing_type, r.category].join('\u0001');
+const _slimKey = r => [r.name, r.image_url, r.price, r.stock, r.discount_percent, r.approval_status, r.paused, r.held_at, r.featured_until, r.submitted_at, r.listing_type, r.category].join('\u0001');
 // Every item row read from the database remembers its small columns, so the
 // first live check doesn't see the whole catalogue as changed.
 const _fromDbRowBase = fromDbRow;
@@ -5341,18 +5341,27 @@ function sheetItemLimit(){
       <span class="ext-price">${money(e.price*_extMonths)}</span><span class="ext-once">${_extMonths===1 ? 'for 1 month' : `for ${_extMonths} months · ${money(e.price)}/month`}</span>
     </button>`).join('')}</div>
   ${hasBank ? `<div class="acct-box" style="margin-top:12px;"><div class="lbl">Pay by bank transfer to</div><div class="val">${acctValHTML(st.bankAccountName, st.bankAccountNumber)}</div></div>` : ''}
-  <p class="muted" style="font-size:.84em; margin-top:10px;">Pick how long, then tap an extension to ask Live support for it. Pay once by bank transfer; Maarukeytu raises your limit when the payment is confirmed. When it ends, your limit goes back to ${STORE_ITEM_LIMIT}: your items stay, but you can't add more until you renew.</p>` : ''}
+  <p class="muted" style="font-size:.84em; margin-top:10px;">Pick how long, then tap an extension to ask Live support for it. Pay once by bank transfer; Maarukeytu raises your limit when the payment is confirmed. When it ends you have ${EXT_GRACE_DAYS} days to renew. After that only your first ${STORE_ITEM_LIMIT} items stay listed; the rest go on hold and are deleted a month later.</p>` : ''}
   <button class="btn ${exts.length?'btn-outline':'btn-primary'}" style="margin-top:12px;" onclick="closeSheet(); openNewTicket(${ticket(null)})">Contact Live support</button>`;
 }
 // A store's own limit: STORE_ITEM_LIMIT unless the Super Admin gave it another
 // (businesses.item_limit, Admin → Stores → a store → Item limit).
 // Store home: an extension ending within 7 days, or one that has ended.
+const EXT_GRACE_DAYS = 15;            // after an extension ends, days to renew before extra items go on hold
+function fmtDay(ms){ return new Date(ms).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }); }
+function holdDeleteText(heldAt){ const d = new Date(heldAt); d.setMonth(d.getMonth()+1); return fmtDay(d.getTime()); }
+function heldItemsOf(biz){ return biz ? DB.items.filter(i=>i.businessId===biz.id && i.heldAt) : []; }
 function extensionNoticeHTML(biz){
+  const held = heldItemsOf(biz);
+  if(held.length){
+    const first = Math.min(...held.map(i=>i.heldAt));
+    return `<div class="card notice-warn" style="margin-bottom:12px;"><p style="font-size:.88em;"><strong>${held.length} item${held.length===1?' is':'s are'} on hold.</strong> Your item extension wasn't renewed, so only your first ${storeItemLimit(biz)} items are listed. Held items are hidden from customers and will be deleted on ${holdDeleteText(first)} unless you renew.</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('itemLimit')">Renew</button></div>`;
+  }
   if(!biz || !biz.itemLimit || !biz.extensionUntil || isPersonal(biz)) return '';
   const left = biz.extensionUntil - Date.now();
   if(left > 7*86400000) return '';
   const ended = left <= 0;
-  return `<div class="card ${ended?'notice-warn':'notice-info'}" style="margin-bottom:12px;"><p style="font-size:.88em;">${ended ? `Your item extension ended on ${extEndText(biz)}. Your limit is back to ${storeItemLimit(biz)} items: your items stay, but you can't add more until you renew.` : `Your item extension to ${biz.itemLimit} items ends on ${extEndText(biz)}.`}</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('itemLimit')">Renew</button></div>`;
+  return `<div class="card ${ended?'notice-warn':'notice-info'}" style="margin-bottom:12px;"><p style="font-size:.88em;">${ended ? `Your item extension ended on ${extEndText(biz)}. You can't add items until you renew. Renew by ${fmtDay(biz.extensionUntil + EXT_GRACE_DAYS*86400000)}, or only your first ${isPersonal(biz)?PERSONAL_ITEM_LIMIT:STORE_ITEM_LIMIT} items stay listed and the rest go on hold (deleted a month later).` : `Your item extension to ${biz.itemLimit} items ends on ${extEndText(biz)}.`}</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('itemLimit')">Renew</button></div>`;
 }
 function storeItemLimit(biz){ return extensionActive(biz) ? biz.itemLimit : (isPersonal(biz) ? PERSONAL_ITEM_LIMIT : STORE_ITEM_LIMIT); }
 function tierInfo(biz){ return { trialDaysLeft: 0, trialActive: false, trialExpired: false, limit: storeItemLimit(biz) }; }
@@ -5966,8 +5975,8 @@ function adminSupportTab(){
 function adminGoHome(){ state.adminTab='businesses'; state.adminSearch=''; state.sheet=null; render(); document.body.scrollTop=0; document.documentElement.scrollTop=0; }
 
 // ---- Admin -> Stores -> one store: its listings by category, with actions ----
-const ADMIN_ITEM_FILTERS = [['all','All'],['pending','Waiting'],['live','Live'],['paused','Paused'],['rejected','Taken down']];
-function adminItemState(i){ return i.approvalStatus==='pending' ? 'pending' : i.approvalStatus==='rejected' ? 'rejected' : i.paused ? 'paused' : 'live'; }
+const ADMIN_ITEM_FILTERS = [['all','All'],['pending','Waiting'],['live','Live'],['paused','Paused'],['held','On hold'],['rejected','Taken down']];
+function adminItemState(i){ return i.approvalStatus==='pending' ? 'pending' : i.approvalStatus==='rejected' ? 'rejected' : i.heldAt ? 'held' : i.paused ? 'paused' : 'live'; }
 function openAdminStore(id){ state.adminStoreId = id; state.adminItemFilter = 'all'; state.adminItemSearch = ''; render(); window.scrollTo(0,0); }
 function adminStoreView(){
   const b = DB.businesses.find(x=>x.id===state.adminStoreId);
@@ -5978,7 +5987,7 @@ function adminStoreView(){
   const groups = {};
   list.forEach(i=>{ const c = i.category==='Other' && i.categoryOtherName ? i.categoryOtherName : (i.category||'General'); (groups[c] = groups[c] || []).push(i); });
   const pill = i => { const st = adminItemState(i);
-    return st==='pending' ? '<span class="status-pill wait">Waiting</span>' : st==='rejected' ? '<span class="status-pill bad">Taken down</span>' : st==='paused' ? '<span class="status-pill mid">Paused</span>' : isFeaturedNow(i) ? '<span class="status-pill ok">Live · <span class="gold-star">★</span> Featured</span>' : '<span class="status-pill ok">Live</span>'; };
+    return st==='pending' ? '<span class="status-pill wait">Waiting</span>' : st==='rejected' ? '<span class="status-pill bad">Taken down</span>' : st==='held' ? '<span class="status-pill bad">On hold</span>' : st==='paused' ? '<span class="status-pill mid">Paused</span>' : isFeaturedNow(i) ? '<span class="status-pill ok">Live · <span class="gold-star">★</span> Featured</span>' : '<span class="status-pill ok">Live</span>'; };
   const acts = i => { const st = adminItemState(i), id = i.id, btn = (cls,lbl,fn)=>`<button class="btn ${cls} btn-sm" onclick="${fn}">${lbl}</button>`;
     return [
       st==='pending' || st==='rejected' ? btn('btn-primary','Approve',`adminApproveItems(['${id}'])`) : '',
@@ -6000,7 +6009,7 @@ function adminStoreView(){
       <div><strong>${all.length}</strong><span>of ${storeItemLimit(b)}</span></div>
       <div><strong>${count('live')}</strong><span>Live</span></div>
       <div><strong>${count('pending')}</strong><span>Waiting</span></div>
-      <div><strong>${count('paused')}</strong><span>Paused</span></div>
+      <div><strong>${count('paused')}</strong><span>Paused</span></div>${count('held') ? `<div><strong>${count('held')}</strong><span>On hold</span></div>` : ''}
       <div><strong>${count('rejected')}</strong><span>Taken down</span></div>
     </div>
     <div class="adm-limit">
@@ -6332,7 +6341,7 @@ if(!DB.settings) DB.settings = { ...DEFAULT_SETTINGS };
 if(!DB.featuredRequests) DB.featuredRequests = [];
 function settingsFromRow(r){ return { swipeEnabled:!!r.swipe_enabled, featuredSlots:r.featured_slots||12, featuredPrice:Number(r.featured_price!=null?r.featured_price:50), featuredDays:r.featured_days||3, bankAccountName:r.bank_account_name||'', bankAccountNumber:r.bank_account_number||'', adEnabled:!!r.ad_enabled, adMediaUrl:r.ad_media_url||'', adMediaType:r.ad_media_type==='video'?'video':'image', adLink:r.ad_link||'', adSeconds:r.ad_seconds||10, adSkipAfter:r.ad_skip_after!=null?r.ad_skip_after:5, heroImageUrl:r.hero_image_url||'', siteImages:(r.site_images && typeof r.site_images==='object') ? r.site_images : {} }; }
 function featReqFromRow(r){ return { id:r.id, itemId:r.item_id, businessId:r.business_id, amount:Number(r.amount), days:r.days, paymentMethod:r.payment_method, status:r.status, slipUrl:r.slip_url||null, note:r.note||'', createdAt:new Date(r.created_at).getTime(), resolvedAt:r.resolved_at?new Date(r.resolved_at).getTime():null, startsAt:r.starts_at?new Date(r.starts_at).getTime():null, endsAt:r.ends_at?new Date(r.ends_at).getTime():null }; }
-function isApprovedItem(i){ return (i.approvalStatus||'approved')==='approved' && !i.paused; }   // listed: approved and not paused
+function isApprovedItem(i){ return (i.approvalStatus||'approved')==='approved' && !i.paused && !i.heldAt; }   // listed: approved, not paused, not on hold
 // Personal sellers (businesses.kind 'personal'): someone selling things they
 // own (a phone, a bike, fishing gear) without registering a store.
 function isPersonal(biz){ return !!biz && biz.kind==='personal'; }
@@ -6360,6 +6369,7 @@ function fmtDateTime(ms){ return new Date(ms).toLocaleString([], { day:'numeric'
 
 // Seller: status line on each item card.
 function itemStatusNoteHTML(i){
+  if(i.heldAt) return `<p class="item-status bad">On hold: your item extension wasn't renewed. Customers can't see it, and it will be deleted on ${holdDeleteText(i.heldAt)} unless you renew</p>`;
   if(i.paused) return `<p class="item-status paused">Paused. Customers can't see it until you resume it</p>`;
   if(i.approvalStatus==='pending') return `<p class="item-status wait">🕓 Waiting for Maarukeytu approval. Customers can't see it yet</p>`;
   if(i.approvalStatus==='rejected') return `<p class="item-status bad">✕ Not approved${i.approvalNote?`: ${escapeAttr(i.approvalNote)}`:''}. Edit it to send it again</p>`;
@@ -6472,6 +6482,11 @@ async function adminSetItemLimit(bizId){
   const row = await adminRpc('admin_set_item_limit', args); if(!row) return;
   b.itemLimit = row.item_limit!=null ? Number(row.item_limit) : null;
   b.extensionUntil = row.extension_until ? new Date(row.extension_until).getTime() : null;
+  b.itemsHeldAt = row.items_held_at ? new Date(row.items_held_at).getTime() : null;
+  if(heldItemsOf(b).length && sb){   // a renewal brings held items back: refresh which are still held
+    const { data } = await sb.from('items').select('id,held_at').eq('business_id', bizId);
+    (data||[]).forEach(r=>{ const it = DB.items.find(i=>i.id===r.id); if(it) it.heldAt = r.held_at ? new Date(r.held_at).getTime() : null; });
+  }
   toast(`${b.name} can now list up to ${storeItemLimit(b)} items${b.extensionUntil ? ` until ${extEndText(b)}` : ''}`); render();
 }
 async function adminFeatureItem(itemId, days){
@@ -15656,7 +15671,7 @@ const POLICY_CONTENT = {
     <h3>Auctions</h3>
     <p>When an auction ends, the highest bid becomes an order. You'll choose a delivery zone and payment method to finish placing it, the same as any other order.</p>
     <h3>Item extensions</h3>
-    <p>Every store can list up to 50 items for free. Personal sellers (selling without a store) can list up to 5 items. A store can raise its limit with an item extension for 1, 2 or 3 months, paid once, up front, to Maarukeytu by bank transfer: up to 100 items for MVR 100 a month, up to 150 items for MVR 150 a month, or up to 200 items for MVR 200 a month. Ask for one through Live support; it starts once the payment is confirmed. When it ends, your limit goes back to 50 items: your items stay listed, but you can't add more until you renew. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
+    <p>Every store can list up to 50 items for free. Personal sellers (selling without a store) can list up to 5 items. A store can raise its limit with an item extension for 1, 2 or 3 months, paid once, up front, to Maarukeytu by bank transfer: up to 100 items for MVR 100 a month, up to 150 items for MVR 150 a month, or up to 200 items for MVR 200 a month. Ask for one through Live support; it starts once the payment is confirmed. When it ends, you can't add items until you renew. If it isn't renewed within 15 days, only the first 50 items you added stay listed; the rest are put on hold and hidden from customers, and one month later items still on hold are deleted permanently. Renewing before then brings them back. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
     <h3>Payment disputes</h3>
     <p>If a payment looks wrong, contact the store first. If it isn't resolved, contact Maarukeytu support (see Contact us below).</p>
   `},

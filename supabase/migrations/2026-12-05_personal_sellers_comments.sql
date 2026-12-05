@@ -162,3 +162,16 @@ alter table item_likes enable row level security;
 drop policy if exists "likes own" on item_likes;
 create policy "likes own" on item_likes for all
   using (user_id = public.app_uid()) with check (user_id = public.app_uid());
+
+-- 6. Like counts shown next to the heart on every item card. Likes themselves
+--    stay private; this returns only how many each item has.
+create or replace function public.item_like_counts()
+returns table(item_id text, likes bigint)
+language sql
+stable
+security definer
+set search_path to 'public'
+as $$
+  select l.item_id, count(*) from item_likes l group by l.item_id;
+$$;
+grant execute on function public.item_like_counts() to anon, authenticated;

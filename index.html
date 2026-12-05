@@ -2528,6 +2528,11 @@
 .qa-item{padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.62); box-shadow:inset 0 0 0 1px rgba(138,101,18,.12);}
 .qa-item.offer{background:linear-gradient(135deg, rgba(227,181,82,.16), rgba(255,255,255,.7));}
 .qa-offer{margin-top:8px; font-size:.95em;}
+.fav-btn.has-n{width:auto; min-width:32px; padding:0 8px 0 7px; border-radius:999px; gap:3px;}
+.fav-n{font-size:10px; line-height:1; font-weight:700; letter-spacing:.01em; color:var(--ink-700, #4a3a1c); font-variant-numeric:tabular-nums;}
+.fav-btn.on .fav-n{color:var(--red);}
+.feat-panel .feat-grid .fav-btn.has-n{width:auto; min-width:24px; padding:0 6px 0 5px;}
+.feat-panel .feat-grid .fav-n{font-size:9px;}
 .qa-private{margin-top:6px; font-size:.74em; color:var(--ink-600, #6b5a3a);}
 .drop-tag{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:rgba(31,140,84,.12); color:#17663f; font-size:.8em; font-weight:700; text-decoration:line-through;}
 .drop-card{margin-bottom:18px;}
@@ -4330,7 +4335,7 @@ async function loadDB(opts){
       sample: Promise.resolve(sb.rpc('home_sample', { p_per: 20 }).select(ITEM_COLS)),
       b: selectAll('businesses'),
       ps: Promise.resolve(sb.from('platform_settings').select('*').eq('id',1).maybeSingle()),
-      sales: loadItemSales(), swipe: Promise.resolve(sb.rpc('swipe_connected_business_ids')),
+      sales: loadItemSales(), likes: loadLikeCounts(), swipe: Promise.resolve(sb.rpc('swipe_connected_business_ids')),
       cc: selectAll('custom_categories', 'name'), au: selectAll('auction_listings'), d: selectAll('delivery_persons'),
       fr: selectAll('featured_requests'),
       o: selectAll('orders'), pr: selectAll('pro_upgrade_requests'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
@@ -4353,7 +4358,7 @@ async function loadDB(opts){
     // Without the batch (an error), stage 1 waits for every item as before.
     const sampleRes = await q.sample.catch(()=>({ error:true }));
     const useSample = !!(onCore && sampleRes && !sampleRes.error && Array.isArray(sampleRes.data) && sampleRes.data.length);
-    const [b,i,au,d,cc,fr,ps,, swipeRes] = await Promise.all([q.b, useSample ? sampleRes : selectItems(), q.au,q.d,q.cc,q.fr,q.ps,q.sales,q.swipe]);
+    const [b,i,au,d,cc,fr,ps,, swipeRes] = await Promise.all([q.b, useSample ? sampleRes : selectItems(), q.au,q.d,q.cc,q.fr,q.ps,q.sales,q.swipe,q.likes]);
     reportFailed([['businesses',b],['items',i],['auctions',au],['delivery',d],['custom categories',cc]]);
     DB.businesses = (b.data||[]).map(r=>fromDbRow('businesses',r));
     DB.items = (i.data||[]).map(r=>fromDbRow('items',r));
@@ -5053,6 +5058,10 @@ async function refreshLiveListings(){
     if(document.hidden) return;
     const listings = (_liveTick++ % LIVE_LISTINGS_EVERY) === 0;
     // Questions and offers: every tick for sellers, every listings tick for buyers.
+    if(listings && state.role==='customer') loadLikeCounts().then(ch=>{
+      const typing = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+      if(ch && !state.sheet && !typing && ['custHome','custStore','custItem','custFavourites'].includes(state.screen)) render();
+    });
     if(listings || state.role==='business') loadMyComments().then(ch=>{
       const typing = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
       if(ch && !state.sheet && !typing && (state.screen==='bizHome' || state.screen==='custItem')) render();
@@ -7730,6 +7739,17 @@ async function loadItemSales(){
   if(!sb) return;
   try{ const { data, error } = await sb.rpc('item_sales'); if(!error) DB.sales = Object.fromEntries((data||[]).map(r=>[r.item_id, Number(r.units)||0])); }catch(e){}
 }
+// How many people liked each item (item_like_counts(): totals only; who liked
+// what stays private). Shown small beside the heart on cards (favBtnHTML()).
+async function loadLikeCounts(){
+  if(!sb) return false;
+  try{ const { data, error } = await sb.rpc('item_like_counts'); if(error) return false;
+    const next = Object.fromEntries((data||[]).map(r=>[r.item_id, Number(r.likes)||0]));
+    const changed = JSON.stringify(next) !== JSON.stringify(DB.likeCounts||{}); DB.likeCounts = next; return changed;
+  }catch(e){ return false; }
+}
+function likeCount(itemId){ return (DB.likeCounts||{})[itemId] || 0; }
+function likeCountText(n){ return n >= 1000 ? (Math.round(n/100)/10)+'k' : String(n); }
 function unitsSold(itemId){ return (DB.sales||{})[itemId] || 0; }
 function soldLabelHTML(item){ const n = unitsSold(item.id); return n ? `<span class="sold-tag">🔥 ${n} sold</span>` : ''; }
 // Most sold first; items with no app sales keep their usual order after them.
@@ -11976,15 +11996,16 @@ async function toggleFavourite(itemId){
   if(!state.favourites) state.favourites = {};
   const it = DB.items.find(i=>i.id===itemId);
   const on = !state.favourites[itemId];
-  if(on){ state.favourites[itemId] = true; if(it) _likePrice[itemId] = effectivePrice(it); }
-  else { delete state.favourites[itemId]; delete _likePrice[itemId]; }
+  if(!DB.likeCounts) DB.likeCounts = {};
+  if(on){ state.favourites[itemId] = true; if(it) _likePrice[itemId] = effectivePrice(it); DB.likeCounts[itemId] = likeCount(itemId) + 1; }
+  else { delete state.favourites[itemId]; delete _likePrice[itemId]; DB.likeCounts[itemId] = Math.max(0, likeCount(itemId) - 1); }
   render();
   if(on) toast("Saved. We'll tell you if the price drops");
   if(!sb) return;
   const { error } = on
     ? await sb.from('item_likes').upsert({ user_id: state.customerId, item_id: itemId, price_at_like: it ? effectivePrice(it) : null })
     : await sb.from('item_likes').delete().eq('user_id', state.customerId).eq('item_id', itemId);
-  if(error){ console.error('like save failed:', error); if(on) delete state.favourites[itemId]; else state.favourites[itemId] = true; toast('Could not save. Try again','bad'); render(); }
+  if(error){ console.error('like save failed:', error); if(on) delete state.favourites[itemId]; else state.favourites[itemId] = true; DB.likeCounts[itemId] = Math.max(0, likeCount(itemId) + (on ? -1 : 1)); toast('Could not save. Try again','bad'); render(); }
 }
 // Line-art heart in currentColor (outline when not favourited, filled when it
 // is; .fav-btn.on turns it red) - matches ICON_HAMBURGER/ICON_BELL/ICON_SEARCH's style instead of an emoji.
@@ -11993,7 +12014,9 @@ function iconHeart(filled){
 }
 function favBtnHTML(itemId){
   const fav = isFavourite(itemId);
-  return `<button class="fav-btn${fav?' on':''}" aria-label="${fav?'Remove from favourites':'Add to favourites'}" onclick="event.stopPropagation(); toggleFavourite('${itemId}')" title="${fav?'Remove from favourites':'Add to favourites'}">${iconHeart(fav)}</button>`;
+  const n = likeCount(itemId);
+  const lbl = (fav?'Remove from favourites':'Add to favourites') + (n ? ` (${n} like${n===1?'':'s'})` : '');
+  return `<button class="fav-btn${fav?' on':''}${n?' has-n':''}" aria-label="${lbl}" onclick="event.stopPropagation(); toggleFavourite('${itemId}')" title="${lbl}">${iconHeart(fav)}${n ? `<span class="fav-n">${likeCountText(n)}</span>` : ''}</button>`;
 }
 // Auctions don't use "stock" (they're one-of-a-kind, sold via bidding), so only a
 // buy_now or rental listing can be out of stock - the exact number is never shown

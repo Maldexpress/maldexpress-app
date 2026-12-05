@@ -2528,6 +2528,12 @@
 .qa-item{padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.62); box-shadow:inset 0 0 0 1px rgba(138,101,18,.12);}
 .qa-item.offer{background:linear-gradient(135deg, rgba(227,181,82,.16), rgba(255,255,255,.7));}
 .qa-offer{margin-top:8px; font-size:.95em;}
+.qa-private{margin-top:6px; font-size:.74em; color:var(--ink-600, #6b5a3a);}
+.drop-tag{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:rgba(31,140,84,.12); color:#17663f; font-size:.8em; font-weight:700; text-decoration:line-through;}
+.drop-card{margin-bottom:18px;}
+.drop-row{display:flex; justify-content:space-between; gap:10px; width:100%; background:none; border:0; border-top:1px solid rgba(138,101,18,.12); padding:10px 0 0; margin-top:10px; font:inherit; color:inherit; cursor:pointer; text-align:left;}
+.drop-row span{white-space:nowrap; font-weight:700; color:#17663f;}
+.drop-row s{color:var(--ink-600, #6b5a3a); font-weight:400; margin-right:4px;}
 .qa-offer strong{color:var(--sunset-dk, var(--ink-900)); font-size:1.08em;}
 .qa-text{margin-top:6px; font-size:.92em; line-height:1.45; overflow-wrap:anywhere;}
 .qa-reply{margin-top:10px; padding:8px 12px; border-left:3px solid var(--lagoon-500); background:rgba(138,101,18,.06); border-radius:0 12px 12px 0;}
@@ -4328,7 +4334,7 @@ async function loadDB(opts){
       cc: selectAll('custom_categories', 'name'), au: selectAll('auction_listings'), d: selectAll('delivery_persons'),
       fr: selectAll('featured_requests'),
       o: selectAll('orders'), pr: selectAll('pro_upgrade_requests'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
-      cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(), bills: loadStoreBills(), cm: loadMyComments(),
+      cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(), bills: loadStoreBills(), cm: loadMyComments(), lk: loadLikes(),
     };
     Object.values(q).forEach(pr=>Promise.resolve(pr).catch(()=>{}));   // no unhandled rejections while stage 1 runs
     // Promise.all only rejects on a thrown/network-level failure - a query that
@@ -4370,7 +4376,7 @@ async function loadDB(opts){
     // Home only needs the first batch, and needAllItems() fetches the rest the
     // moment something needs it (search, a category, a store, the cart, PC...).
     if(_itemsPartial && fullCatalogueNeeded()) needAllItems();
-    const [o,pr,bk,bd,cr,ad] = await Promise.all([q.o,q.pr,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills,q.cm]);
+    const [o,pr,bk,bd,cr,ad] = await Promise.all([q.o,q.pr,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills,q.cm,q.lk]);
     reportFailed([['orders',o],['pro upgrade requests',pr],['rental bookings',bk],['auction bids',bd],['category requests',cr],['addresses',ad]]);
     DB.orders = await Promise.all((o.data||[]).map(async r=>{ const ord=fromDbRow('orders',r); await decryptOrderRow(ord, r); return ord; }));
     DB.orders.sort((a,b2)=>b2.createdAt-a.createdAt);
@@ -7783,6 +7789,7 @@ function commentHTML(c, seller){
       <div class="row" style="gap:8px; min-width:0;"><span class="rev-av">${escapeAttr((c.authorName||'C').trim().charAt(0).toUpperCase())}</span><div style="min-width:0;"><strong style="font-size:.9em;">${escapeAttr(c.authorName)}${mine?' (you)':''}</strong><div class="muted" style="font-size:.74em;">${c.kind==='offer'?'Price offer':'Question'} · ${cmtTime(c.createdAt)}</div></div></div>
       ${c.kind==='offer' ? offerPillHTML(c) : ''}
     </div>
+    ${c.kind==='offer' ? `<p class="qa-private">🔒 Private: only ${seller ? 'you and this buyer' : 'you and the seller'} see this</p>` : ''}
     ${c.kind==='offer' ? `<p class="qa-offer">Offered <strong>${money(c.offerAmount)}</strong></p>` : ''}
     ${c.body ? `<p class="qa-text">${escapeAttr(c.body).replace(/\n/g,'<br>')}</p>` : ''}
     ${c.reply && state.cmtEdit!==c.id ? `<div class="qa-reply"><span>Seller</span><p>${escapeAttr(c.reply).replace(/\n/g,'<br>')}</p></div>` : ''}
@@ -7800,8 +7807,9 @@ function commentActionsHTML(c, seller, mine){
 }
 function itemCommentsHTML(item){
   if(!_cmtLoaded[item.id]) loadItemComments(item.id);
-  const list = itemComments(item.id);
   const seller = isMyItemBiz(item.businessId);
+  // Offers are private: only the buyer who made one and the seller see it.
+  const list = itemComments(item.id).filter(c=>c.kind!=='offer' || seller || (state.authed && c.authorId===state.customerId));
   const canOffer = (item.listingType||'buy_now')==='buy_now' && !isOutOfStock(item) && !seller;
   const myPending = state.authed ? list.find(c=>c.kind==='offer' && c.authorId===state.customerId && c.offerStatus==='pending') : null;
   const acc = state.authed ? myAcceptedOffer(item.id) : null;
@@ -7857,7 +7865,7 @@ function sheetMakeOffer(){
   const p = effectivePrice(item);
   const sug = [5,10,15].map(k=>Math.max(1, Math.floor(p*(1-k/100))));
   return `<h2>Make an offer</h2>
-  <p class="muted" style="margin-bottom:12px;">${escapeAttr(item.name)} · listed at <strong>${money(p)}</strong>. Your offer shows under the item. If the seller accepts, you can buy one at your price.</p>
+  <p class="muted" style="margin-bottom:12px;">${escapeAttr(item.name)} · listed at <strong>${money(p)}</strong>. Your offer is private: only you and the seller see it. If the seller accepts, you can buy one at your price.</p>
   <div class="field"><label>Your offer (MVR)</label><input id="of_amt" type="number" inputmode="decimal" min="1" max="${p}" placeholder="Less than ${p}"></div>
   <div class="cond-chips" style="margin:-4px 0 12px;">${sug.map(v=>`<button type="button" class="opt-chip" onclick="document.getElementById('of_amt').value='${v}'">${money(v)}</button>`).join('')}</div>
   <div class="field"><label>Note to the seller (optional)</label><textarea id="of_note" rows="2" maxlength="500" placeholder="e.g. I can pick it up today"></textarea></div>
@@ -7938,7 +7946,7 @@ function sheetSellerComments(){
   const open = new Set(sellerOpenComments(biz.id).map(c=>c.id));
   all.sort((a,b)=>(open.has(b.id)-open.has(a.id)) || (b.createdAt-a.createdAt));
   return `<h2>Questions and offers</h2>
-  <p class="muted" style="margin-bottom:12px;">Buyers see your answers under the item. Accepting an offer lets that buyer buy one at their price.</p>
+  <p class="muted" style="margin-bottom:12px;">Answers to questions show under the item for everyone. Offers and your notes on them are private between you and that buyer. Accepting an offer lets that buyer buy one at their price.</p>
   ${all.length ? `<div class="qa-list">${all.slice(0,60).map(c=>{ const it = DB.items.find(i=>i.id===c.itemId); return `<div class="qa-group"><span class="qa-item-link">${escapeAttr(it?it.name:'Item')}</span>${commentHTML(c, true)}</div>`; }).join('')}</div>`
     : `<div class="empty"><span class="ic">💬</span>No questions or offers yet</div>`}`;
 }
@@ -11506,6 +11514,7 @@ function renderCustFavourites(){
     return;
   }
   const items = DB.items.filter(i=>isFavourite(i.id));
+  const drops = items.filter(i=>likeDrop(i.id) && isApprovedItem(i));
   const groups = Object.keys(LISTING_TYPE_META).map(key=>({
     label: LISTING_TYPE_META[key].label,
     items: items.filter(i=>(i.listingType||'buy_now')===key)
@@ -11513,6 +11522,7 @@ function renderCustFavourites(){
   document.getElementById('app').innerHTML = wrapShell('customer','custFavourites', `
     ${topbar('Favourites')}
     <div style="padding:4px 0 0;">
+      ${drops.length ? `<div class="glass card drop-card"><h3>Price dropped</h3>${drops.map(i=>{ const d = likeDrop(i.id); return `<button class="drop-row" onclick="openItemDetail('${i.id}')"><strong>${escapeAttr(i.name)}</strong><span><s>${money(d.was)}</s> ${money(d.now)}</span></button>`; }).join('')}</div>` : ''}
       ${groups.length ? groups.map(g=>`
         <div class="section" style="margin-bottom:22px;">
           <h2 style="margin-bottom:12px;">${g.label}</h2>
@@ -11763,7 +11773,7 @@ function deskPanelHTML(){
     body = items.length ? `<div class="rp-list">${items.map(i=>`
       <div class="rp-row">
         <button class="rp-thumb" onclick="openItemDetail('${i.id}')" aria-label="Open ${t(i.name)}">${itemThumbHTML(i)}</button>
-        <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${i.id}')">${t(i.name)}</button><span class="rp-price">${money(effectivePrice(i))}</span></div>
+        <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${i.id}')">${t(i.name)}</button><span class="rp-price">${money(effectivePrice(i))}${likeDrop(i.id) ? ` <span class="drop-tag">was ${money(likeDrop(i.id).was)}</span>` : ''}</span></div>
         <button class="rp-x" aria-label="Remove from saved" onclick="toggleFavourite('${i.id}')">✕</button>
       </div>`).join('')}</div>` : `<div class="rp-empty">Nothing saved yet. Tap the heart on an item to save it.</div>`;
   } else if(k==='orders'){
@@ -11945,12 +11955,36 @@ function rentalRateSuffix(item){
 // they tapped is remembered (state.pendingFavItemId) and actually favourited
 // once they finish signing in or signing up - see resolvePendingIntent().
 function isFavourite(itemId){ return !!(state.favourites && state.favourites[itemId]); }
-function toggleFavourite(itemId){
+// Likes (the heart) are saved in item_likes with the price at the time, so a
+// price drop on a liked item shows in the bell and on Favourites (likeDrop()).
+let _likePrice = {};   // itemId -> price when liked
+async function loadLikes(){
+  if(!sb || !state.authed || !state.customerId) return;
+  const { data, error } = await sb.from('item_likes').select('item_id,price_at_like').eq('user_id', state.customerId);
+  if(error){ console.error('loadLikes:', error); return; }
+  state.favourites = {}; _likePrice = {};
+  (data||[]).forEach(r=>{ state.favourites[r.item_id] = true; if(r.price_at_like!=null) _likePrice[r.item_id] = Number(r.price_at_like); });
+}
+function likeDrop(itemId){
+  const it = DB.items.find(i=>i.id===itemId), was = _likePrice[itemId];
+  if(!it || was==null || !isFavourite(itemId) || it.listingType==='auction') return null;
+  const now = effectivePrice(it);
+  return now < was - 0.005 ? { was, now } : null;
+}
+async function toggleFavourite(itemId){
   if(sb && !state.authed){ state.pendingFavItemId = itemId; openSheet('signIn', {intent:'fav'}); return; }
   if(!state.favourites) state.favourites = {};
-  if(state.favourites[itemId]) delete state.favourites[itemId];
-  else state.favourites[itemId] = true;
+  const it = DB.items.find(i=>i.id===itemId);
+  const on = !state.favourites[itemId];
+  if(on){ state.favourites[itemId] = true; if(it) _likePrice[itemId] = effectivePrice(it); }
+  else { delete state.favourites[itemId]; delete _likePrice[itemId]; }
   render();
+  if(on) toast("Saved. We'll tell you if the price drops");
+  if(!sb) return;
+  const { error } = on
+    ? await sb.from('item_likes').upsert({ user_id: state.customerId, item_id: itemId, price_at_like: it ? effectivePrice(it) : null })
+    : await sb.from('item_likes').delete().eq('user_id', state.customerId).eq('item_id', itemId);
+  if(error){ console.error('like save failed:', error); if(on) delete state.favourites[itemId]; else state.favourites[itemId] = true; toast('Could not save. Try again','bad'); render(); }
 }
 // Line-art heart in currentColor (outline when not favourited, filled when it
 // is; .fav-btn.on turns it red) - matches ICON_HAMBURGER/ICON_BELL/ICON_SEARCH's style instead of an emoji.
@@ -12065,6 +12099,10 @@ function customerNotifications(){
     else if(o.paymentStatus==='slip_uploaded') notifs.push({ id:o.id, icon:'⏳', text:`Order ${idTag} slip sent — waiting on store to confirm`, ts:o.createdAt });
     else if(o.status==='delivered') notifs.push({ id:o.id, icon:'✅', text:`Order ${idTag} delivered`, ts:o.createdAt });
     else if(o.paymentStatus==='paid'||o.paymentStatus==='settled') notifs.push({ id:o.id, icon:'💳', text:`Order ${idTag} payment confirmed`, ts:o.createdAt });
+  });
+  Object.keys(state.favourites||{}).forEach(id=>{
+    const d = likeDrop(id); const it = d && DB.items.find(i=>i.id===id); if(!it || !isApprovedItem(it)) return;
+    notifs.push({ id:'drop_'+id+'_'+d.now, itemId:id, icon:'🏷️', text:`Price drop on “${escapeAttr(it.name)}”: ${money(d.was)} → ${money(d.now)}`, ts:Date.now() });
   });
   [..._cmt.values()].filter(c=>c.authorId===state.customerId).forEach(c=>{
     const it = DB.items.find(i=>i.id===c.itemId); const nm = escapeAttr(it ? it.name : 'an item');
@@ -15622,6 +15660,7 @@ async function signOutCustomer(){
   if(fbAuth) await fbAuth.signOut();
   applySession(null);
   _screenHistory = [];
+  state.favourites = {}; _likePrice = {}; _cmt.clear(); _myCmtSig = '';
   state.role='customer'; state.activeBizId=null; state.activeDelId=null; state.drawerOpen=false;
   go('custHome');
   toast('Signed out');

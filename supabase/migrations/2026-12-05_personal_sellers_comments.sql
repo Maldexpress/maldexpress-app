@@ -138,3 +138,27 @@ begin
     where id = p_id and author_id = public.app_uid() and kind = 'offer' and offer_status = 'pending' returning *;
 end $$;
 grant execute on function public.withdraw_item_offer(text) to anon, authenticated;
+
+-- 4. Offers are private (2026-12-05, the owner's ask): an offer and its note
+--    are seen only by the buyer who made it and the seller (and admins).
+--    Questions stay public under the item.
+drop policy if exists "comments read" on item_comments;
+create policy "comments read" on item_comments for select using (
+  (kind = 'question' and exists (select 1 from items i where i.id = item_comments.item_id and i.approval_status = 'approved' and not i.paused))
+  or author_id = public.app_uid()
+  or exists (select 1 from businesses b where b.id = item_comments.business_id and b.owner_id = public.app_uid())
+  or public.is_admin());
+
+-- 5. Likes (the heart) are saved, with the price when the item was liked, so
+--    the app can tell the buyer when the price drops.
+create table if not exists item_likes (
+  user_id text not null,
+  item_id text not null references items(id) on delete cascade,
+  price_at_like numeric,
+  created_at timestamptz not null default now(),
+  primary key (user_id, item_id)
+);
+alter table item_likes enable row level security;
+drop policy if exists "likes own" on item_likes;
+create policy "likes own" on item_likes for all
+  using (user_id = public.app_uid()) with check (user_id = public.app_uid());

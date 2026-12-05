@@ -4525,7 +4525,7 @@ function toDbRow(part, o){
   if(part==='addresses') return { id:o.id, customer_id:o.customerId, category:o.category, name:o.name||null, phone:o.phone||null, address:o.address||null, zone:o.zone||null, island:o.island||null, harbour:o.harbour||null, is_default:!!o.isDefault, created_at:new Date(o.createdAt).toISOString() };
 }
 function fromDbRow(part, r){
-  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||undefined, extensionUntil:r.extension_until?new Date(r.extension_until).getTime():null, itemsHeldAt:r.items_held_at?new Date(r.items_held_at).getTime():null };
+  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||undefined, extensionUntil:r.extension_until?new Date(r.extension_until).getTime():null, itemsHeldAt:r.items_held_at?new Date(r.items_held_at).getTime():null, lastAuctionAt:r.last_auction_at?new Date(r.last_auction_at).getTime():null };
   if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , heldAt: r.held_at ? new Date(r.held_at).getTime() : null, createdAt: r.created_at ? new Date(r.created_at).getTime() : null, photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null), offersEnabled: !('offers_enabled' in r) ? undefined : !!r.offers_enabled };
   if(part==='delivery') return { id:r.id, userId:r.user_id, name:r.name, phone:r.phone, island:r.island||null, online:!!r.online, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, locationUpdatedAt:r.location_updated_at?new Date(r.location_updated_at).getTime():null };
   if(part==='orders') return { id:r.id, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone, items:r.items, itemsTotal:Number(r.items_total), deliveryFee:Number(r.delivery_fee), extraDeliveryFee:Number(r.extra_delivery_fee||0), total:Number(r.total), zone:r.zone, deliveryPersonId:r.delivery_person_id, deliveryPersonName:r.delivery_person_name, paymentMethod:r.payment_method, paymentStatus:r.payment_status, status:r.status, slipDataUrl:r.slip_url, createdAt:new Date(r.created_at).getTime(), deliveryType:r.delivery_type||'zone', deliveryPartnerPayout:r.delivery_partner_payout!=null?Number(r.delivery_partner_payout):Number(r.delivery_fee), payoutStatus:r.payout_status||null, deliveryTargetType:r.delivery_target_type||'person', receiverName:r.receiver_name||null, receiverPhone:r.receiver_phone||null, receiverAddress:r.receiver_address||null, boatDepartureAt:r.boat_departure_at?new Date(r.boat_departure_at).getTime():null, rentalItemId:r.rental_item_id||null, rentalDays:r.rental_days||null, rentalFulfillment:r.rental_fulfillment||null, pickupLocation:r.pickup_location||null, needsDeliveryPartner:!!r.needs_delivery_partner, rentalPayoutTiming:r.rental_payout_timing||null, readyForPickup:!!r.ready_for_pickup, selfDelivery:!!r.self_delivery, handoffPhotoUrl:r.handoff_photo_url||null, rentalFeeAmount:r.rental_fee_amount!=null?Number(r.rental_fee_amount):null, rentalFeeTiming:r.rental_fee_timing||null, rentalReturnedAt:r.rental_returned_at?new Date(r.rental_returned_at).getTime():null, rentalReturnFeeStatus:r.rental_return_fee_status||null, pendingRiderId:r.pending_rider_id||null, discountAmount:Number(r.discount_amount||0), slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null,
@@ -4679,7 +4679,7 @@ async function saveDB(part, only){
     // upsert if the batch includes even one row this session doesn't own.
     const rows = (only || DB[part]).map(o=>toDbRow(part,o));
     const { error } = await sb.from(TABLES[part]).upsert(rows);
-    if(error){ console.error(error); toast(/item_limit_reached/.test(error.message) ? `Your store has reached the ${storeItemLimit(currentBiz())}-item limit` : /photo_in_use/.test(error.message) ? `A photo is already used for “${(error.message.split('photo_in_use:')[1]||'another item').trim()}”. Each item needs its own photo` : /store_bank_required/.test(error.message) ? 'Add your store bank account in Settings first' : 'Save failed: '+error.message, 'bad'); return false; }
+    if(error){ console.error(error); toast(/item_limit_reached/.test(error.message) ? `Your store has reached the ${storeItemLimit(currentBiz())}-item limit` : /photo_in_use/.test(error.message) ? `A photo is already used for “${(error.message.split('photo_in_use:')[1]||'another item').trim()}”. Each item needs its own photo` : /store_bank_required/.test(error.message) ? 'Add your store bank account in Settings first' : /auction_fee_unpaid/.test(error.message) ? 'Pay the 5% auction fee to Maarukeytu first' : /personal_auction_monthly/.test(error.message) ? `You can list ${PERSONAL_AUCTIONS_PER_MONTH} auction a month. Your next one can go up from ${nextAuctionDate()}` : 'Save failed: '+error.message, 'bad'); return false; }
     return true;
   }catch(e){ console.error(e); toast('Save failed — check connection', 'bad'); return false; }
 }
@@ -6802,6 +6802,37 @@ function isApprovedItem(i){ return (i.approvalStatus||'approved')==='approved' &
 // Personal sellers (businesses.kind 'personal'): someone selling things they
 // own (a phone, a bike, fishing gear) without registering a store.
 function isPersonal(biz){ return !!biz && biz.kind==='personal'; }
+// Personal sellers and auctions (2026-12-05, the owner's ask): 1 auction per
+// calendar month (Maldives time), and while the 5% fee on an auction win is
+// unpaid they can't list anything new. The DB enforces both
+// (items_personal_rules: personal_auction_monthly / auction_fee_unpaid).
+const PERSONAL_AUCTIONS_PER_MONTH = 1;
+const MV_OFFSET_MS = 5*3600000;
+function mvMonthStart(add=0){ const d = new Date(Date.now()+MV_OFFSET_MS); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+add, 1) - MV_OFFSET_MS; }
+function personalAuctionUsed(biz){
+  if(!isPersonal(biz)) return false;
+  const ms = mvMonthStart();
+  return (biz.lastAuctionAt||0) >= ms || DB.items.some(i=>i.businessId===biz.id && i.listingType==='auction' && (i.createdAt||i.submittedAt||0) >= ms);
+}
+function nextAuctionDate(){ return fmtDay(mvMonthStart(1) + MV_OFFSET_MS); }   // + offset: the 1st on any device clock
+function auctionFeeOrders(biz){ return biz ? DB.orders.filter(o=>o.businessId===biz.id && Number(o.platformFeeDue)>0 && !o.feeSettledAt && isAuctionOrder(o)) : []; }
+function auctionFeeOwed(biz){ return round2(auctionFeeOrders(biz).reduce((s,o)=>s+Number(o.platformFeeDue||0),0)); }
+function personalListingBlocked(biz){ return isPersonal(biz) && auctionFeeOwed(biz) > 0; }
+function auctionFeeNoticeHTML(biz){
+  if(!personalListingBlocked(biz)) return '';
+  return `<div class="card notice-warn" style="margin-bottom:12px;"><p style="font-size:.88em;"><strong>Pay the auction fee to list again.</strong> You owe Maarukeytu ${money(auctionFeeOwed(biz))} (5% of your auction win). Until it's paid you can't list new items.</p><button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="openSheet('auctionFee')">Pay the fee</button></div>`;
+}
+function sheetAuctionFee(){
+  const biz = currentBiz(); const due = auctionFeeOwed(biz); const list = auctionFeeOrders(biz);
+  const st = DB.settings || {}; const hasBank = !!String(st.bankAccountNumber||'').trim();
+  if(!due) return `<h2>Auction fee</h2><p class="muted">Nothing to pay. You can list items.</p><button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="closeSheet()">OK</button>`;
+  return `<h2>Pay the auction fee</h2>
+    <p class="muted" style="font-size:.9em;">Maarukeytu takes 5% of every auction win. Pay ${money(due)} to list new items again.</p>
+    <div class="owe-list" style="margin-top:10px;">${list.map(o=>`<div class="owe-row"><span>Auction #${o.id.slice(-5).toUpperCase()} · ${money(o.total)}</span><span>${money(o.platformFeeDue)}</span></div>`).join('')}</div>
+    ${hasBank ? `<div class="acct-box" style="margin-top:12px;"><div class="lbl">Transfer ${money(due)} to</div><div class="val">${acctValHTML(st.bankAccountName, st.bankAccountNumber)}</div></div>` : `<p class="muted" style="font-size:.84em; margin-top:10px;">Maarukeytu's bank account isn't set yet. Ask Live support how to pay.</p>`}
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="openNewTicket(${escapeAttr(JSON.stringify({ topic:'payment', subject:'Auction fee '+money(due), body:'I transferred '+money(due)+' for the 5% Maarukeytu fee on my auction'+(list.length===1?'':'s')+' ('+list.map(o=>'#'+o.id.slice(-5).toUpperCase()).join(', ')+'). Seller: '+(biz&&biz.name||'') }))})">I've paid. Tell Maarukeytu</button>
+    <p class="muted" style="font-size:.8em; margin-top:8px;">You can list again once Maarukeytu marks it received.</p>`;
+}
 const CONDITIONS = { new:'New', like_new:'Like new', good:'Good', fair:'Fair' };
 function conditionLabel(k){ return CONDITIONS[k] || ''; }
 function isFeaturedNow(i){ return isApprovedItem(i) && i.featuredUntil && i.featuredUntil > Date.now(); }
@@ -7247,8 +7278,9 @@ function openWorkModeOnStart(){
 }
 function workModeButtonsHTML(){
   const st = myStores().length, rd = myRiderProfiles().length;
-  if(!st && !rd) return '';
-  return `<div class="mode-group${st && rd ? ' two' : ''}">${st ? (myStores().every(isPersonal) ? `<button class="mode-pill" onclick="switchToStoreMode()" aria-label="Switch to my selling">${lineIcon('tag')}<span>Selling</span></button>` : `<button class="mode-pill" onclick="switchToStoreMode()" aria-label="Switch to my store">${lineIcon('store')}<span>My store</span></button>`) : ''}${rd ? `<button class="mode-pill" onclick="switchToRiderMode()" aria-label="Switch to my deliveries">${lineIcon('scooter')}<span>Deliveries</span></button>` : ''}</div>`;
+  // Buyers without a store or seller profile get Sell (2026-12-05, the owner's ask):
+  // startSellItem() signs them in if needed, then opens Sell an item.
+  return `<div class="mode-group${rd ? ' two' : ''}">${!st ? `<button class="mode-pill" onclick="startSellItem()" aria-label="Sell an item">${lineIcon('tag')}<span>Sell</span></button>` : (myStores().every(isPersonal) ? `<button class="mode-pill" onclick="switchToStoreMode()" aria-label="Switch to my selling">${lineIcon('tag')}<span>Selling</span></button>` : `<button class="mode-pill" onclick="switchToStoreMode()" aria-label="Switch to my store">${lineIcon('store')}<span>My store</span></button>`)}${rd ? `<button class="mode-pill" onclick="switchToRiderMode()" aria-label="Switch to my deliveries">${lineIcon('scooter')}<span>Deliveries</span></button>` : ''}</div>`;
 }
 
 /* =================== BUSINESS / DELIVERY PICKER (scoped to the signed-in account) === */
@@ -7522,6 +7554,7 @@ function sheetHTML(){
   else if(state.sheet==='custEditAddress') body = sheetCustEditAddress();
   else if(state.sheet==='storeBill') body = sheetStoreBill();
   else if(state.sheet==='itemLimit') body = sheetItemLimit();
+  else if(state.sheet==='auctionFee') body = sheetAuctionFee();
   else if(state.sheet==='sellerSignup') body = sheetSellerSignup();
   else if(state.sheet==='upgradeStore') body = sheetUpgradeStore();
   else if(state.sheet==='adminOrder') body = sheetAdminOrder();
@@ -7695,7 +7728,7 @@ function sheetUpgradeStore(){
   <div class="field"><label>Category (mark all that fit)</label>${catChecklistHTML('us_cat', '')}</div>
   <button class="btn btn-primary" style="margin-top:14px;" onclick="submitUpgradeStore()">Open my store</button>`;
 }
-async function submitUpgradeStore(){
+async function submitUpgradeStore(){ if(personalListingBlocked(currentBiz())){ openSheet('auctionFee'); return; }
   const biz = currentBiz(); if(!biz) return;
   const name = val('us_name'), cat = getCatChecklistValue('us_cat');
   if(!name){ toast('Enter a store name','bad'); return; }
@@ -8584,6 +8617,7 @@ function renderBizHome(biz,t){
         <button class="bq" onclick="openShare('store','${biz.id}')"><span class="bq-ic" aria-hidden="true">${ICON_SHARE}</span><span class="bq-t"><strong>${isPersonal(biz) ? 'Share your items' : 'Share your store'}</strong><small>WhatsApp, Viber, Instagram…</small></span></button>
         ${isPersonal(biz) ? `<button class="bq" onclick="startAddItem()"><span class="bq-ic" aria-hidden="true">🏷️</span><span class="bq-t"><strong>Sell another item</strong><small>Photos, price and condition</small></span></button>` : `<button class="bq" onclick="go('bizStorefront')"><span class="bq-ic" aria-hidden="true">🎨</span><span class="bq-t"><strong>Store page</strong><small>${storefrontOf(biz).length || sfSlidesOf(biz).length ? `${sfSlidesOf(biz).length} slide${sfSlidesOf(biz).length===1?'':'s'} · ${storefrontOf(biz).length} section${storefrontOf(biz).length===1?'':'s'}` : 'Slides, banners and rows'}</small></span></button>`}
       </div>
+      ${isPersonal(biz) && personalListingBlocked(biz) ? `<div style="margin-top:12px;">${auctionFeeNoticeHTML(biz)}</div>` : ''}
       ${isPersonal(biz) ? `<div class="card notice-info" style="margin-top:12px;"><p style="font-size:.88em;">${DB.items.filter(i=>i.businessId===biz.id).length} of ${storeItemLimit(biz)} items listed. Personal sellers can list up to ${PERSONAL_ITEM_LIMIT}; register a store to list up to ${STORE_ITEM_LIMIT} free.</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('upgradeStore')">Register a store</button></div>` : ''}
       ${sellerQACardHTML(biz)}
       <div class="row" style="gap:10px; margin:14px 0 18px;">
@@ -8672,12 +8706,12 @@ function renderBizItems(biz,t){
   const myItems = DB.items.filter(i=>i.businessId===biz.id);
   settleExpiredAuctions(myItems);
   const cats = ['All', ...new Set(myItems.map(i=>i.category||'General'))];
-  const canAdd = myItems.length < t.limit;
+  const canAdd = myItems.length < t.limit && !personalListingBlocked(biz);
   document.getElementById('app').innerHTML = wrapShell('business','bizItems', `
     ${topbar('My items', `${myItems.length} listed`)}
     <div style="padding:4px 0 0;">
-      ${canAdd ? `<div class="bulk-cta"><div><strong>Adding lots of items?</strong><p class="muted">Fill in our template in Excel or Google Sheets and upload it to add them all at once.</p></div><button class="btn btn-outline btn-sm" onclick="if(requireStoreBank()){ _bulk=null; _bulkPhotos={}; openSheet('bulkItems'); }">Upload a list</button></div>` : ''}
-      ${!canAdd ? `<div class="card notice-warn limit-note"><p style="font-size:.88em;">${isPersonal(biz) ? `You've listed ${t.limit} items, the most for a personal seller. Register a store to list up to ${STORE_ITEM_LIMIT}.` : `You've reached your ${t.limit}-item limit. To list more, get an item extension or contact Live support.`}</p><button class="btn btn-outline btn-sm" onclick="openSheet('${isPersonal(biz) ? 'upgradeStore' : 'itemLimit'}')">${isPersonal(biz) ? 'Register a store' : 'See extensions'}</button></div>` : ''}
+      ${canAdd ? `<div class="bulk-cta"><div><strong>Adding lots of items?</strong><p class="muted">Fill in our template in Excel or Google Sheets and upload it to add them all at once.</p></div><button class="btn btn-outline btn-sm" onclick="if(personalListingBlocked(currentBiz())){ openSheet('auctionFee'); } else if(requireStoreBank()){ _bulk=null; _bulkPhotos={}; openSheet('bulkItems'); }">Upload a list</button></div>` : ''}
+      ${personalListingBlocked(biz) ? auctionFeeNoticeHTML(biz) : !canAdd ? `<div class="card notice-warn limit-note"><p style="font-size:.88em;">${isPersonal(biz) ? `You've listed ${t.limit} items, the most for a personal seller. Register a store to list up to ${STORE_ITEM_LIMIT}.` : `You've reached your ${t.limit}-item limit. To list more, get an item extension or contact Live support.`}</p><button class="btn btn-outline btn-sm" onclick="openSheet('${isPersonal(biz) ? 'upgradeStore' : 'itemLimit'}')">${isPersonal(biz) ? 'Register a store' : 'See extensions'}</button></div>` : ''}
       <div class="items-head">
         <div class="tabs" style="margin-bottom:0;">${cats.map(c=>`<button class="tab ${state.filterCat===c?'active':''}" onclick="state.filterCat='${c}';render()">${c}</button>`).join('')}</div>
         ${myItems.length ? `<button class="btn btn-ghost btn-sm sel-toggle" onclick="toggleBizSelect()">${state.bizSelect?'Done':'☑ Select'}</button>` : ''}
@@ -8984,7 +9018,7 @@ function itemUsingPhoto(print, bizId, exceptIds){
 function photoInUseMsg(it){ return `This photo is already used for “${it.name}”. Each item needs its own photo`; }
 let _photoSlots = [];   // [{url}] saved, or [{file, preview}] new
 function itemImages(it){ return it && it.images && it.images.length ? it.images : (it && it.imageUrl ? [it.imageUrl] : []); }
-function startAddItem(){ if(!requireStoreBank()) return; if(storeAtLimit(currentBiz())){ openSheet('itemLimit'); return; } _itemPhotoFile = null; _photoSlots = []; _dupReplaceId = null; const b = currentBiz(); if(b) ensureBizPrints(b.id); openSheet('addItem'); }
+function startAddItem(){ if(!requireStoreBank()) return; if(personalListingBlocked(currentBiz())){ openSheet('auctionFee'); return; } if(storeAtLimit(currentBiz())){ openSheet('itemLimit'); return; } _itemPhotoFile = null; _photoSlots = []; _dupReplaceId = null; const b = currentBiz(); if(b) ensureBizPrints(b.id); openSheet('addItem'); }
 function startEditItem(id){ const it = DB.items.find(i=>i.id===id); _itemPhotoFile = null; _photoSlots = itemImages(it).map((url,k)=>({url, print:(it.photoPrints||[])[k]||null})); if(it) ensureBizPrints(it.businessId); openSheet('editItem', id); }
 function photoSlotsHTML(){
   return `<div class="photo-slots" id="photoSlots">
@@ -9149,7 +9183,7 @@ async function uploadItemPhoto(fileArg){
 // to the real category name automatically.
 function itemCatFieldHTML(idPrefix, selectedCat, otherNameVal){
   const isOther = selectedCat === 'Other';
-  return `<div class="field"><label>Category</label>
+  return `<div class="field"><label for="${idPrefix}_cat">Category</label>
     <select id="${idPrefix}_cat" onchange="toggleItemCatOther(this); updateRentalFieldLabels('${idPrefix}')">${MARKETPLACE_CATEGORIES.map(c=>`<option value="${c}" ${selectedCat===c?'selected':''}>${c}</option>`).join('')}</select>
   </div>
   <div class="field" id="${idPrefix}_catOtherWrap" style="${isOther?'':'display:none;'}">
@@ -9227,10 +9261,10 @@ function sheetAddItem(){
   const personal = isPersonal(biz);
   return `
   <h2>${personal ? 'Sell an item' : 'Add item'}</h2>
-  <div class="tabs" style="margin-bottom:16px;${personal?' display:none;':''}">
+  <div class="tabs" style="margin-bottom:16px;">
     <button class="tab active" id="addItemTabBuyNow" onclick="setAddItemListingType('buy_now')">Buy Now</button>
     <button class="tab" id="addItemTabAuction" onclick="setAddItemListingType('auction')">Auction</button>
-    <button class="tab" id="addItemTabRental" onclick="setAddItemListingType('rental')">Rental</button>
+    <button class="tab" id="addItemTabRental" onclick="setAddItemListingType('rental')"${personal?' style="display:none;"':''}>Rental</button>
   </div>
   <input type="hidden" id="i_listing_type" value="buy_now">
   <div class="field"><label>Item name</label><input id="i_name" placeholder="${personal ? 'e.g. iPhone 13, 128GB' : 'e.g. Fresh Rice 5kg'}"></div>
@@ -9244,9 +9278,10 @@ function sheetAddItem(){
     <div class="field"${personal?' style="display:none;"':''}><label>Discount % (optional)</label><input id="i_discount" type="number" min="0" max="90" placeholder="e.g. 10"></div>
   </div>
   <div id="auctionFields" class="hidden">
+    ${personal ? `<p class="muted" style="font-size:.82em; margin-bottom:10px;">You can list ${PERSONAL_AUCTIONS_PER_MONTH} auction a month. Maarukeytu takes 5% of the winning price; until it's paid you can't list new items.</p>` : ''}
     <div class="field"><label>Starting price (MVR)</label><input id="i_start_price" type="number" placeholder="0.00"></div>
     <div class="field"><label>Bid increment (MVR)</label><input id="i_bid_increment" type="number" placeholder="5.00"></div>
-    <div class="field"><label>Duration</label>
+    <div class="field"><label for="i_duration">Duration</label>
       <select id="i_duration">
         <option value="1">1 day</option>
         <option value="2">2 days</option>
@@ -9302,6 +9337,8 @@ function sheetAddItem(){
   <button class="btn btn-primary" style="margin-top:14px;" onclick="submitAddItem()">${personal ? 'List my item' : 'Add to store'}</button>`;
 }
 function setAddItemListingType(type){
+  const pb = currentBiz();
+  if(type==='auction' && personalAuctionUsed(pb)){ toast(`You've listed this month's auction. Your next one can go up from ${nextAuctionDate()}`,'bad'); return; }
   document.getElementById('i_listing_type').value = type;
   document.getElementById('addItemTabBuyNow').classList.toggle('active', type==='buy_now');
   document.getElementById('addItemTabAuction').classList.toggle('active', type==='auction');
@@ -9347,7 +9384,9 @@ async function submitAddItem(){
   const dupNow = storeItemByName(biz.id, val('i_name'));
   if(_dupReplaceId && (!dupNow || dupNow.id!==_dupReplaceId)) _dupReplaceId = null;   // name changed since
   if(dupNow && !_dupReplaceId){ const w = document.getElementById('dupWarn'); if(w){ w.innerHTML = dupWarnHTML(dupNow); w.scrollIntoView({block:'center', behavior:'smooth'}); } else toast(`You already have “${dupNow.name}”`,'bad'); return; }
+  if(!_dupReplaceId && personalListingBlocked(biz)){ openSheet('auctionFee'); return; }
   if(!_dupReplaceId && myCount>=t.limit){ openSheet('itemLimit'); return; }
+  if(val('i_listing_type')==='auction' && personalAuctionUsed(biz)){ toast(`You've listed this month's auction. Your next one can go up from ${nextAuctionDate()}`,'bad'); return; }
   const name=val('i_name'), cat=val('i_cat')||'General';
   const catOtherName = cat==='Other' ? (val('i_cat_other')||'') : '';
   if(!name){ toast('Enter an item name','bad'); return; }
@@ -9414,6 +9453,7 @@ async function submitAddItem(){
   if(catOtherName) await submitCategoryRequest(biz, catOtherName);
   if(listingType==='auction'){
     const now = Date.now();
+    if(isPersonal(biz)) biz.lastAuctionAt = now;
     const auction = { id: uid('auc'), itemId:item.id, businessId:biz.id, startingPrice, bidIncrement, startTime:now, endTime: now + days*86400000, currentHighestBid:null, currentHighestBidder:null, status:'active', orderId:null };
     DB.auctions.push(auction);
     if(sb){
@@ -9819,6 +9859,8 @@ function itemSaveErrText(msg){
   if(/photo_in_use/.test(msg)) return `Its photo file is already used for “${(msg.split('photo_in_use:')[1]||'another item').trim()}”`;
   if(/item_limit_reached/.test(msg)) return `Your store has reached its ${storeItemLimit(currentBiz())}-item limit`;
   if(/store_bank_required/.test(msg)) return 'Add your store bank account in Settings first';
+  if(/auction_fee_unpaid/.test(msg)) return 'Pay the 5% auction fee to Maarukeytu first';
+  if(/personal_auction_monthly/.test(msg)) return `Only ${PERSONAL_AUCTIONS_PER_MONTH} auction a month for a personal seller`;
   if(/Failed to fetch|NetworkError|network/i.test(msg)) return 'No connection. Try again';
   return msg || 'Could not save';
 }
@@ -16123,7 +16165,7 @@ const POLICY_CONTENT = {
     <h3>Auctions</h3>
     <p>When an auction ends, the highest bid becomes an order. You'll choose a delivery zone and payment method to finish placing it, the same as any other order.</p>
     <h3>Item extensions</h3>
-    <p>Maarukeytu's fee is 1% of every paid Buy now or rental order and 5% of every auction win, however the customer pays: Swipe, bank transfer or cash. Swipe's own 1% charge is separate and taken by Swipe. The fees are billed to the store once a month.</p>
+    <p>Maarukeytu's fee is 1% of every paid Buy now or rental order and 5% of every auction win, however the customer pays: Swipe, bank transfer or cash. A personal seller can list 1 auction a month, and can't list new items while the fee on an auction win is unpaid. Swipe's own 1% charge is separate and taken by Swipe. The fees are billed to the store once a month.</p>
     <p>Every store can list up to 50 items for free. Personal sellers (selling without a store) can list up to 5 items. A store can raise its limit with an item extension for 1, 2 or 3 months, paid once, up front, to Maarukeytu by bank transfer: up to 100 items for MVR 100 a month, up to 150 items for MVR 150 a month, or up to 200 items for MVR 200 a month. Ask for one through Live support; it starts once the payment is confirmed. When it ends, you can't add items until you renew. If it isn't renewed within 15 days, only the first 50 items you added stay listed; the rest are put on hold and hidden from customers, and one month later items still on hold are deleted permanently. Renewing before then brings them back. The same applies to a monthly bill for Maarukeytu's fee that is still unpaid 15 days after its due date: only the first 50 items stay listed, the rest are put on hold and deleted a month later, and paying the bill brings them back. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
     <h3>Payment disputes</h3>
     <p>If a payment looks wrong, contact the store first. If it isn't resolved, contact Maarukeytu support (see Contact us below).</p>

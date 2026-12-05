@@ -2794,6 +2794,80 @@
   .sfx-cover-card .sf-slide-thumb{flex:0 0 96px; width:96px; height:40px; border-radius:10px;}
   .sfx-cover-card > div:nth-child(2){flex:1; display:flex; flex-direction:column; gap:2px; font-size:.86em;}
   @media (min-width:1024px){ .sfx-fab{bottom:28px; right:28px;} .sfx-dock{bottom:20px;} .sfx-on{padding-bottom:96px !important;} }
+
+  /* ===== Notifications and Sponsored (2026-12-05, the owner's ask: "make it look better") ===== */
+  .notif-dropdown{position:absolute; top:calc(100% + 10px); right:0; width:360px; max-width:calc(100vw - 32px); z-index:70; padding:0 !important;
+    display:flex; flex-direction:column; max-height:min(70vh, 520px); overflow:hidden; border-radius:22px;
+    background:#FFFDF8 !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+    border:1px solid rgba(138,101,18,.16); box-shadow:0 2px 6px rgba(58,42,12,.08), 0 28px 56px -16px rgba(58,42,12,.42) !important;
+    color:var(--ink-900); text-align:left; animation:ndIn .18s ease-out;}
+  @keyframes ndIn{from{opacity:0; transform:translateY(-6px) scale(.98);} to{opacity:1; transform:none;}}
+  .nd-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 18px 12px; border-bottom:1px solid rgba(138,101,18,.12);}
+  .nd-head h2{margin:0; font-family:var(--display); font-size:1.12em; font-weight:700; letter-spacing:-.01em; color:var(--ink-900);}
+  .nd-new{padding:3px 10px; border-radius:999px; background:#F6E7C1; color:#5C430C; font-size:.78em; font-weight:700;}
+  .nd-body{overflow-y:auto; padding:6px 8px 8px; overscroll-behavior:contain;}
+  .notif-dropdown .notif-row{display:flex; align-items:center; gap:12px; padding:10px; border-radius:14px; cursor:pointer; position:relative; background:none;}
+  .notif-dropdown .notif-row + .notif-row::before{content:""; position:absolute; top:0; left:58px; right:10px; border-top:1px solid rgba(138,101,18,.1);}
+  .notif-dropdown .notif-row:hover{background:#FBF3E0;}
+  .notif-dropdown .notif-row:active{background:#F6E7C1;}
+  .notif-dropdown .notif-row:focus-visible{outline:2px solid var(--lagoon-500); outline-offset:-2px;}
+  .notif-dropdown .notif-ic{flex:0 0 36px; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, #FBF0D3, #F3DEA6); color:#6E500E; font-size:1em; position:relative;}
+  .notif-dropdown .notif-ic svg{width:18px; height:18px;}
+  .notif-dropdown .notif-row.fresh .notif-ic::after{content:""; position:absolute; top:0; right:0; width:10px; height:10px; border-radius:50%; background:#C9962E; box-shadow:0 0 0 2px #FFFDF8;}
+  .notif-dropdown .notif-row:not(.fresh) .notif-ic{background:#F3EFE6; color:var(--ink-600);}
+  .notif-dropdown .notif-txt{flex:1; min-width:0; font-size:.92em; line-height:1.4; color:var(--ink-900);}
+  .notif-dropdown .notif-row:not(.fresh) .notif-txt{color:var(--ink-600);}
+  .nd-chev{flex:0 0 auto; color:#B08A3A; font-size:1.3em; line-height:1;}
+  .nd-empty{display:flex; align-items:center; gap:12px; padding:14px 10px;}
+  .nd-empty-ic{flex:0 0 40px; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, #FBF0D3, #F3DEA6); color:#6E500E;}
+  .nd-empty-ic svg{width:20px; height:20px;}
+  .nd-empty div{display:flex; flex-direction:column; gap:2px;}
+  .nd-empty strong{font-size:.95em; color:var(--ink-900);}
+  .nd-empty span{font-size:.84em; color:var(--ink-600); line-height:1.35;}
+  .notif-dropdown .notif-section-head{display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:4px; padding:10px 10px 8px;
+    border:0; border-top:1px solid rgba(138,101,18,.12); border-radius:0; background:none; font:inherit; font-size:.84em; font-weight:700; color:var(--ink-600); cursor:pointer;}
+  .notif-dropdown .notif-section-head .chev{display:flex; transition:transform .18s ease;}
+  .notif-dropdown .notif-section-head.open .chev{transform:rotate(180deg);}
+  .nd-scrim{display:none;}
+  .notif-dropdown{font-size:1rem; font-weight:400; letter-spacing:normal;}
+  .ph-head .notif-dot{background:#B3261E; box-shadow:0 0 0 2px #F2D48A;}
+  .feat-few .price{white-space:nowrap; font-size:.8em;}
+  .feat-few .top-card h3{min-height:2.6em;}
+  @media (min-width:1024px){ .feat-spots.desk-spots{display:grid; grid-template-columns:repeat(var(--n), minmax(0, 440px)); gap:16px; margin-top:6px;} .desk-spots .feat-spot .fs-img{flex-basis:120px; width:120px; height:120px;} }
+  @media (max-width:1023px){
+    /* On the phone header: full width under the top row, over a soft dim. */
+    .ph-head > .notif-dropdown{top:calc(54px + env(safe-area-inset-top)); left:12px; right:12px; width:auto; max-width:none;}
+    .nd-scrim{display:block; position:fixed; inset:0; z-index:59; background:rgba(42,31,10,.22); animation:ndFade .18s ease-out;}
+    @keyframes ndFade{from{opacity:0;} to{opacity:1;}}
+  }
+  @media (prefers-reduced-motion: reduce){ .notif-dropdown, .nd-scrim{animation:none;} }
+
+  /* Sponsored with only a few items */
+  .feat-few-panel{padding-bottom:16px;}
+  .feat-few-panel .feat-title{margin-bottom:12px;}
+  .feat-spots{display:flex; flex-direction:column; gap:10px;}
+  .feat-spot{display:flex; align-items:center; gap:14px; padding:10px; border-radius:20px; cursor:pointer; background:#fff;
+    box-shadow:0 0 0 1.5px #F3C94F, 0 10px 24px -14px rgba(160,110,10,.45); transition:transform .15s ease, box-shadow .15s ease;}
+  .feat-spot:active{transform:scale(.985);}
+  .feat-spot:hover{box-shadow:0 0 0 2px #F3C94F, 0 14px 30px -14px rgba(160,110,10,.5);}
+  .feat-spot:focus-visible{outline:2px solid var(--lagoon-500); outline-offset:2px;}
+  .feat-spot .fs-img{flex:0 0 96px; width:96px; height:96px; border-radius:14px; overflow:hidden; position:relative; background:#fff;}
+  .feat-spot .fs-img img{width:100%; height:100%; object-fit:contain; padding:4px; box-sizing:border-box;}
+  .feat-spot .fs-img > div:first-child{width:100%; height:100%;}
+  .feat-spot .img-disc{display:block; position:absolute; left:4px; right:4px; bottom:4px; padding:2px 0; border-radius:8px; background:rgba(14,107,72,.92); color:#fff; font-size:.7em; font-weight:800; text-align:center;}
+  .feat-spot .fs-body{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;}
+  .feat-spot .fs-store{font-size:.74em; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--lagoon-700); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .feat-spot h3{margin:0; font-size:.98em; line-height:1.3; font-weight:600; color:var(--ink-900); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+  .feat-spot .price{font-size:1.02em; font-weight:800; color:var(--ink-900); margin-top:2px;}
+  .feat-spot .fs-side{flex:0 0 auto; align-self:stretch; display:flex; flex-direction:column; align-items:center; justify-content:space-between;}
+  .feat-spot .fs-side .fav-btn{position:static; width:34px; height:34px;}
+  .feat-spot .fs-go{font-size:1.5em; line-height:1; color:#B08A3A; padding-bottom:4px;}
+  .feat-few{display:grid; grid-template-columns:repeat(var(--n), minmax(0,1fr)); gap:10px;}
+  .feat-few .top-card .img-wrap{border-radius:16px; box-shadow:0 0 0 1.5px #F3C94F, 0 6px 16px rgba(160,110,10,.16);}
+  .feat-few .top-card h3{font-size:.84em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+  .feat-few .feat-badge, .feat-few .sold-tag, .feat-few .deliv-note, .feat-few .discount-badge{display:none;}
+  @media (min-width:640px){ .feat-spots{display:grid; grid-template-columns:repeat(2, minmax(0,1fr));} .feat-spot .fs-img{flex-basis:120px; width:120px; height:120px;} }
 </style>
 </head>
 <body>
@@ -12137,6 +12211,7 @@ function renderCustStoresList(){
 // in them (which meant a brand-new category had nowhere to be discovered from).
 // Line icons, 24×24, drawn with stroke="currentColor". Paths follow the Lucide icon set (ISC licence).
 const LINE_ICON_PATHS = {
+  chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
   cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
   bread:'<path d="M5 11a4 4 0 0 1 0-8h14a4 4 0 0 1 0 8v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 7v.01M12 9v.01M15 7v.01"/>',
   coffee:'<path d="M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2"/>',
@@ -12211,11 +12286,11 @@ function lineIcon(name, cls){
 const EMOJI_LINE = { '📍':'pin','📌':'pin','🛵':'scooter','🏪':'store','📦':'box','⭐':'star','🚚':'truck','🏦':'bank','🧾':'receipt','🎧':'headset',
   '🚤':'ship','⛴':'ship','🛶':'ship','🔨':'gavel','🎉':'party','🏷':'tag','📎':'clip','🏠':'home','🛍':'bag','🕐':'clock','🕒':'clock','🕓':'clock',
   '💳':'card','⚙':'gear','✅':'check','🛒':'cart','🔒':'lock','🖼':'image','❤':'heart','📭':'inbox','💸':'wallet','🚪':'logout','📄':'file','🔁':'repeat',
-  '✨':'sparkles','⚠':'alert','📷':'camera','📸':'camera','🎨':'palette','⏳':'hourglass','📅':'calendar','💵':'cash','🏝':'palm','🔍':'search','🔔':'bell',
+  '✨':'sparkles','⚠':'alert','📷':'camera','📸':'camera','🎨':'palette','⏳':'hourglass','📅':'calendar','💵':'cash','🏝':'palm','🔍':'search','🔔':'bell','💬':'chat','🤝':'check',
   '✉':'mail','📤':'upload','🔥':'flame','🗑':'trash','📣':'megaphone','👁':'eye','🤿':'mask','🍞':'bread','☕':'coffee','👗':'shirt','📱':'phone','💄':'lipstick',
   '💊':'pill','⚽':'ball','🧸':'puzzle','📚':'book','🚗':'car','🐾':'paw','🔧':'wrench','🏺':'gem' };
 const _EMOJI_RE = new RegExp('(' + Object.keys(EMOJI_LINE).map(e=>e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|') + ')️?', 'u');
-const _ICON_HOSTS = '.deliv-note, .sold-tag, button, h1, h2, h3, h4, label, .tab, .ic, .sw-ic, .cat-circle, .dt-art, .db-emoji, .empty, .chip, .cat-chip, .sf-chip, .pill, .status-pill, .section-head, .stat-tile, .bq, .notice-warn, .acct-box .lbl, .pf-card, .drawer-item, .switcher-pill';
+const _ICON_HOSTS = '.notif-ic, .deliv-note, .sold-tag, button, h1, h2, h3, h4, label, .tab, .ic, .sw-ic, .cat-circle, .dt-art, .db-emoji, .empty, .chip, .cat-chip, .sf-chip, .pill, .status-pill, .section-head, .stat-tile, .bq, .notice-warn, .acct-box .lbl, .pf-card, .drawer-item, .switcher-pill';
 // Replaces icon emoji with line icons inside app chrome: a text node that is just
 // an icon emoji, or starts with one, inside buttons, headings, labels, chips and
 // icon slots. Item names and descriptions (plain text elsewhere) are left alone.
@@ -12703,29 +12778,33 @@ function toggleNotifDropdown(){
 }
 function toggleNotifClosedSection(){ state.notifClosedOpen = !state.notifClosedOpen; render(); }
 function openNotif(orderId, itemId){ closeNotifDropdown(); if(itemId && DB.items.some(i=>i.id===itemId)) openItemDetail(itemId); else go('custOrders'); }
-function notifRowHTML(n){
+function notifRowHTML(n, fresh){
   return `
-  <div class="notif-row" onclick="openNotif('${n.id}'${n.itemId ? `, '${n.itemId}'` : ''})">
+  <div class="notif-row${fresh?' fresh':''}" role="button" tabindex="0" onclick="openNotif('${n.id}'${n.itemId ? `, '${n.itemId}'` : ''})" onkeydown="if(event.key==='Enter')this.click()">
     <span class="notif-ic">${n.icon}</span>
     <span class="notif-txt">${n.text}</span>
+    <span class="nd-chev" aria-hidden="true">›</span>
   </div>`;
 }
+// Notifications (redesigned 2026-12-05, the owner's ask: "make it look better"):
+// a solid ivory card, new ones first with a gold dot, older ones under Earlier.
 function notifDropdownHTML(notifs){
   const unread = notifs.filter(n=>!state.notifSeenIds[n.id]);
   const read = notifs.filter(n=>state.notifSeenIds[n.id]);
   return `
-  <div class="notif-dropdown glass">
-    <div class="notif-dropdown-head">Notifications</div>
-    ${notifs.length ? `
-      ${unread.length ? unread.map(notifRowHTML).join('') : `<div class="notif-row empty-row"><span class="muted" style="font-size:.85em;">Nothing new</span></div>`}
+  <div class="notif-dropdown" role="dialog" aria-label="Notifications" onclick="event.stopPropagation()">
+    <div class="nd-head"><h2>Notifications</h2>${unread.length ? `<span class="nd-new">${unread.length} new</span>` : ''}</div>
+    <div class="nd-body">
+      ${unread.length ? unread.map(n=>notifRowHTML(n, true)).join('') : `
+        <div class="nd-empty"><span class="nd-empty-ic">${ICON_BELL}</span><div><strong>You're all caught up</strong><span>Order updates, answers and price drops show up here.</span></div></div>`}
       ${read.length ? `
-        <div class="notif-section-head ${state.notifClosedOpen?'open':''}" onclick="event.stopPropagation(); toggleNotifClosedSection();">
-          <span>Closed (${read.length})</span>
+        <button class="notif-section-head ${state.notifClosedOpen?'open':''}" aria-expanded="${!!state.notifClosedOpen}" onclick="event.stopPropagation(); toggleNotifClosedSection();">
+          <span>Earlier (${read.length})</span>
           <span class="chev">${ICON_CHEVRON_DOWN}</span>
-        </div>
-        ${state.notifClosedOpen ? read.map(notifRowHTML).join('') : ''}
+        </button>
+        ${state.notifClosedOpen ? `<div class="nd-earlier">${read.map(n=>notifRowHTML(n, false)).join('')}</div>` : ''}
       ` : ''}
-    ` : `<div class="notif-row empty-row"><span class="muted" style="font-size:.85em;">No notifications yet</span></div>`}
+    </div>
   </div>`;
 }
 // Dismiss the dropdown on a tap outside it, or on scrolling the page itself
@@ -13137,14 +13216,15 @@ function phHeaderHTML(){
       <div class="ph-acts">
         ${workModeButtonsHTML()}
         <div style="position:relative;">
-          <button class="iconbtn ph-btn" aria-label="Notifications" onclick="event.stopPropagation(); toggleNotifDropdown()">${ICON_BELL}${hasUnread?`<span class="notif-dot"></span>`:''}</button>
-          ${state.notifOpen ? notifDropdownHTML(notifs) : ''}
+          <button class="iconbtn ph-btn" aria-label="Notifications" aria-expanded="${!!state.notifOpen}" onclick="event.stopPropagation(); toggleNotifDropdown()">${ICON_BELL}${hasUnread?`<span class="notif-dot"></span>`:''}</button>
         </div>
         <button class="iconbtn ph-btn avatar-btn" aria-label="Menu" onclick="toggleDrawer(true)">${(state.authed && state.customerEmail) ? `<span class="av-letter">${escapeAttr(state.customerEmail[0].toUpperCase())}</span>` : ICON_HAMBURGER}</button>
       </div>
     </div>
     ${homeSearchRowHTML('hero')}
+    ${state.notifOpen ? notifDropdownHTML(notifs) : ''}
   </header>
+  ${state.notifOpen ? `<div class="nd-scrim" aria-hidden="true"></div>` : ''}
   <div class="ph-head-space" aria-hidden="true"></div>`;
 }
 function updatePhHeader(){
@@ -13372,6 +13452,31 @@ function updateHomeSearch(v, inputId='homeSearchInput'){
 // it for the same kind of thing (an item). The one difference: no item name here
 // - this row is the slidable/swipeable one, so it stays a quieter image+price
 // strip; the name still shows once you tap in, or in the Top Selling grid below.
+// Sponsored with fewer items than fill a row (2026-12-05, the owner's ask): one or
+// two items become wide cards (photo, store, name, price), three or more a row of
+// equal cards with their names, so the panel never shows one small card and empty space.
+function featSpotHTML(item){
+  const biz = DB.businesses.find(b=>b.id===item.businessId);
+  return `
+  <div class="feat-spot" role="link" tabindex="0" onclick="openItemDetail('${item.id}')" onkeydown="if(event.key==='Enter')this.click()">
+    <div class="fs-img">${itemThumbHTML(item)}${(item.listingType||'buy_now')==='buy_now' && item.discountPercent>0 ? `<span class="img-disc">-${item.discountPercent}%</span>` : ''}</div>
+    <div class="fs-body">
+      ${biz ? `<span class="fs-store">${escapeAttr(biz.name)}</span>` : ''}
+      <h3>${escapeAttr(item.name)}</h3>
+      <div class="price">${itemPriceLine(item)}</div>
+    </div>
+    <div class="fs-side">${favBtnHTML(item.id)}<span class="fs-go" aria-hidden="true">›</span></div>
+  </div>`;
+}
+function featFewHTML(featured){
+  const n = featured.length;
+  return `
+  <div class="section feat-panel feat-few-panel${sponsoredBgClass()}" ${sponsoredBgStyle()}>
+    <h2 class="feat-title">Sponsored</h2>
+    ${n <= 2 ? `<div class="feat-spots">${featured.map(featSpotHTML).join('')}</div>`
+      : `<div class="feat-few" style="--n:${n};">${featured.map(i=>topSellingCardHTML(i, true)).join('')}</div>`}
+  </div>`;
+}
 function featuredCardHTML(item){
   return topSellingCardHTML(item, false);
 }
@@ -13867,7 +13972,7 @@ function renderCustHome(){
         ${state.homeCategory!=='All' ? `<button class="cat-chip" onclick="setHomeCategory('All')" aria-label="Clear ${escapeAttr(state.homeCategory)} filter">${categoryIcon(state.homeCategory)} ${escapeAttr(state.homeCategory)}${state.homeSubcat?` · ${escapeAttr(state.homeSubcat)}`:''} <span aria-hidden="true">✕</span></button>` : ''}
       </div>
       ${state.homeListingType==='rental' ? rentalSectionsHTML(filtered) : `
-      ${featured.length ? `
+      ${featured.length && featured.length < featPerView() ? featFewHTML(featured) : featured.length ? `
       <div class="section feat-panel${sponsoredBgClass()}" ${sponsoredBgStyle()}>
         <h2 class="feat-title">Sponsored</h2>
           <div class="featured-scroll feat-grid${featLoops(featured, featPerView())?' feat-loop':''}" id="featuredScroll" onscroll="syncFeaturedDots()">
@@ -14033,7 +14138,7 @@ function renderDeskHome(){
       ${picks.length ? `
       <section class="desk-sec${featNow.length?' feat-panel'+sponsoredBgClass():''}" ${featNow.length?sponsoredBgStyle():''}>
         <div class="desk-sec-head"><div><h2${featNow.length?' class="feat-title"':''}>${featNow.length?'Sponsored':'Today’s picks'}</h2><p class="muted">${featNow.length?'Hand-picked items from stores across the Maldives':state.homeListingType==='buy_now'?'From stores across the Maldives':typeLabel+' from stores near you'}</p></div><button class="link-btn" onclick="deskScrollTo('deskGrid')">See all</button></div>
-        ${featNow.length ? `<div class="desk-row desk-row-feat${featLoops(picks, deskFeatPerView())?' feat-loop':''}" id="deskFeatRow">${featLoopCardsHTML(picks, deskFeatPerView(), i=>topSellingCardHTML(i))}</div>` : `<div class="desk-row">${picks.map(i=>topSellingCardHTML(i)).join('')}</div>`}
+        ${featNow.length && picks.length <= 3 ? `<div class="feat-spots desk-spots" style="--n:${picks.length};">${picks.map(featSpotHTML).join('')}</div>` : featNow.length ? `<div class="desk-row desk-row-feat${featLoops(picks, deskFeatPerView())?' feat-loop':''}" id="deskFeatRow">${featLoopCardsHTML(picks, deskFeatPerView(), i=>topSellingCardHTML(i))}</div>` : `<div class="desk-row">${picks.map(i=>topSellingCardHTML(i)).join('')}</div>`}
       </section>` : ''}
       <section class="desk-promos">
         <div class="desk-promo p-sell${siteImg('promo_sell')?' has-photo':''}" ${siteImg('promo_sell')?`style="--promo-img:url('${escapeAttr(siteImg('promo_sell'))}')"`:''}><div><h3>Sell on Maarukeytu</h3><p>Open a store for free and start selling across the islands. Customers pay you by bank transfer or Swipe.</p><button class="db-cta dark" onclick="enterRole('business')">Open a store</button> <button class="db-cta dark" onclick="startSellItem()">Sell one item</button></div><span class="dp-art">🏪</span></div>

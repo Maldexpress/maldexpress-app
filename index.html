@@ -610,7 +610,7 @@
 
   .rail{display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 10px; margin:0 -2px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
   .rail::-webkit-scrollbar{display:none;}
-  .rail .top-card{flex:0 0 44%; max-width:220px; scroll-snap-align:start;}
+  .rail .top-card{flex:0 0 40%; max-width:200px; scroll-snap-align:start;}
   .rail-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;}
   .featured-scroll{display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 10px; scrollbar-width:none;}
   .featured-scroll::-webkit-scrollbar{display:none;}
@@ -687,7 +687,7 @@
   .top-card h3{font-size:.95em; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0 0 .2em;}
   .top-card .price{font-size:1.02em; letter-spacing:-.01em;}
   .discount-badge{font-size:.74em; font-weight:800; color:#fff; background:var(--palm); padding:2px 7px; border-radius:6px; white-space:nowrap; flex-shrink:0;}
-  .featured-scroll .top-card{flex:0 0 44%; scroll-snap-align:start;}
+  .featured-scroll .top-card{flex:0 0 40%; scroll-snap-align:start;}
 
   /* Customer nav: same bar. */
   .bottomnav.compact .bar{overflow-x:auto; scrollbar-width:none;}
@@ -1241,7 +1241,7 @@
   .rv.rv-in{opacity:1; transform:none;}
   .rv:not(.rv-in){transition-delay:0ms; transition-duration:.35s;}
   .rv.rv-now{transition:none;}
-  .rail .rv, .featured-scroll .rv, .desk-row-feat .rv{transform:translate3d(26px,0,0) scale(.96);}
+  .rail .rv, .featured-scroll .rv, .desk-row-feat .rv{transform:translate3d(12px,0,0) scale(.97);}
   .featured-scroll .rv.rv-in, .desk-row-feat .rv.rv-in{transform:none;}
   /* side-scrolling rows only ever move sideways */
   .rail, .featured-scroll, .feat-grid, .desk-row-feat, .gal-track, .gal-thumbs{overflow-y:hidden !important; overscroll-behavior-y:auto; touch-action:pan-x pan-y;}
@@ -1602,7 +1602,7 @@
     .cart-checkout-bar{max-width:620px;}
     .sheet{max-width:640px;}
     .top-grid, .store-grid-expanded .top-grid{grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px;}
-    .rail .top-card{flex:0 0 calc((100% - 3*12px) / 4); max-width:none;}
+    .rail .top-card{flex:0 0 calc((100% - 4*12px) / 4.4); max-width:none;}
     .feat-panel .featured-scroll.feat-grid{grid-auto-columns:calc((100% - 40px - 5*10px) / 6); gap:10px;}
     .feat-panel .feat-grid .top-card:nth-child(4n+1){scroll-snap-align:none;}
     .feat-panel .feat-grid .top-card:nth-child(6n+1){scroll-snap-align:start;}
@@ -1611,7 +1611,7 @@
   }
   @media (min-width:860px) and (max-width:1023px){
     .top-grid, .store-grid-expanded .top-grid{grid-template-columns:repeat(5, minmax(0,1fr));}
-    .rail .top-card{flex:0 0 calc((100% - 4*12px) / 5);}
+    .rail .top-card{flex:0 0 calc((100% - 5*12px) / 5.4);}
   }
   @media (min-width:768px){
     .card-list:not(.one){grid-template-columns:repeat(2, minmax(0,1fr));}
@@ -6058,7 +6058,7 @@ function render(){
 // cart) don't replay. Nothing moves for people who ask for reduced motion.
 const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const REVEAL_SEL = '.pf-card, .pf-stats, .top-card, .ip-card, .glass.card, .item-card, .feat-panel, .section-head, .desk-tile, .ticket-card, .owe-tile, .admin-stat, .bulk-cta, .rev-item, .rev-sum, .addr-card';
-let _rvIO = null, _rvScreen = '', _rvSeen = new Set();
+let _rvIO = null, _rvSideIO = null, _rvScreen = '', _rvSeen = new Set();
 function rvKey(el){ return (el.className.split(' ')[0]||'') + '|' + (el.getAttribute('onclick') || (el.textContent||'').trim().slice(0,48)); }
 const _shownImgs = new Set();   // photo URLs already on screen once (they don't fade in again)
 function applyReveal(){
@@ -6071,6 +6071,15 @@ function applyReveal(){
         else if(el.classList.contains('rv-in')) el.classList.remove('rv-in','rv-now');
       });
     }, { threshold:0.08, rootMargin:'0px 0px -4% 0px' });
+    // Cards in side-scrolling rows: the half-shown next card must show too
+    // (it tells people the row scrolls), so any visible sliver counts.
+    _rvSideIO = new IntersectionObserver(entries=>{
+      entries.forEach(en=>{
+        const el = en.target;
+        if(en.isIntersecting){ el.classList.add('rv-in'); _rvSeen.add(el._rvKey); }
+        else if(el.classList.contains('rv-in')) el.classList.remove('rv-in','rv-now');
+      });
+    }, { threshold:0 });
   }
   const screenKey = [state.adminMode?'admin':state.role, state.screen, state.viewItemId||'', state.adminTab||''].join(':');
   const same = screenKey === _rvScreen; _rvScreen = screenKey;
@@ -6093,7 +6102,7 @@ function applyReveal(){
     el.classList.add('rv');
     if(onScreen && same && _rvSeen.has(el._rvKey)) el.classList.add('rv-in','rv-now');   // re-render: no replay
     else el.style.setProperty('--rv-d', (onScreen ? Math.min(i % 8, 7) * 45 : 0) + 'ms');
-    _rvIO.observe(el);
+    (el.closest('.rail, .featured-scroll, .desk-row-feat, .sf-top-strip') ? _rvSideIO : _rvIO).observe(el);
   });
   // Photos fade in once loaded, with a soft shimmer until then.
   document.querySelectorAll('#app .img-wrap img, #app .ip-photo img, #app .gal-thumb img').forEach(img=>{

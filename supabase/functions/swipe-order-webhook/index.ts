@@ -9,7 +9,7 @@
 // nothing.
 //
 // Fees (keep in sync with PLATFORM_FEE_RATE / SWIPE_FEES in index.html):
-//   platform_fee     = 1% of the order total (never more than the store receives)
+//   platform_fee     = 1% of the order total, 5% for an auction win (never more than the store receives)
 //   swipe_fee        = 1% of the total (Swipe's charge, already taken from
 //                      the store's wallet; the store bears all of it)
 //   platform_fee_due = platform_fee  (what the store owes)
@@ -22,6 +22,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const PLATFORM_FEE_RATE = Number(Deno.env.get("PLATFORM_FEE_RATE") ?? "0.01");
+// Auction wins pay 5% (2026-12-05); same rule as platform_fee_rate() in SQL.
+const AUCTION_FEE_RATE = Number(Deno.env.get("AUCTION_FEE_RATE") ?? "0.05");
 const SWIPE_FEE_RATE = Number(Deno.env.get("SWIPE_FEE_RATE") ?? "0.01");
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -105,8 +107,11 @@ Deno.serve(async (req) => {
       return new Response("ok", { status: 200 }); // leave unpaid for a person to check
     }
 
+    const { data: auctionRow } = await admin
+      .from("auction_listings").select("id").eq("order_id", order.id).limit(1).maybeSingle();
+    const feeRate = auctionRow ? AUCTION_FEE_RATE : PLATFORM_FEE_RATE;
     const swipeFee = round2(total * SWIPE_FEE_RATE);
-    const platformFee = round2(Math.min(round2(total * PLATFORM_FEE_RATE), Math.max(0, total - swipeFee)));
+    const platformFee = round2(Math.min(round2(total * feeRate), Math.max(0, total - swipeFee)));
     const platformFeeDue = platformFee;
 
     const { error: updErr } = await admin

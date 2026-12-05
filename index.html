@@ -1320,7 +1320,7 @@
   .pf-signin{align-self:flex-end; flex-shrink:0;}
   .pf-wave{position:absolute; left:0; right:0; bottom:-1px; width:100%; height:18px;}
   .pf-wave path{fill:var(--sand-bg);}
-  .pf-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:-22px 10px 14px; position:relative; z-index:2;}
+  .pf-stats{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:10px; margin:-22px 10px 14px; position:relative; z-index:2;}
   .pf-stats button{display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 6px; border-radius:18px; border:1px solid var(--edge); background:var(--surface); box-shadow:var(--shadow-lift); color:var(--ink);}
   .pf-stats strong{font-family:var(--display); font-size:1.35em;}
   .pf-stats span{font-size:.76em; color:var(--ink-dim); font-weight:700;}
@@ -5025,6 +5025,12 @@ function atollOfIsland(key){
   return ATOLLS.find(a=>a.code===code) || null;
 }
 function islandPlain(key){ return isGreaterMale(key) ? (key||'Malé') : String(key).split('. ').slice(1).join('. '); }
+// Delivery is switched off (2026-12-05, the owner's ask: "remove the delivery part
+// for now, maybe I will add it later"). No riders, zones, boats or delivery fees:
+// orders are 'pickup' (delivery_target_type), with no route and no fee, and the
+// buyer and seller arrange the handover themselves. Set to true to bring it all back.
+const DELIVERY_ON = false;
+function handoverNoteHTML(){ return `<div class="card tight notice-info handover-note"><p style="font-size:.86em;"><strong>Pickup or the seller's own delivery.</strong> Once the seller confirms, arrange the handover with them by call, WhatsApp or Viber from your order.</p></div>`; }
 function bizIsland(biz){ return (biz && biz.island) || 'Malé'; }
 // 'male_zone' | 'boat_to_island' | 'local' | 'boat_to_male' | null (not possible)
 function routeFor(originKey, destKey){
@@ -5386,7 +5392,7 @@ async function settleAuctionWin(auction){
     // that picks the zone) - see sheetCompleteAuctionOrder()/submitCompleteAuctionOrder().
     deliveryTargetType: 'person', receiverName: null, receiverPhone: null, receiverAddress: null,
     items: [{itemId:item.id, name:item.name, price:auction.currentHighestBid, qty:1}],
-    itemsTotal: auction.currentHighestBid, deliveryFee: 0, extraDeliveryFee: item.extraDeliveryFee||0, total: auction.currentHighestBid,
+    itemsTotal: auction.currentHighestBid, deliveryFee: 0, extraDeliveryFee: DELIVERY_ON ? (item.extraDeliveryFee||0) : 0, total: auction.currentHighestBid,
     // Whether the buyer pays the zone fee is fixed by the item's own listing-time
     // checkbox; the zone itself (and so the fee amount and delivery_partner_payout)
     // isn't known until the winner picks one in sheetCompleteAuctionOrder(). The
@@ -5414,22 +5420,22 @@ async function settleAuctionWin(auction){
 function sheetCompleteAuctionOrder(){
   const o = DB.orders.find(x=>x.id===state.sheetData);
   if(!o) return `<h2>Order not found</h2>`;
-  const buyerPaysFee = o.deliveryType!=='free';
+  const buyerPaysFee = DELIVERY_ON && o.deliveryType!=='free';
   if(!_selectedZone) _selectedZone = 'male';
   const fee = zoneFee(_selectedZone);
   const shownFee = buyerPaysFee ? fee : 0;
-  const extraFee = o.extraDeliveryFee||0;
+  const extraFee = DELIVERY_ON ? (o.extraDeliveryFee||0) : 0;
   return `
   <h2>Complete your order</h2>
-  <p class="muted" style="margin-bottom:14px;">You won this auction for ${money(o.itemsTotal)} — choose your delivery zone and how you'll pay to finish placing the order.</p>
-  <div class="field">
+  <p class="muted" style="margin-bottom:14px;">You won this auction for ${money(o.itemsTotal)}. ${DELIVERY_ON ? 'Choose your delivery zone and how you\'ll pay to finish placing the order.' : 'Choose how you\'ll pay to finish placing the order.'}</p>
+  ${DELIVERY_ON ? `<div class="field">
     <label id="cao_zone_lbl">Destination</label>
     ${zoneRouteHTML('cao_zone', 'refreshCompleteOrderTotals', o.deliveryType==='free')}
   </div>
-  ${deliveryTargetFieldsHTML()}
+  ${deliveryTargetFieldsHTML()}` : handoverNoteHTML()}
   <div class="glass card tight" style="margin-bottom:14px;">
     <div class="row between"><span class="muted">Winning bid</span><span>${money(o.itemsTotal)}</span></div>
-    <div class="row between" style="margin-top:6px;"><span class="muted">Delivery fee</span><span id="cao_fee">${buyerPaysFee?money(shownFee):'Free'}</span></div>
+    ${DELIVERY_ON ? `<div class="row between" style="margin-top:6px;"><span class="muted">Delivery fee</span><span id="cao_fee">${buyerPaysFee?money(shownFee):'Free'}</span></div>` : ''}
     ${extraFee>0?`<div class="row between" style="margin-top:6px;"><span class="muted">Extra delivery fee</span><span>${money(extraFee)}</span></div>`:''}
     <div class="divider"></div>
     <div class="row between"><strong>Total</strong><strong class="price" id="cao_total">${money(o.itemsTotal+shownFee+extraFee)}</strong></div>
@@ -5449,6 +5455,17 @@ function refreshCompleteOrderTotals(){
 async function submitCompleteAuctionOrder(orderId){
   const o = DB.orders.find(x=>x.id===orderId);
   if(!o) return;
+  if(!DELIVERY_ON){
+    // No delivery: a pickup order with no zone and no fee (complete_auction_order
+    // charges nothing for 'pickup'); the buyer and seller arrange the handover.
+    const payingBySwipe = _selectedPay==='swipe';
+    const method = _selectedPay==='cash_to_delivery' ? 'cash_on_pickup' : _selectedPay;
+    const updated = await callOrderRpc('complete_auction_order',
+      { p_order_id: orderId, p_delivery_zone: null, p_payment_method: method, p_delivery_target_type: 'pickup' }, orderId);
+    if(!updated) return;
+    if(payingBySwipe){ closeSheet(); render(); payOrderWithSwipe(orderId); return; }
+    closeSheet(); toast('Order confirmed!'); render(); return;
+  }
   const deliveryTarget = readDeliveryTargetFields();
   if(!deliveryTarget) return;
   // Shipping info is envelope-encrypted client-side (same helper placeStoreOrder uses)
@@ -6195,7 +6212,7 @@ function adminNav(){
     ['catRequests','tag','Category ideas',DB.categoryRequests.filter(r=>r.status==='pending').length,'To do'],
     ['orders','receipt','Orders',adminOrders().filter(o=>adminOrderState(o)==='waiting' && Date.now()-o.createdAt>864e5).length,'Manage'],
     ['businesses','store','Stores',0,'Manage'],
-    ['riders','scooter','Riders',0,'Manage'],
+    ...(DELIVERY_ON ? [['riders','scooter','Riders',0,'Manage']] : []),
     ['moderation','inbox','Reviews & questions',0,'Manage'],
     ['fees','wallet','Fees & bills',feeStores,'Money'],
     ['settings','gear','Settings',0,'Money'],
@@ -6279,7 +6296,7 @@ function adminHomeTab(){
         ${kpi(money(feesOwed),'Fees not yet received',feesOwed>0?'Owed by stores':'Nothing owed','fees')}
         ${kpi(ordersMonth,'Orders placed',`${buyers} buyer${buyers===1?'':'s'} in total`,'orders')}
         ${kpi(stores,'Stores',`${sellers} personal seller${sellers===1?'':'s'}`,'businesses')}
-        ${kpi(riders.length,'Riders',`${online} online now`,'riders')}
+        ${DELIVERY_ON ? kpi(riders.length,'Riders',`${online} online now`,'riders') : ''}
       </div>
     </section>
     <section class="adm-card adm-chart-card" aria-labelledby="admChartH">${adminSalesChartHTML(orders)}</section>
@@ -7216,6 +7233,7 @@ function adminSearchInput(v){
 // entry point for both roles (from the customer drawer's "List your business" /
 // "Deliver with us" items) - there's no separate role-picker landing screen.
 function enterRole(role){
+  if(role==='delivery' && !DELIVERY_ON){ toast('Deliveries are not available right now'); return; }
   _screenHistory = [];
   if(role==='business'){
     if(sb && !state.authed){ openSheet('signIn', {intent:'business'}); return; }
@@ -7250,6 +7268,7 @@ function goToOwnedBusiness(){
   return true;
 }
 function goToOwnedDelivery(){
+  if(!DELIVERY_ON) return false;
   const mine = DB.delivery.filter(d=>d.userId===state.customerId);
   if(!mine.length) return false;
   _screenHistory = [];
@@ -7260,7 +7279,7 @@ function goToOwnedDelivery(){
 }
 // ---- Work modes: a store owner / rider can switch from Home, and opens the app in their work mode ----
 function myStores(){ return state.authed && state.customerId ? DB.businesses.filter(b=>b.ownerId===state.customerId) : []; }
-function myRiderProfiles(){ return state.authed && state.customerId ? DB.delivery.filter(d=>d.userId===state.customerId) : []; }
+function myRiderProfiles(){ return DELIVERY_ON && state.authed && state.customerId ? DB.delivery.filter(d=>d.userId===state.customerId) : []; }
 // Which work mode was used last on this phone (only a convenience for people who
 // have both a store and a rider profile; nothing depends on it being there).
 function rememberWorkMode(m){ try{ localStorage.setItem('mx_work_mode', m); }catch(_){} }
@@ -7371,7 +7390,7 @@ function drawerHTML(role){
       <button class="drawer-item" onclick="go('custFavourites')"><span class="ic">❤️</span> Favourites</button>
       <button class="drawer-item" onclick="go('custCart')"><span class="ic">🛒</span> Cart</button>
       <button class="drawer-item" onclick="go('custOrders')"><span class="ic">🧾</span> My orders</button>
-      <button class="drawer-item" onclick="toggleDrawer(false); openMyAddresses()"><span class="ic">📍</span> My addresses</button>
+      ${DELIVERY_ON ? `<button class="drawer-item" onclick="toggleDrawer(false); openMyAddresses()"><span class="ic">📍</span> My addresses</button>` : ''}
       <button class="drawer-item" onclick="go('custStores')"><span class="ic">🏪</span> Browse stores</button>
       <div class="divider"></div>
       <button class="drawer-item" onclick="toggleDrawer(false); openSheet('custSettings')"><span class="ic">⚙️</span> Settings</button>
@@ -7379,7 +7398,7 @@ function drawerHTML(role){
       <div class="divider"></div>
       <button class="drawer-item" onclick="toggleDrawer(false); startSellItem()"><span class="ic">🏷️</span> Sell an item</button>
       <button class="drawer-item" onclick="toggleDrawer(false); enterRole('business')"><span class="ic">🏪</span> List your business</button>
-      <button class="drawer-item" onclick="toggleDrawer(false); enterRole('delivery')"><span class="ic">🛵</span> Deliver with us</button>
+      ${DELIVERY_ON ? `<button class="drawer-item" onclick="toggleDrawer(false); enterRole('delivery')"><span class="ic">🛵</span> Deliver with us</button>` : ''}
       <div class="divider"></div>
       ${state.authed
         ? `<button class="drawer-item" onclick="signOutCustomer()"><span class="ic">🚪</span> Sign out</button>`
@@ -7396,7 +7415,7 @@ function drawerHTML(role){
   const myDel = sb ? DB.delivery.filter(d=>d.userId===state.customerId) : DB.delivery;
   const crossRoleLink = role==='delivery' && myBiz.length
     ? `<button class="drawer-item" onclick="toggleDrawer(false); goToOwnedBusiness()"><span class="ic">🏪</span> Go to your business</button>`
-    : role==='business' && myDel.length
+    : role==='business' && myDel.length && DELIVERY_ON
     ? `<button class="drawer-item" onclick="toggleDrawer(false); goToOwnedDelivery()"><span class="ic">🛵</span> Go to your delivery jobs</button>`
     : '';
   const trailing = role==='customer' ? '' : `
@@ -8809,7 +8828,7 @@ function sheetBulkEdit(){
   <div class="field"><label for="be_stock">Stock quantity${buyNow<items.length?` (${buyNow} Buy now item${buyNow===1?'':'s'})`:''}</label><input id="be_stock" type="number" min="0" inputmode="numeric" placeholder="Keep current"></div>
   <div class="field"><label for="be_disc">Discount %</label><input id="be_disc" type="number" min="0" max="90" inputmode="numeric" placeholder="Keep current (0 removes it)"></div>
   <div class="field"><label for="be_price">Change price by %</label><input id="be_price" type="number" min="-90" max="500" inputmode="decimal" placeholder="e.g. 10 for +10%, -10 for -10%"></div>
-  <div class="field">${chkRowHTML('be_free', false, 'Free delivery for buyer')}<p class="muted" style="font-size:.78em; margin-top:4px;">Tick to turn free delivery on for all of them.</p></div>
+  <div class="field"${DELIVERY_ON?'':' style="display:none;"'}>${chkRowHTML('be_free', false, 'Free delivery for buyer')}<p class="muted" style="font-size:.78em; margin-top:4px;">Tick to turn free delivery on for all of them.</p></div>
   <div class="field"><label for="be_offers">Price offers</label><select id="be_offers"><option value="">Keep current</option><option value="on">Accept offers</option><option value="off">Don't accept offers</option></select></div>` : ''}
   <div class="row" style="gap:8px; margin-top:6px;">
     ${buyNow ? `<button class="btn btn-ghost" style="flex:1;" onclick="bulkEditApply(true)">Mark out of stock</button>` : ''}
@@ -9320,11 +9339,11 @@ function sheetAddItem(){
     ${chkRowHTML('i_offers', personal, 'Accept price offers')}
     <p class="muted" style="font-size:.78em; margin-top:6px;">Buyers can send you a private offer below your price. If you accept, that buyer can buy one at their price. Buy now items only.</p>
   </div>
-  <div class="field" id="freeDeliveryField">
+  <div class="field" id="freeDeliveryField"${DELIVERY_ON?'':' style="display:none;"'}>
     ${chkRowHTML('i_free_delivery', true, 'Free delivery for buyer')}
     <p class="muted" style="font-size:.78em; margin-top:6px;">The buyer still picks a delivery zone at checkout — this just decides whether that zone's flat fee is added to what they pay, or covered by you.</p>
   </div>
-  <div class="field"><label>Extra fee (optional)</label><input id="i_extra_fee" type="number" min="0" placeholder="0.00">
+  <div class="field"${DELIVERY_ON?'':' style="display:none;"'}><label>Extra fee (optional)</label><input id="i_extra_fee" type="number" min="0" placeholder="0.00">
     <p class="muted" style="font-size:.78em; margin-top:6px;" id="extraFeeNoteNormal">The MVR 15–25 zone fee is fixed and goes to the delivery partner. Add an extra amount here — for a bulky, fragile, or heavy item — that's charged to the buyer on top and comes to you.</p>
     <p class="muted" style="font-size:.78em; margin-top:6px; display:none;" id="extraFeeNoteRental">Rentals never use the delivery-partner network, so there's no zone fee. Add an amount here only if you want to charge extra on top of the daily rate — it's charged to the renter and comes to you.</p>
   </div>
@@ -10000,18 +10019,18 @@ function sheetEditItem(){
   </div>
   <div class="field"><label id="e_rent_deposit_label">${item.category==='Home & Living' ? 'Deposit / advance payment (MVR, optional)' : 'Refundable deposit (MVR, optional)'}</label><input id="e_rent_deposit" type="number" value="${item.rentalDeposit||0}"></div>
   <div class="field"><label>Units available to rent</label><input id="e_rent_stock" type="number" value="${item.stock}"></div>
-  <div class="field">
+  <div class="field"${DELIVERY_ON?'':' style="display:none;"'}>
     <label>How do renters get this item?</label>
     <div class="tabs">
       <button type="button" class="tab ${item.rentalFulfillment==='pickup'?'active':''}" id="e_rentFulfillTabPickup" style="flex:1; text-align:center;" onclick="setRentFulfillType('e_','pickup')">Pickup</button>
       <button type="button" class="tab ${item.rentalFulfillment==='pickup'?'':'active'}" id="e_rentFulfillTabDeliver" style="flex:1; text-align:center;" onclick="setRentFulfillType('e_','deliver')">Deliver to a person</button>
     </div>
   </div>
-  <input type="hidden" id="e_rent_fulfillment" value="${item.rentalFulfillment==='pickup'?'pickup':'deliver'}">
-  <div id="e_rentPickupFields" class="${item.rentalFulfillment==='pickup'?'':'hidden'}">
+  <input type="hidden" id="e_rent_fulfillment" value="${item.rentalFulfillment==='pickup'||!DELIVERY_ON?'pickup':'deliver'}">
+  <div id="e_rentPickupFields" class="${item.rentalFulfillment==='pickup'||!DELIVERY_ON?'':'hidden'}">
     <div class="field"><label id="e_rent_pickup_location_label">${item.category==='Home & Living' ? 'Location' : 'Pickup location'}</label><input id="e_rent_pickup_location" value="${escapeAttr(item.pickupLocation||'')}" placeholder="Where renters should pick this up"></div>
   </div>
-  <div id="e_rentDeliverFields" class="${item.rentalFulfillment==='pickup'?'hidden':''}">
+  <div id="e_rentDeliverFields" class="${item.rentalFulfillment==='pickup'||!DELIVERY_ON?'hidden':''}">
     <p class="muted" style="font-size:.78em; margin-bottom:10px;">Renters enter who to deliver to at checkout — you handle the delivery yourself.</p>
   </div>
   <div class="field">
@@ -10032,10 +10051,10 @@ function sheetEditItem(){
     <p class="muted" style="font-size:.78em; margin-top:6px;">Buyers can send you a private offer below your price. Offers already waiting can still be answered if you switch this off.</p>
   </div>` : ''}
   ${!isRental? `
-  <div class="field">
+  <div class="field"${DELIVERY_ON?'':' style="display:none;"'}>
     ${chkRowHTML('e_free_delivery', item.freeDelivery!==false, 'Free delivery for buyer')}
   </div>` : ''}
-  <div class="field"><label>Extra fee (optional)</label><input id="e_extra_fee" type="number" min="0" value="${item.extraDeliveryFee||0}">
+  <div class="field"${DELIVERY_ON?'':' style="display:none;"'}><label>Extra fee (optional)</label><input id="e_extra_fee" type="number" min="0" value="${item.extraDeliveryFee||0}">
     ${isRental
       ? `<p class="muted" style="font-size:.78em; margin-top:6px;">Rentals never use the delivery-partner network, so there's no zone fee. Add an amount here only if you want to charge extra on top of the daily rate — it's charged to the renter and comes to you.</p>`
       : `<p class="muted" style="font-size:.78em; margin-top:6px;">The MVR 15–25 zone fee is fixed and goes to the delivery partner. Add an extra amount here — for a bulky, fragile, or heavy item — that's charged to the buyer on top and comes to you.</p>`}
@@ -10435,7 +10454,7 @@ function orderDetailBizBody(o){
       actionArea += o.paymentStatus==='paid'
         ? `<button class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="markRentalFulfilled('${o.id}')">${o.rentalFulfillment==='pickup'?'Mark as picked up':'Mark as delivered'}</button>`
         : `<div class="card tight" style="background:rgba(255,207,92,.1); margin-top:10px;"><p style="font-size:.85em;">Waiting for ${o.rentalFeeTiming==='on_return'?'the advance':'payment'} before you can hand this over.</p></div>`;
-      if(o.rentalFulfillment==='deliver'){
+      if(DELIVERY_ON && o.rentalFulfillment==='deliver'){
         actionArea += `
         <div class="glass card tight" style="margin-top:10px;">
           <p class="muted" style="font-size:.82em; margin-bottom:8px;">Rather have a delivery partner drop this off instead of doing it yourself?</p>
@@ -10460,8 +10479,15 @@ function orderDetailBizBody(o){
   } else if(buyNowNeedsPayment(o) || o.status==='declined'){
     // Not paid yet: the store can still deliver it itself (it takes the risk);
     // the customer then can't check out again until they pay.
-    if(o.status==='delivered') actionArea += `<div class="status-pill wait" style="display:inline-block; margin-top:10px;">Delivered · not paid yet</div><p class="muted" style="font-size:.82em; margin-top:6px;">${escapeAttr(o.customerName||'The customer')} can't place new orders until they pay ${money(o.total)}.</p>`;
-    else if(canDeliverUnpaid(o)) actionArea += `<button class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="openSheet('deliverUnpaid','${o.id}')">Mark as delivered (not paid yet)</button>`;
+    if(o.status==='delivered') actionArea += `<div class="status-pill wait" style="display:inline-block; margin-top:10px;">${DELIVERY_ON?'Delivered':'Handed over'} · not paid yet</div><p class="muted" style="font-size:.82em; margin-top:6px;">${escapeAttr(o.customerName||'The customer')} can't place new orders until they pay ${money(o.total)}.</p>`;
+    else if(canDeliverUnpaid(o)) actionArea += `<button class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="openSheet('deliverUnpaid','${o.id}')">${DELIVERY_ON?'Mark as delivered':'Mark as handed over'} (not paid yet)</button>`;
+  } else if(!DELIVERY_ON && !o.deliveryPersonId){
+    // Delivery is switched off: the buyer collects it or the seller takes it
+    // over themselves, so a paid order has one step left.
+    actionArea += o.status==='delivered'
+      ? `<div class="status-pill ok" style="display:inline-block; margin-top:10px;">Handed over ✓</div>`
+      : `<p class="muted" style="font-size:.82em; margin-top:10px;">Arrange the handover with ${escapeAttr(o.customerName||'the buyer')} by call, WhatsApp or Viber, then mark it done.</p>
+    <button class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="markOrderHandedOver('${o.id}')">Mark as handed over</button>`;
   } else if(o.deliveryPersonId){
     if(o.status==='delivered'){
       actionArea += `<div class="status-pill ok" style="display:inline-block; margin-top:10px;">Delivered by ${o.deliveryPersonName} ✓</div>`;
@@ -10532,7 +10558,7 @@ function orderDetailBizBody(o){
   }
   const discountLine = o.discountAmount>0 ? `<div class="row between" style="margin-top:6px;"><span class="muted">Discount</span><span>-${money(o.discountAmount)}</span></div>` : '';
   const feeTBD = routeNeedsStoreCharge(o.route) && o.paymentStatus==='awaiting_approval';
-  const deliveryLine = o.rentalItemId ? '' : `<div class="row between" style="margin-top:6px;"><span class="muted">Delivery fee</span><span>${feeTBD ? '—' : buyerPaidFee ? money(payoutAmt) : 'Free'}</span></div>`;
+  const deliveryLine = (o.rentalItemId || (!DELIVERY_ON && !(o.deliveryFee>0))) ? '' : `<div class="row between" style="margin-top:6px;"><span class="muted">Delivery fee</span><span>${feeTBD ? '—' : buyerPaidFee ? money(payoutAmt) : 'Free'}</span></div>`;
   // An 'on_return' rental's own o.total only ever holds the advance due at
   // checkout (see submitRentItem()) - the rental fee itself lives separately
   // in rentalFeeAmount, so it needs its own line here or the order would
@@ -10816,15 +10842,16 @@ function renderBizPayouts(biz){
   const riderPaid = mine.filter(o=>o.payoutStatus==='settled' && o.deliveryPersonId);
   const riderTotal = round2(riderDue.reduce((a,o)=>a+Number(payoutAmountFor(o)||0),0));
   const byRider = {};
+  const showRiders = DELIVERY_ON || riderDue.length>0;
   riderDue.forEach(o=>{ const k = o.deliveryPersonId; (byRider[k] = byRider[k] || { name:o.deliveryPersonName||'Rider', orders:[], total:0 }); byRider[k].orders.push(o); byRider[k].total = round2(byRider[k].total + Number(payoutAmountFor(o)||0)); });
   const st = DB.settings || {};
   const hasBank = !!String(st.bankAccountNumber||'').trim();
   document.getElementById('app').innerHTML = wrapShell('business','bizPayouts', `
-    ${topbar('Payouts', 'What you owe Maarukeytu and riders')}
+    ${topbar('Payouts', showRiders ? 'What you owe Maarukeytu and riders' : 'What you owe Maarukeytu')}
     <div style="padding:4px 0 0;">
       <div class="owe-sum">
         <div class="owe-tile ${feeTotal>0?'due':''}"><span>You owe Maarukeytu</span><strong>${money(feeTotal)}</strong><small>${feeDue.length} order${feeDue.length===1?'':'s'}</small></div>
-        <div class="owe-tile ${riderTotal>0?'due':''}"><span>You owe riders</span><strong>${money(riderTotal)}</strong><small>${riderDue.length} deliver${riderDue.length===1?'y':'ies'}</small></div>
+        ${showRiders ? `<div class="owe-tile ${riderTotal>0?'due':''}"><span>You owe riders</span><strong>${money(riderTotal)}</strong><small>${riderDue.length} deliver${riderDue.length===1?'y':'ies'}</small></div>` : ''}
       </div>
 
       ${billsSectionHTML(biz)}
@@ -10842,7 +10869,7 @@ function renderBizPayouts(biz){
         </div>` : `<div class="empty"><span class="ic">✅</span>Nothing owed to Maarukeytu${feePaid.length?` · ${feePaid.length} fee${feePaid.length===1?'':'s'} paid`:''}</div>`}
       </div>
 
-      <div class="section" style="margin-top:22px;">
+      ${showRiders ? `<div class="section" style="margin-top:22px;">
         <div class="section-head"><h2>Pay delivery riders</h2></div>
         ${Object.keys(byRider).length ? Object.entries(byRider).map(([rid,r])=>{
           const d = DB.delivery.find(x=>x.id===rid);
@@ -10856,7 +10883,7 @@ function renderBizPayouts(biz){
             </details>
             <button class="btn btn-good btn-sm" style="width:100%; margin-top:10px;" onclick="markRiderPaidAll('${rid}')">Mark all ${money(r.total)} paid to ${escapeAttr(r.name)}</button>
           </div>`; }).join('') : `<div class="empty"><span class="ic">🛵</span>Nothing owed to riders${riderPaid.length?` · ${riderPaid.length} paid`:''}</div>`}
-      </div>
+      </div>` : ''}
     </div>
   `);
 }
@@ -11233,7 +11260,7 @@ function homeScreenTipHTML(){
   </div>`;
 }
 function addressPromptHTML(){
-  if(!sb || !state.authed || state.addrPromptHidden || myAddresses('own').length) return '';
+  if(!DELIVERY_ON || !sb || !state.authed || state.addrPromptHidden || myAddresses('own').length) return '';
   return `<div class="addr-prompt"><span class="ap-ic" aria-hidden="true">📍</span><div style="flex:1; min-width:0;"><strong>Add your delivery address</strong><p class="muted">Save it once and it's filled in at checkout. You can change it any time.</p></div><button class="btn btn-primary btn-sm" onclick="openAddAddress('own')">Add address</button><button class="ap-x" aria-label="Not now" onclick="state.addrPromptHidden=true; render();">✕</button></div>`;
 }
 function openMyAddresses(){
@@ -11906,7 +11933,7 @@ function renderCustProfile(){
       <div class="pf-stats">
         <button onclick="state.ordersStatus=null; go('custOrders')"><strong>${orders.length}</strong><span>Orders</span></button>
         <button onclick="go('custFavourites')"><strong>${favs}</strong><span>Favourites</span></button>
-        <button onclick="openMyAddresses()"><strong>${addrs}</strong><span>Addresses</span></button>
+        ${DELIVERY_ON ? `<button onclick="openMyAddresses()"><strong>${addrs}</strong><span>Addresses</span></button>` : ''}
       </div>
 
       <section class="pf-card">
@@ -11926,7 +11953,7 @@ function renderCustProfile(){
         <h3>Shortcuts</h3>
         <div class="pf-grid">
           ${tile('❤️','Favourites', favs||null, "go('custFavourites')")}
-          ${tile('📍','My addresses', addrs||null, 'openMyAddresses()')}
+          ${DELIVERY_ON ? tile('📍','My addresses', addrs||null, 'openMyAddresses()') : ''}
           ${tile('🏪','Browse stores', null, "go('custStores')")}
           ${tile('🛒','Cart', Object.values(state.cart||{}).reduce((a,q)=>a+q,0)||null, "go('custCart')")}
           ${tile('🎧','Live support', null, 'openSupport()')}
@@ -11938,7 +11965,7 @@ function renderCustProfile(){
         <h3>Earn with Maarukeytu</h3>
         <div class="pf-earn">
           <button class="pf-earn-b sell" onclick="${myBiz.length ? 'goToOwnedBusiness()' : "enterRole('business')"}"><span aria-hidden="true">🏪</span><strong>${myBiz.length ? 'Your store' : 'Sell on Maarukeytu'}</strong><small>${myBiz.length ? escapeAttr(myBiz[0].name) : 'Open a store and list items'}</small></button>
-          <button class="pf-earn-b ride" onclick="${myDel.length ? 'goToOwnedDelivery()' : "enterRole('delivery')"}"><span aria-hidden="true">🛵</span><strong>${myDel.length ? 'Your deliveries' : 'Deliver with us'}</strong><small>${myDel.length ? 'Jobs and payouts' : 'Earn per delivery'}</small></button>
+          ${DELIVERY_ON ? `<button class="pf-earn-b ride" onclick="${myDel.length ? 'goToOwnedDelivery()' : "enterRole('delivery')"}"><span aria-hidden="true">🛵</span><strong>${myDel.length ? 'Your deliveries' : 'Deliver with us'}</strong><small>${myDel.length ? 'Jobs and payouts' : 'Earn per delivery'}</small></button>` : ''}
         </div>
       </section>
 
@@ -12268,7 +12295,7 @@ function deskPanelHTML(){
       <div class="rp-menu">
         <button onclick="openProfile()">Profile</button>
         <button onclick="toggleDeskPanel('orders')">My orders</button>
-        <button onclick="openMyAddresses()">My addresses</button>
+        ${DELIVERY_ON ? `<button onclick="openMyAddresses()">My addresses</button>` : ''}
         <button onclick="openSheet('custSettings')">Settings</button>
         <button onclick="openSupport()">Live support</button>
         <button class="rp-out" onclick="signOutCustomer()">Sign out</button></div>`
@@ -12502,6 +12529,7 @@ function oosStickerHTML(item){
 // know the zone yet (guest, or no saved address) - the card falls back to a
 // plain "+ delivery fee" note instead of guessing.
 function cardDeliveryFee(item){
+  if(!DELIVERY_ON) return 0;
   if(item.freeDelivery===false){
     const ownDefault = defaultAddress('own');
     if(ownDefault && ownDefault.zone) return zoneFee(ownDefault.zone) + (item.extraDeliveryFee||0);
@@ -12523,7 +12551,7 @@ function itemPriceLine(item){
     return `${money(item.price)}/${rentalRateSuffix(item)}`;
   }
   const fee = cardDeliveryFee(item);
-  if(item.freeDelivery===false && fee!=null) return money(effectivePrice(item) + fee);
+  if(DELIVERY_ON && item.freeDelivery===false && fee!=null) return money(effectivePrice(item) + fee);
   return money(effectivePrice(item));
 }
 // Small note under a Buy Now card's price - the delivery fee broken out on
@@ -12532,7 +12560,7 @@ function itemPriceLine(item){
 // delivery" badge. Auctions/rentals never show this - they have no
 // concept of buyer-pays delivery.
 function itemDeliveryNoteHTML(item){
-  if(item.listingType!=='buy_now') return '';
+  if(!DELIVERY_ON || item.listingType!=='buy_now') return '';
   if(item.freeDelivery!==false) return `<p class="muted deliv-note" style="font-size:.72em; margin-top:2px;">${lineIcon('truck')} Free delivery</p>`;
   const fee = cardDeliveryFee(item);
   if(fee==null) return `<p class="muted" style="font-size:.72em; margin-top:2px;">+ delivery fee</p>`;
@@ -13449,7 +13477,7 @@ function itemDetailRowsHTML(item){
     if(!ended) add('Time left', `<span data-auction-end="${auction.endTime}" data-auction-id="${auction.id}">${fmtCountdown(auction.endTime-Date.now())}</span>`);
   }
   if(!isRental){
-    add('Delivery', !isGreaterMale(from) ? 'Charge set by the store when it confirms your order' : item.freeDelivery!==false ? 'Free delivery in Greater Malé zones' : 'Delivery fee by zone at checkout');
+    if(DELIVERY_ON) add('Delivery', !isGreaterMale(from) ? 'Charge set by the store when it confirms your order' : item.freeDelivery!==false ? 'Free delivery in Greater Malé zones' : 'Delivery fee by zone at checkout');
     if(item.extraDeliveryFee>0) add('Extra delivery fee', `+${money(item.extraDeliveryFee)}`);
     add('Ships from', escapeAttr(from));
     add('Delivers to', isGreaterMale(from) ? 'Greater Malé, and by boat to every inhabited island' : `${escapeAttr(from)}, and by boat to Malé`);
@@ -13545,7 +13573,7 @@ function renderCustItem(){
           </div>
           <p class="ip-stock">${isAuction ? '' : isOutOfStock(item) ? '<span class="status-pill bad">Out of stock</span>' : isRental ? '' : `<span class="status-pill ok">In stock${item.stock!=null?` · ${item.stock} left`:''}</span>`}</p>
           <div class="ip-actions">${itemActionsHTML(item)}</div>
-          <div class="ip-ship">⛴️ ${isRental ? (item.rentalFulfillment==='pickup' ? `Pick up from ${escapeAttr(biz?biz.name:'the store')}` : `Delivered by ${escapeAttr(biz?biz.name:'the store')}`) : (isGreaterMale(bizIsland(biz)) ? `Ships from ${escapeAttr(bizIsland(biz))}. ${item.freeDelivery!==false?'Free delivery in Greater Malé zones; boat and island delivery is set by the store.':'Delivery fee is added at checkout.'}` : `Ships from ${escapeAttr(bizIsland(biz))}. Delivered on ${escapeAttr(bizIsland(biz))}, or by boat to Malé. The store sets the delivery charge when it confirms your order.`)}</div>
+          <div class="ip-ship">⛴️ ${!DELIVERY_ON ? (isRental ? `Pick up from ${escapeAttr(biz?biz.name:'the seller')}` : `Pickup or the seller's own delivery. You arrange it with ${escapeAttr(biz?biz.name:'the seller')} after ordering.`) : isRental ? (item.rentalFulfillment==='pickup' ? `Pick up from ${escapeAttr(biz?biz.name:'the store')}` : `Delivered by ${escapeAttr(biz?biz.name:'the store')}`) : (isGreaterMale(bizIsland(biz)) ? `Ships from ${escapeAttr(bizIsland(biz))}. ${item.freeDelivery!==false?'Free delivery in Greater Malé zones; boat and island delivery is set by the store.':'Delivery fee is added at checkout.'}` : `Ships from ${escapeAttr(bizIsland(biz))}. Delivered on ${escapeAttr(bizIsland(biz))}, or by boat to Malé. The store sets the delivery charge when it confirms your order.`)}</div>
         </div>
       </div>
       <div class="ip-lower">
@@ -13825,7 +13853,7 @@ function siteHeaderHTML(active){
         <button class="utext" onclick="deskListing('auction')">Auctions</button>
         <button class="utext" onclick="deskListing('rental')">Rentals</button>
         ${myStores().length ? `<button class="utext strong" onclick="switchToStoreMode()">🏪 My store</button>` : `<button class="utext" onclick="enterRole('business')">Sell on Maarukeytu</button>`}
-        ${myRiderProfiles().length ? `<button class="utext strong" onclick="switchToRiderMode()">🛵 Deliveries</button>` : `<button class="utext" onclick="enterRole('delivery')">Deliver with us</button>`}
+        ${!DELIVERY_ON ? '' : myRiderProfiles().length ? `<button class="utext strong" onclick="switchToRiderMode()">🛵 Deliveries</button>` : `<button class="utext" onclick="enterRole('delivery')">Deliver with us</button>`}
       </div>
       <div class="site-util-right">
         <span class="util-ship">⛴️ Shipping from Malé to every inhabited island</span>
@@ -13944,7 +13972,7 @@ function renderDeskHome(){
       </section>` : ''}
       <section class="desk-promos">
         <div class="desk-promo p-sell${siteImg('promo_sell')?' has-photo':''}" ${siteImg('promo_sell')?`style="--promo-img:url('${escapeAttr(siteImg('promo_sell'))}')"`:''}><div><h3>Sell on Maarukeytu</h3><p>Open a store for free and start selling across the islands. Customers pay you by bank transfer or Swipe.</p><button class="db-cta dark" onclick="enterRole('business')">Open a store</button> <button class="db-cta dark" onclick="startSellItem()">Sell one item</button></div><span class="dp-art">🏪</span></div>
-        <div class="desk-promo p-ride${siteImg('promo_ride')?' has-photo':''}" ${siteImg('promo_ride')?`style="--promo-img:url('${escapeAttr(siteImg('promo_ride'))}')"`:''}><div><h3>Deliver on your island</h3><p>Pick your island, go online, and get jobs from stores on your island and near you.</p><button class="db-cta dark" onclick="enterRole('delivery')">Become a rider</button></div><span class="dp-art">🛵</span></div>
+        ${DELIVERY_ON ? `<div class="desk-promo p-ride${siteImg('promo_ride')?' has-photo':''}" ${siteImg('promo_ride')?`style="--promo-img:url('${escapeAttr(siteImg('promo_ride'))}')"`:''}><div><h3>Deliver on your island</h3><p>Pick your island, go online, and get jobs from stores on your island and near you.</p><button class="db-cta dark" onclick="enterRole('delivery')">Become a rider</button></div><span class="dp-art">🛵</span></div>` : ''}
       </section>`}
       ${state.homeListingType==='rental' && !state.homeSearch && state.homeCategory==='All' ? `<section class="desk-sec" id="deskGrid">${rentalSectionsHTML(filtered)}</section>` : `
       <section class="desk-sec" id="deskGrid">
@@ -13973,7 +14001,7 @@ function siteFooterHTML(){
     <div class="sf-cols">
       <div><h4>Shop</h4><button onclick="deskListing('buy_now')">Buy now</button><button onclick="deskListing('auction')">Auctions</button><button onclick="deskListing('rental')">Rentals</button><button onclick="go('custStores')">All stores</button><button onclick="go('custFavourites')">Saved items</button></div>
       <div><h4>Sell</h4><button onclick="startSellItem()">Sell an item</button><button onclick="enterRole('business')">Open a store</button><button onclick="enterRole('business')">List for free</button></div>
-      <div><h4>Deliver</h4><button onclick="enterRole('delivery')">Become a rider</button><button onclick="enterRole('delivery')">Jobs on your island</button></div>
+      ${DELIVERY_ON ? `<div><h4>Deliver</h4><button onclick="enterRole('delivery')">Become a rider</button><button onclick="enterRole('delivery')">Jobs on your island</button></div>` : ''}
       <div><h4>Your account</h4>${state.authed?`<button onclick="go('custOrders')">My orders</button>`:`<button onclick="openSheet('signIn')">Sign in or register</button>`}<button onclick="go('custCart')">Cart</button><button onclick="openSheet('custSettings')">Settings</button></div>
     </div>
     <div class="sf-base"><span class="site-logo-mark small">${BRAND_MARK_SVG}</span><span>© ${new Date().getFullYear()} Maarukeytu · Malé, Maldives</span></div>
@@ -14645,7 +14673,7 @@ function auctionCard(item, auction){
       <p class="price" style="font-size:1.1em;">${money(highBid)}</p>
       <p class="muted" style="font-size:.78em; margin-top:2px;">+${money(auction.bidIncrement)} minimum increment</p>
       <p class="muted" style="font-size:.78em; margin-top:2px;">🔨 ${auction.bidCount||0} bid${auction.bidCount===1?'':'s'} so far</p>
-      ${item.freeDelivery!==false?`<p class="muted deliv-note" style="font-size:.75em; margin-top:2px;">${lineIcon('truck')} Free delivery</p>`:''}
+      ${DELIVERY_ON && item.freeDelivery!==false?`<p class="muted deliv-note" style="font-size:.75em; margin-top:2px;">${lineIcon('truck')} Free delivery</p>`:''}
     </div>
     <div style="width:100%; margin-top:10px;">
       <div class="row between" style="margin-bottom:8px;">
@@ -14973,10 +15001,10 @@ function renderCustCart(){
   const checkoutBar = lines.length ? `
     <div class="glass cart-checkout-bar">
       <div class="row between"><span class="muted">Items total</span><span>${money(totals.itemsTotal)}</span></div>
-      <div class="row between" style="margin-top:2px; font-size:.85em;">
+      ${DELIVERY_ON ? `<div class="row between" style="margin-top:2px; font-size:.85em;">
         <span class="muted">${totals.feeKnown?(totals.fee>0?'Delivery fee':'Free delivery'):''}</span>
         <span class="muted">${totals.feeKnown?(totals.fee>0?money(totals.fee):'Free'):'+ delivery fee'}</span>
-      </div>
+      </div>` : ''}
       <div class="row between" style="margin-top:6px;"><strong>${allSelected?'Total':`Total (${activeCheckoutLines.length} selected)`}</strong><strong class="price">${money(totals.grandTotal)}</strong></div>
       ${cartCheckoutLines(lines).length
         ? `<button class="btn btn-primary" style="margin-top:10px;" onclick="goCheckout()">Checkout</button>`
@@ -15003,7 +15031,7 @@ function renderCustCart(){
 // delivery, the fee is charged for the whole order (one delivery, one flat
 // fee); only a cart where every line has free_delivery checked skips it.
 function cartBuyerPaysFee(lines){
-  return lines.some(l=>l.it.freeDelivery===false);
+  return DELIVERY_ON && lines.some(l=>l.it.freeDelivery===false);
 }
 // Separate from the flat zone fee above and from the free-delivery checkbox - a
 // seller-set surcharge (eg. for a bulky/fragile item) that's always charged to the
@@ -15011,6 +15039,7 @@ function cartBuyerPaysFee(lines){
 // business rather than the delivery partner. Summed per distinct item in the cart
 // (not multiplied by qty) since it's a per-listing handling charge, not a per-unit one.
 function cartExtraFee(lines){
+  if(!DELIVERY_ON) return 0;
   return lines.reduce((s,l)=>s+(l.it.extraDeliveryFee||0), 0);
 }
 // Multi-store checkout: one shared delivery destination (below) but a separate
@@ -15028,10 +15057,11 @@ function sheetCheckout(){
   <h2>Checkout</h2>
   <div class="card tight" style="background:rgba(34,184,200,.12); margin-bottom:14px;"><p style="font-size:.85em;">${sb ? `Ordering as <strong>${escapeAttr(state.customerName)}${state.customerPhone?` · ${escapeAttr(state.customerPhone)}`:''}</strong>` : 'This is a preview with sample stores, so orders here aren\'t sent to a real shop'}</p></div>
   ${isPartial ? `<p class="muted" style="font-size:.82em; margin-bottom:10px;">Checking out ${lines.length} selected item${lines.length>1?'s':''} — the rest stays in your cart.</p>` : ''}
-  <div class="field"><label>Your name</label><input id="c_name" value="${escapeAttr(state.customerName)}" ${sb && state.authed?'disabled style="opacity:.7;"':''}></div>
-  <div class="field"><label>Your phone</label><input id="c_phone" placeholder="7XXXXXX" value="${escapeAttr(state.customerPhone||'')}" ${sb && state.authed && state.customerPhone?'disabled style="opacity:.7;"':''}></div>
+  <div class="field"><label for="c_name">Your name</label><input id="c_name" value="${escapeAttr(state.customerName)}" ${sb && state.authed?'disabled style="opacity:.7;"':''}></div>
+  <div class="field"><label for="c_phone">Your phone</label><input id="c_phone" placeholder="7XXXXXX" value="${escapeAttr(state.customerPhone||'')}" ${sb && state.authed && state.customerPhone?'disabled style="opacity:.7;"':''}></div>
   ${sb && state.authed && state.customerPhone ? `<p class="muted" style="font-size:.78em; margin-top:-8px; margin-bottom:14px;">Name and phone come from your account, so the order matches who you signed up as — update your name in Settings if it's wrong.</p>` : ''}
   ${sb && state.authed && !state.customerPhone ? `<p class="muted" style="font-size:.78em; margin-top:-8px; margin-bottom:14px;">We'll save this to your account so you don't need to re-enter it next time.</p>` : ''}
+  ${DELIVERY_ON ? `
   ${deliveryTargetFieldsHTML()}
   <div class="field">
     <label id="c_zone_lbl">Destination</label>
@@ -15047,6 +15077,7 @@ function sheetCheckout(){
       <p class="muted" style="font-size:.8em; margin-top:8px;">Stores in Malé can send to any island by boat. Stores on other islands deliver on their own island, or to Malé by boat.</p>
     </div>
   </div>
+  ` : handoverNoteHTML()}
   ${groups.length>1 ? `<p class="muted" style="font-size:.8em; margin:16px 4px 10px;">Your cart has items from ${groups.length} stores — pay and place each store's order separately below.</p>` : ''}
   <div id="ckStores">${groups.map(g=>storeCheckoutCardHTML(g)).join('')}</div>`;
 }
@@ -15081,7 +15112,7 @@ function storeCheckoutCardHTML(g){
   const buyerPaysFee = cartBuyerPaysFee(lines);
   const extraFee = cartExtraFee(lines);
   const from = bizIsland(biz), dest = checkoutDestKey();
-  const route = dest ? routeFor(from, dest) : undefined;
+  const route = !DELIVERY_ON ? 'none' : dest ? routeFor(from, dest) : undefined;
   const zoneRoute = route==='male_zone';
   const fee = zoneFee(_selectedZone);
   const shownFee = zoneRoute && buyerPaysFee ? fee : 0;
@@ -15094,13 +15125,13 @@ function storeCheckoutCardHTML(g){
     ${lines.map(l=>`<div class="row between" style="margin-bottom:4px;"><span class="muted" style="font-size:.85em;">${l.qty}× ${l.it.name}</span><span style="font-size:.85em;">${money(linePrice(l)*l.qty)}</span></div>`).join('')}
     <div class="divider" style="margin:8px 0;"></div>
     ${routeText ? `<p class="route-note">⛴️ ${routeText}</p>` : ''}
-    <div class="row between" style="font-size:.85em;"><span class="muted">Delivery</span><span id="ck_fee_${biz.id}">${zoneRoute ? (buyerPaysFee?money(shownFee):'Free') : route ? `Set by ${biz.name}` : '—'}</span></div>
+    <div class="row between" style="font-size:.85em;${DELIVERY_ON?'':' display:none;'}"><span class="muted">Delivery</span><span id="ck_fee_${biz.id}">${zoneRoute ? (buyerPaysFee?money(shownFee):'Free') : route ? `Set by ${biz.name}` : '—'}</span></div>
     ${extraFee>0?`<div class="row between" style="margin-top:4px; font-size:.85em;"><span class="muted">Extra delivery fee</span><span id="ck_extra_${biz.id}">${money(extraFee)}</span></div>`:''}
-    <div class="row between" style="margin-top:6px;"><strong>Total</strong><strong class="price" id="ck_total_${biz.id}">${money(total)}${zoneRoute||!route?'':' + delivery'}</strong></div>
+    <div class="row between" style="margin-top:6px;"><strong>Total</strong><strong class="price" id="ck_total_${biz.id}">${money(total)}${zoneRoute||!route||route==='none'?'':' + delivery'}</strong></div>
     ${blocked ? `<div class="card tight notice-warn" style="margin-top:12px;"><p style="font-size:.88em;">${biz.name} is on ${from}. It can deliver on ${from} or send to Malé by boat, but not to ${dest}.</p></div>`
       : route===undefined ? `<div class="card tight notice-info" style="margin-top:12px;"><p style="font-size:.88em;">Pick your atoll and island above.</p></div>`
       : !bizCanTakeOrders(biz) ? `<div class="card tight notice-warn" style="margin-top:12px;"><p style="font-size:.88em;">${biz.name} can't take orders yet because it hasn't added a way to get paid.</p></div>`
-      : (()=>{ const pay = ckPayFor(biz); const amt = zoneRoute?` <span id="ck_swipe_${biz.id}">${money(total)}</span>`:' the total';
+      : (()=>{ const pay = ckPayFor(biz); const amt = zoneRoute||route==='none'?` <span id="ck_swipe_${biz.id}">${money(total)}</span>`:' the total';
         const both = bizTakesSwipe(biz) && bizHasBankAccount(biz);
         return `
     ${both ? `<div class="stack" role="radiogroup" aria-label="How you'll pay ${escapeAttr(biz.name)}" style="margin-top:12px; gap:8px;">
@@ -15111,7 +15142,7 @@ function storeCheckoutCardHTML(g){
       ${pay==='swipe' ? `<span class="swipe-badge" aria-hidden="true">S</span>` : `<span class="swipe-badge" aria-hidden="true">🏦</span>`}
       <div style="min-width:0;">
         <strong>${pay==='swipe' ? 'Pay with Swipe' : 'Pay by bank transfer'}</strong>
-        <p>${biz.name} confirms your order${zoneRoute?'':' and sets the delivery charge'} first. ${pay==='swipe' ? `Then you'll get a Swipe link to pay${amt}.` : `Then transfer${amt} to ${biz.name}'s bank account and upload the slip. The amount and account number on the slip must match.`}</p>
+        <p>${biz.name} confirms your order${zoneRoute||route==='none'?'':' and sets the delivery charge'} first. ${pay==='swipe' ? `Then you'll get a Swipe link to pay${amt}.` : `Then transfer${amt} to ${biz.name}'s bank account and upload the slip. The amount and account number on the slip must match.`}</p>
       </div>
     </div>
     <button class="btn btn-primary" style="margin-top:12px; width:100%;" onclick="placeStoreOrder('${biz.id}')">Send order to ${biz.name}</button>`; })()}
@@ -15461,8 +15492,8 @@ function sheetRentItem(){
   const item = DB.items.find(i=>i.id===state.sheetData);
   if(!item) return `<h2>Item not found</h2>`;
   const biz = DB.businesses.find(b=>b.id===item.businessId);
-  const fulfillment = item.rentalFulfillment==='pickup' ? 'pickup' : 'deliver';
-  const extraFee = item.extraDeliveryFee||0;
+  const fulfillment = (!DELIVERY_ON || item.rentalFulfillment==='pickup') ? 'pickup' : 'deliver';
+  const extraFee = DELIVERY_ON ? (item.extraDeliveryFee||0) : 0;
   // Defensive cap, same reasoning as sheetBookRentalItem()'s own fallback -
   // _rentDays can only have been pushed past this item's own max by an earlier
   // item's higher ceiling, never by changeRentDays() itself.
@@ -15533,7 +15564,7 @@ function refreshRentTotals(){
   if(!item) return;
   const dd = document.getElementById('rent_days_display'); if(dd) dd.textContent = _rentDays;
   const dl = document.getElementById('rent_days_label'); if(dl) dl.textContent = _rentDays;
-  const extraFee = item.extraDeliveryFee||0;
+  const extraFee = DELIVERY_ON ? (item.extraDeliveryFee||0) : 0;
   const deposit = item.rentalDeposit||0;
   const dailyRate = effectiveDailyRate(item);
   const rentCost = dailyRate*_rentDays;
@@ -15561,7 +15592,7 @@ async function submitRentItem(itemId){
     toast(block ? `This item is booked until ${fmtDateShort(isoDateStr(block.end))}` : 'Those days overlap a booking already accepted for this item — try fewer days', 'bad');
     return;
   }
-  const fulfillment = item.rentalFulfillment==='pickup' ? 'pickup' : 'deliver';
+  const fulfillment = (!DELIVERY_ON || item.rentalFulfillment==='pickup') ? 'pickup' : 'deliver';
   let deliveryTargetType, receiverName, receiverPhone, receiverAddress, pickupLocation=null;
   let deliveryTarget = null;
   if(fulfillment==='pickup'){
@@ -15574,7 +15605,7 @@ async function submitRentItem(itemId){
   }
   const boatDepartureAt = deliveryTarget ? deliveryTarget.boatDepartureAt||null : null;
   const biz = DB.businesses.find(b=>b.id===item.businessId);
-  const extraFee = item.extraDeliveryFee||0;
+  const extraFee = DELIVERY_ON ? (item.extraDeliveryFee||0) : 0;
   const deposit = item.rentalDeposit||0;
   const rentCost = effectiveDailyRate(item)*_rentDays;
   // Deferring the rental fee to return time only makes sense when there's an
@@ -16319,15 +16350,15 @@ async function placeStoreOrder(bizId){
     const { error: profileErr } = await sb.from('user_profiles').insert({ user_id: state.customerId, phone, email: state.customerEmail });
     if(!profileErr) state.customerPhone = phone;
   }
-  const deliveryTarget = readDeliveryTargetFields();
+  const deliveryTarget = DELIVERY_ON ? readDeliveryTargetFields() : { deliveryTargetType:'pickup', receiverName:null, receiverPhone:null, receiverAddress:null, boatDepartureAt:null };
   if(!deliveryTarget) return;
   const { deliveryTargetType, receiverName, receiverPhone, receiverAddress, boatDepartureAt } = deliveryTarget;
   if(!bizCanTakeOrders(biz)){ toast(`${biz.name} hasn't added a way to get paid yet, so it can't take orders`, 'bad'); return; }
   const payMethod = ckPayFor(biz);
-  const originIsland = bizIsland(biz), destIsland = checkoutDestKey();
-  if(!destIsland){ toast('Pick the island to deliver to','bad'); return; }
-  const route = routeFor(originIsland, destIsland);
-  if(!route){ toast(`${biz.name} can't deliver from ${originIsland} to ${destIsland}`,'bad'); return; }
+  const originIsland = bizIsland(biz), destIsland = DELIVERY_ON ? checkoutDestKey() : null;
+  if(DELIVERY_ON && !destIsland){ toast('Pick the island to deliver to','bad'); return; }
+  const route = DELIVERY_ON ? routeFor(originIsland, destIsland) : null;
+  if(DELIVERY_ON && !route){ toast(`${biz.name} can't deliver from ${originIsland} to ${destIsland}`,'bad'); return; }
   const zoneRoute = route==='male_zone';
   const buyerPaysFee = cartBuyerPaysFee(cartLines);
   // Zones have a flat fee; every other route's charge is set by the store
@@ -16344,9 +16375,10 @@ async function placeStoreOrder(bizId){
     itemsTotal, deliveryFee: buyerPaysFee ? fee : 0, extraDeliveryFee: extraFee, total, zone: zoneRoute ? _selectedZone : null,
     deliveryType: buyerPaysFee ? 'zone' : 'free',
     route, originIsland, destIsland,
+    ...(DELIVERY_ON ? {} : { pickupLocation: biz.address || bizIsland(biz) }),
     // The delivery partner is always paid the zone's flat fee, regardless of
     // whether the buyer was charged for it.
-    deliveryPartnerPayout: fee, payoutStatus: null,
+    deliveryPartnerPayout: DELIVERY_ON ? fee : 0, payoutStatus: null,
     deliveryPersonId:null, deliveryPersonName:null,
     // Buy now orders are paid by Swipe or bank transfer, after the store
     // approves them (see approveOrderRequest()).
@@ -16371,7 +16403,7 @@ async function placeStoreOrder(bizId){
       if(m){ const owed = (m[1] && DB.orders.find(x=>x.id===m[1])) || unpaidDeliveredOrder(); if(owed){ openSheet('unpaidBlock', owed.id); return; } toast("You haven't paid for a delivered order. Pay it before placing a new one",'bad'); return; }
       toast('Could not place order: '+error.message, 'bad'); return;
     }
-    await rememberDeliveryAddress(deliveryTarget);
+    if(DELIVERY_ON) await rememberDeliveryAddress(deliveryTarget);
   }
   DB.orders.push(order);
   // Clear only this store's lines, not the whole cart - any other store, or
@@ -16601,6 +16633,9 @@ function canDeliverUnpaid(o){ return isBuyNowOrder(o) && !o.deliveryPersonId && 
 function sheetDeliverUnpaid(){
   const o = DB.orders.find(x=>x.id===state.sheetData);
   if(!o) return `<p class="muted">Order not found.</p>`;
+  if(!DELIVERY_ON) return `<h2>Handed over before payment?</h2>
+  <p class="muted" style="margin:6px 0 16px;">${escapeAttr(o.customerName||'The customer')} still owes ${money(o.total)} for #${o.id.slice(-5).toUpperCase()}. They can pay from their order, and they can't place a new order until they do.</p>
+  <div class="row" style="gap:8px;"><button class="btn btn-ghost" style="flex:1;" onclick="closeSheet()">Not yet</button><button class="btn btn-primary" style="flex:1;" onclick="markUnpaidDelivered('${o.id}')">Mark as handed over</button></div>`;
   return `<h2>Delivered before payment?</h2>
   <p class="muted" style="margin:6px 0 16px;">${escapeAttr(o.customerName||'The customer')} still owes ${money(o.total)} for #${o.id.slice(-5).toUpperCase()}. They can pay from their order, and they can't place a new order until they do.</p>
   <div class="row" style="gap:8px;"><button class="btn btn-ghost" style="flex:1;" onclick="closeSheet()">Not yet</button><button class="btn btn-primary" style="flex:1;" onclick="markUnpaidDelivered('${o.id}')">Mark as delivered</button></div>`;
@@ -16611,7 +16646,16 @@ async function markUnpaidDelivered(id){
   if(!sb){ if(o){ o.status='delivered'; o.selfDelivery=true; } toast('Marked as delivered · payment still due'); render(); return; }
   const updated = await callOrderRpc('mark_unpaid_order_delivered', { p_order_id: id }, id, "Couldn't update this order. It may have been paid or changed");
   if(!updated) return;
-  toast('Marked as delivered · payment still due'); render();
+  toast(`Marked as ${DELIVERY_ON?'delivered':'handed over'} · payment still due`); render();
+}
+// Delivery switched off (DELIVERY_ON): a paid Buy now / auction order is done
+// once the store hands it over (mark_order_handed_over on the server).
+async function markOrderHandedOver(id){
+  const o = DB.orders.find(x=>x.id===id);
+  if(!sb){ if(o){ o.status='delivered'; o.selfDelivery=true; } toast('Marked as handed over'); render(); return; }
+  const updated = await callOrderRpc('mark_order_handed_over', { p_order_id: id }, id, "Couldn't update this order. It may have changed");
+  if(!updated) return;
+  toast('Marked as handed over'); render();
 }
 // A delivered order this customer hasn't paid for blocks new checkouts
 // (customer_checkout_blocked() on the server does the same).
@@ -16637,7 +16681,7 @@ function custCostRowsHTML(o){
   const deliv = waitCharge ? 'Added when the store confirms' : fee<=0 ? 'Free' : money(fee);
   return `<div class="cost-rows">
     <div><span>Items</span><span>${money(items)}</span></div>
-    <div><span>Delivery${o.route==='boat_to_island'||o.route==='boat_to_male' ? ' (by boat)' : o.route==='local' ? ' (on the island)' : o.zone ? ` (${escapeAttr(o.zone)})` : ''}</span><span class="${deliv==='Free'?'free':''}">${deliv}</span></div>
+    ${!DELIVERY_ON && fee<=0 && !waitCharge ? '' : `<div><span>Delivery${o.route==='boat_to_island'||o.route==='boat_to_male' ? ' (by boat)' : o.route==='local' ? ' (on the island)' : o.zone ? ` (${escapeAttr(o.zone)})` : ''}</span><span class="${deliv==='Free'?'free':''}">${deliv}</span></div>`}
     <div class="tot"><span>${waitCharge?'Total so far':'Total'}</span><span>${money(o.total||items)}</span></div>
   </div>`;
 }
@@ -16794,8 +16838,9 @@ function sheetCustOrderDetail(){
   ${o.status==='out_for_delivery' ? `<div class="status-pill mid" style="display:inline-block; margin-bottom:10px;">🚚 Out for delivery</div>` : ''}
   ${o.deliveryTargetType==='pickup' ? `
   <div class="glass card tight" style="margin-bottom:12px;">
-    <p class="muted" style="font-size:.78em; margin-bottom:4px;">📦 Pickup from</p>
+    <p class="muted" style="font-size:.78em; margin-bottom:4px;">${!DELIVERY_ON && !o.rentalItemId ? `📦 Pickup or the seller's own delivery` : '📦 Pickup from'}</p>
     <p style="font-weight:700;">${o.pickupLocation||'Contact the store for pickup details'}</p>
+    ${!DELIVERY_ON && !o.rentalItemId && o.status!=='delivered' && o.status!=='declined' ? `<p class="muted" style="font-size:.82em; margin-top:4px;">Arrange the handover with ${escapeAttr(o.businessName||'the seller')} by call, WhatsApp or Viber.</p>` : ''}
   </div>` : o.receiverName ? `
   <div class="glass card tight" style="margin-bottom:12px;">
     <p class="muted" style="font-size:.78em; margin-bottom:4px;">${o.deliveryTargetType==='boat'?'🚤 Boat delivery':'📍 Receiver'}</p>

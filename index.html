@@ -4566,7 +4566,7 @@ async function loadDB(opts){
       sample: Promise.resolve(sb.rpc('home_sample', { p_per: 20 }).select(ITEM_COLS)),
       b: selectAll('businesses'),
       ps: Promise.resolve(sb.from('platform_settings').select('*').eq('id',1).maybeSingle()),
-      sales: loadItemSales(), likes: loadLikeCounts(), swipe: Promise.resolve(sb.rpc('swipe_connected_business_ids')),
+      sales: loadItemSales(), likes: loadLikeCounts(), swipe: SWIPE_ON ? Promise.resolve(sb.rpc('swipe_connected_business_ids')) : Promise.resolve({ data: [], error: null }),
       cc: selectAll('custom_categories', 'name'), au: selectAll('auction_listings'), d: selectAll('delivery_persons'),
       fr: selectAll('featured_requests'),
       o: selectAll('orders'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
@@ -11815,6 +11815,7 @@ function sheetDelOrderDetail(){
 // find and tap a separate button.
 function sheetMarkCash(){
   const o = DB.orders.find(x=>x.id===state.sheetData);
+  if(!o) return `<p class="muted">Order not found.</p>`;
   const cashCut = Math.round(cashCutAmount(o));
   const owed = o.total - cashCut;
   const cutNote = cashCut>0
@@ -16944,6 +16945,7 @@ function sheetCustOrderDetail(){
 }
 function sheetUploadSlip(){
   const o = DB.orders.find(x=>x.id===state.sheetData);
+  if(!o) return `<p class="muted">Order not found.</p>`;
   const biz = o ? DB.businesses.find(b=>b.id===o.businessId) : null;
   return `
   <h2>Upload transfer slip</h2>
@@ -17019,6 +17021,7 @@ async function submitSlip(id){
 function sheetUploadBookingSlip(){
   const bk = DB.bookings.find(x=>x.id===state.sheetData);
   const biz = bk ? DB.businesses.find(b=>b.id===bk.businessId) : null;
+  if(!bk) return `<p class="muted">Booking not found.</p>`;
   return `
   <h2>Upload transfer slip</h2>
   <p class="muted">${bk.itemName} · booking charge ${money(bk.bookingCharge)}</p>

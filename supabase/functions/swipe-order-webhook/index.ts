@@ -21,7 +21,8 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const PLATFORM_FEE_RATE = Number(Deno.env.get("PLATFORM_FEE_RATE") ?? "0.01");
+// 1% switched off for now (2026-12-05); was 0.01.
+const PLATFORM_FEE_RATE = Number(Deno.env.get("PLATFORM_FEE_RATE") ?? "0");
 // Auction wins pay 5% (2026-12-05); same rule as platform_fee_rate() in SQL.
 const AUCTION_FEE_RATE = Number(Deno.env.get("AUCTION_FEE_RATE") ?? "0.05");
 const SWIPE_FEE_RATE = Number(Deno.env.get("SWIPE_FEE_RATE") ?? "0.01");

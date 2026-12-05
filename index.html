@@ -4532,7 +4532,7 @@ function fromDbRow(part, r){
     swipeReference:r.swipe_reference||null, swipePaymentLink:r.swipe_payment_link||null, paidAt:r.paid_at?new Date(r.paid_at).getTime():null,
     swipeFee:r.swipe_fee!=null?Number(r.swipe_fee):null, platformFee:r.platform_fee!=null?Number(r.platform_fee):null,
     platformFeeDue:r.platform_fee_due!=null?Number(r.platform_fee_due):null, feeSettledAt:r.fee_settled_at?new Date(r.fee_settled_at).getTime():null,
-    originIsland:r.origin_island||null, destIsland:r.dest_island||null, route:r.route||null , billId:r.bill_id||null, cancelledAt: r.cancelled_at ? new Date(r.cancelled_at).getTime() : null };
+    originIsland:r.origin_island||null, destIsland:r.dest_island||null, route:r.route||null , billId:r.bill_id||null, cancelledAt: r.cancelled_at ? new Date(r.cancelled_at).getTime() : null, expiredAt: r.expired_at ? new Date(r.expired_at).getTime() : null, refundDueAt: r.refund_due_at ? new Date(r.refund_due_at).getTime() : null, refundedAt: r.refunded_at ? new Date(r.refunded_at).getTime() : null };
   if(part==='auctions') return { id:r.id, itemId:r.item_id, businessId:r.business_id, startingPrice:Number(r.starting_price), bidIncrement:Number(r.bid_increment), startTime:new Date(r.start_time).getTime(), endTime:new Date(r.end_time).getTime(), currentHighestBid:r.current_highest_bid!=null?Number(r.current_highest_bid):null, currentHighestBidder:r.current_highest_bidder, bidCount:Number(r.bid_count||0), status:r.status, orderId:r.order_id };
   if(part==='bookings') return { id:r.id, itemId:r.item_id, itemName:r.item_name, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone||'', requestedDate:r.requested_date, days:Number(r.days||1), note:r.note||'', status:r.status||'pending', bookingCharge:r.booking_charge!=null?Number(r.booking_charge):null, chargeStatus:r.charge_status||null, slipDataUrl:r.slip_url||null, slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null, createdAt:new Date(r.created_at).getTime(), decidedAt:r.decided_at?new Date(r.decided_at).getTime():null };
   if(part==='bids') return { id:r.id, auctionId:r.auction_id, bidderId:r.bidder_id, bidAmount:Number(r.bid_amount), createdAt:new Date(r.created_at).getTime() };
@@ -4755,7 +4755,11 @@ function contactHTML(phone, who){
 // transfer. Swipe's 1% charge is taken by Swipe from the store's payment, so
 // the store bears all of it. Keep in sync with swipe-order-webhook and
 // approve_order_payment (2026-12-04_platform_fee_1pct.sql).
-const PLATFORM_FEE_RATE = 0.01;
+// Switched off for now (2026-12-05, the owner's ask: "Remove the swipe part and
+// 1% charge to the app per transaction part for now"). true brings each back.
+const SWIPE_ON = false;     // Swipe payments, Connect Swipe, the admin switch
+const APP_FEE_ON = false;   // Maarukeytu's 1% on Buy now and rental orders (auction wins keep 5%)
+const PLATFORM_FEE_RATE = APP_FEE_ON ? 0.01 : 0;
 // Auction wins pay 5% (2026-12-05, the owner's ask); Buy now and rentals 1%.
 // Keep in sync with platform_fee_rate() (2026-12-05_auction_fee_5pct.sql) and swipe-order-webhook.
 const AUCTION_FEE_RATE = 0.05;
@@ -4790,7 +4794,7 @@ function buyNowNeedsPayment(o){ return swipeOrderNeedsPayment(o) || (o && o.paym
 function bizHasBankAccount(biz){ return !!(biz && String(biz.accountNumber||'').trim()); }
 // Swipe is offered only once the admin has switched it on (Admin -> Settings,
 // after the Swipe server keys are added) and the store has connected it.
-function swipeLive(){ return SWIPE_PREVIEW || !!(DB.settings && DB.settings.swipeEnabled); }
+function swipeLive(){ return SWIPE_ON && (SWIPE_PREVIEW || !!(DB.settings && DB.settings.swipeEnabled)); }
 function bizTakesSwipe(biz){ return !!(biz && biz.swipeConnected && swipeLive()); }
 function bizCanTakeOrders(biz){ return !!(biz && (bizTakesSwipe(biz) || bizHasBankAccount(biz))); }
 let _ckPay = {};                  // checkout: chosen payment per store id
@@ -4814,12 +4818,41 @@ async function approveOrderRequest(id){
   if(!updated) return;
   toast('Order approved. The customer can now pay by bank transfer'); render();
 }
+// A rental not handed over and not paid yet can be declined by its store (any
+// payment method); its unit goes back to stock. With a slip sent it becomes a refund.
+function rentalCanDecline(o){
+  return !!o.rentalItemId && !o.deliveryPersonId && !['declined','delivered','cancelled'].includes(o.status)
+    && ['awaiting_approval','awaiting_swipe','pending_transfer','pending_cash','slip_uploaded'].includes(o.paymentStatus);
+}
+// The store's view of an order that ended, and of money to give back.
+function bizOrderEndHTML(o){
+  const who = escapeAttr(o.customerName||'The customer');
+  if(o.paymentStatus==='refund_due') return `
+    <div class="card tight notice-info"><p style="font-size:.88em;"><strong>Refund ${money(o.total)} to ${who}.</strong> ${o.slipDataUrl||o.paymentMethod==='transfer' ? 'They sent a transfer slip before this order was declined.' : 'They paid after this order ended.'} Give the money back, then mark it refunded. No Maarukeytu fee is charged.</p></div>
+    <button class="btn btn-good" style="margin-top:10px;" onclick="markOrderRefunded('${o.id}')">Mark as refunded ✓</button>`;
+  if(o.paymentStatus==='refunded') return `<div class="status-pill ok" style="display:inline-block;">Refunded ✓</div>`;
+  if(o.status==='declined') return `<div class="status-pill bad" style="display:inline-block;">${o.expiredAt ? 'Not paid within 2 days, so it ended' : o.cancelledAt ? `${who} cancelled this order` : 'You declined this order'}</div>`;
+  return '';
+}
+// The database puts a declined / cancelled rental's unit back; mirror it here until the next refresh.
+function giveRentalUnitBack(o){
+  const it = o && o.rentalItemId ? DB.items.find(i=>i.id===o.rentalItemId) : null;
+  if(it) it.stock = (it.stock||0) + 1;
+}
+async function markOrderRefunded(id){
+  const o = DB.orders.find(x=>x.id===id);
+  if(SWIPE_PREVIEW){ if(o){ o.paymentStatus='refunded'; o.refundedAt=Date.now(); } toast('Marked as refunded'); render(); return; }
+  const updated = await callOrderRpc('mark_order_refunded', { p_order_id: id }, id, "Couldn't save this. Refresh and try again");
+  if(!updated) return;
+  toast('Marked as refunded'); render();
+}
 async function declineOrderRequest(id){
   const o = DB.orders.find(x=>x.id===id);
   if(SWIPE_PREVIEW){ if(o){ o.status='declined'; } toast('Order declined'); render(); return; }
   const updated = await callOrderRpc('decline_order_request', { p_order_id: id }, id, "Couldn't decline this order. It may already be paid");
   if(!updated) return;
-  toast('Order declined'); render();
+  giveRentalUnitBack(updated);
+  toast(updated.paymentStatus==='refund_due' ? 'Declined. Refund the customer, then mark it refunded' : 'Order declined'); render();
 }
 // Store: approve / decline a new Buy now order (Swipe or transfer).
 function orderApprovalHTML(o){
@@ -4838,6 +4871,7 @@ function orderApprovalHTML(o){
 function transferFeeRowsHTML(o){
   const total = Number(o.total)||0;
   const due = o.platformFeeDue!=null ? o.platformFeeDue : platformFeeFor(total, 0, feeRateFor(o));
+  if(!(due>0) && !(o.platformFee>0)) return '';
   return `
   <div class="glass card tight fee-card" style="margin-top:10px;">
     <div class="row between"><span class="muted">Customer paid ${o.paymentMethod==='cash_on_pickup' ? 'in cash' : 'by transfer'}</span><span>${money(total)}</span></div>
@@ -4946,7 +4980,19 @@ function swipeBizActionHTML(o){
     ${isBuyNow ? `<button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="declineOrderRequest('${o.id}')">Cancel order</button>` : ''}`;
   return `<div class="status-pill ok" style="display:inline-block;">Paid with Swipe ✓</div>${swipeFeeRowsHTML(o)}`;
 }
+// What the customer sees on an order that ended: declined, cancelled, not paid in
+// time, or paid after it ended (refund due / refunded).
+function custEndNoteHTML(o){
+  if(o.status!=='declined') return '';
+  const b = DB.businesses.find(x=>x.id===o.businessId); const st = b ? b.name : 'The store';
+  const p = t => `<p class="muted" style="font-size:.85em; margin-top:8px;">${t}</p>`;
+  if(o.paymentStatus==='refund_due') return p(`You paid ${money(o.total)} after this order ended. ${escapeAttr(st)} will give it back to you. Contact them if it doesn't arrive.`);
+  if(o.paymentStatus==='refunded') return p(`${escapeAttr(st)} refunded your payment of ${money(o.total)}.`);
+  const why = o.expiredAt ? 'This order ended because it wasn\u2019t paid within 2 days.' : o.cancelledAt ? 'You cancelled this order.' : `${escapeAttr(st)} couldn't take this order.`;
+  return p(`${why} You haven't paid anything.`);
+}
 function custSwipeHTML(o, inCard){
+  const endNote = custEndNoteHTML(o); if(endNote) return endNote;
   if(o.paymentMethod==='transfer' && isBuyNowOrder(o)){
     const b = DB.businesses.find(x=>x.id===o.businessId); const st = b ? b.name : 'The store';
     if(o.status==='declined') return `<p class="muted" style="font-size:.85em; margin-top:8px;">${o.cancelledAt?'You cancelled this order.':`${st} couldn't take this order.`} You haven't paid anything.</p>`;
@@ -6240,7 +6286,7 @@ function adminOrderPill(o){ const [l,c] = ADMIN_ORDER_STATES[adminOrderState(o)]
   return `<span class="status-pill ${c}">${l}</span>`; }
 function orderKind(o){ return o.rentalItemId ? 'Rental' : (DB.auctions||[]).some(a=>a.orderId===o.id) ? 'Auction' : 'Buy now'; }
 function orderRef(o){ return '#'+String(o.id||'').slice(-5).toUpperCase(); }
-const PAY_STATUS_LABEL = { awaiting_approval:'Waiting for the store', pending_transfer:'Waiting for the bank transfer', awaiting_swipe:'Waiting for the Swipe payment', slip_uploaded:'Slip sent, store checking', paid:'Paid', settled:'Paid', pending_cash:'Cash due to the store', cash_collected:'Cash collected', awaiting_delivery_charge:'Waiting for the delivery charge', awaiting_completion:'Waiting for the customer' };
+const PAY_STATUS_LABEL = { awaiting_approval:'Waiting for the store', pending_transfer:'Waiting for the bank transfer', awaiting_swipe:'Waiting for the Swipe payment', slip_uploaded:'Slip sent, store checking', paid:'Paid', settled:'Paid', pending_cash:'Cash due to the store', cash_collected:'Cash collected', awaiting_delivery_charge:'Waiting for the delivery charge', awaiting_completion:'Waiting for the customer', refund_due:'Refund due to the customer', refunded:'Refunded' };
 function isPaidOrder(o){ return ['paid','settled'].includes(o.paymentStatus) || !!o.slipConfirmedAt; }
 function startOfMonth(){ const d = new Date(); d.setDate(1); d.setHours(0,0,0,0); return d.getTime(); }
 
@@ -6292,7 +6338,7 @@ function adminHomeTab(){
       <h2 id="admMonthH">This month</h2>
       <div class="adm-kpis">
         ${kpi(money(sales),'Sales through the app',`${paidMonth.length} paid order${paidMonth.length===1?'':'s'}`,'orders')}
-        ${kpi(money(feesMonth),'Maarukeytu fees earned','1% of orders, 5% of auction wins','fees')}
+        ${kpi(money(feesMonth),'Maarukeytu fees earned',APP_FEE_ON ? '1% of orders, 5% of auction wins' : '5% of auction wins','fees')}
         ${kpi(money(feesOwed),'Fees not yet received',feesOwed>0?'Owed by stores':'Nothing owed','fees')}
         ${kpi(ordersMonth,'Orders placed',`${buyers} buyer${buyers===1?'':'s'} in total`,'orders')}
         ${kpi(stores,'Stores',`${sellers} personal seller${sellers===1?'':'s'}`,'businesses')}
@@ -6678,7 +6724,7 @@ function billDocHTML(b){
     </tfoot></table>
     <div class="bd-pay">${b.status==='paid' ? `<strong>Paid${b.paidAt?' on '+new Date(b.paidAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}. Thank you.</strong>` :
       String(st.bankAccountNumber||'').trim() ? `<span>Pay by bank transfer to</span><strong>${t(st.bankAccountName||'Maarukeytu')} · ${t(st.bankAccountNumber)}</strong><span>Use <b>${t(b.number)}</b> as the reference.</span>` : `<span>Ask Live support how to pay this bill.</span>`}</div>
-    <p class="bd-note">Customers paid your store directly by Swipe or bank transfer. Maarukeytu's fee is 1% of each paid order and 5% of each auction win; Swipe's own 1% charge was taken by Swipe.</p>
+    <p class="bd-note">${APP_FEE_ON ? `Customers paid your store directly${SWIPE_ON?' by Swipe or bank transfer':''}. Maarukeytu's fee is 1% of each paid order and 5% of each auction win${SWIPE_ON?'; Swipe\u2019s own 1% charge was taken by Swipe':''}.` : `Customers paid your store directly. Maarukeytu's fee is 5% of each auction win.`}</p>
   </div>`;
 }
 function sheetStoreBill(){
@@ -6914,7 +6960,7 @@ function sheetFeatureItem(){
   <p class="muted" style="font-size:.86em; margin:12px 0;">Pay Maarukeytu, then we check the payment and put your item on the Featured list. It starts when approved.</p>
   <div class="stack">
     <div class="pay-option selected" aria-label="Bank transfer"><div class="ic">🏦</div><div class="txt"><h3>Bank transfer to Maarukeytu</h3><small>Upload your slip. We check it and approve</small></div></div>
-    <div class="pay-option" style="opacity:.55;" aria-disabled="true"><div class="ic swipe-ic">S</div><div class="txt"><h3>Swipe</h3><small>Coming soon: Maarukeytu's Swipe payments aren't set up yet</small></div></div>
+    ${SWIPE_ON ? `<div class="pay-option" style="opacity:.55;" aria-disabled="true"><div class="ic swipe-ic">S</div><div class="txt"><h3>Swipe</h3><small>Coming soon: Maarukeytu's Swipe payments aren't set up yet</small></div></div>` : ''}
   </div>
   ${hasBank ? `
   <div class="acct-box" style="margin-top:12px;"><div class="lbl">Transfer ${money(st.featuredPrice)} to</div><div class="val">${acctValHTML(st.bankAccountName, st.bankAccountNumber)}</div></div>
@@ -7000,7 +7046,7 @@ async function adminSaveSettings(){
   if(!(slots>=1 && slots<=200)){ toast('Featured spots must be 1 to 200','bad'); return; }
   if(!(price>=0)){ toast('Enter a featured price','bad'); return; }
   if(!(days>=1 && days<=60)){ toast('Featured days must be 1 to 60','bad'); return; }
-  const row = { swipe_enabled: !!(document.getElementById('set_swipe')||{}).checked, featured_slots:slots, featured_price:price, featured_days:days, bank_account_name: val('set_bank_name').trim()||null, bank_account_number: val('set_bank_no').replace(/\s+/g,'')||null, updated_at:new Date().toISOString() };
+  const row = { swipe_enabled: document.getElementById('set_swipe') ? document.getElementById('set_swipe').checked : !!st.swipeEnabled, featured_slots:slots, featured_price:price, featured_days:days, bank_account_name: val('set_bank_name').trim()||null, bank_account_number: val('set_bank_no').replace(/\s+/g,'')||null, updated_at:new Date().toISOString() };
   const adLink = val('set_ad_link').trim();
   if(adLink && !/^https?:\/\//i.test(adLink)){ toast('The ad link must start with https://','bad'); return; }
   const adOn = !!(document.getElementById('set_ad_on')||{}).checked;
@@ -7110,9 +7156,9 @@ function adminSettingsTab(){
       <div class="field" style="flex:1; min-width:140px;"><label for="set_price">Price (MVR)</label><input id="set_price" type="number" min="0" step="0.01" value="${st.featuredPrice}"></div>
       <div class="field" style="flex:1; min-width:140px;"><label for="set_days">Days featured</label><input id="set_days" type="number" min="1" max="60" value="${st.featuredDays}"></div>
     </div>
-    <h3 style="margin-top:8px;">Swipe payments</h3>
+    ${SWIPE_ON ? `    <h3 style="margin-top:8px;">Swipe payments</h3>
     <label class="chk-row" style="margin:8px 0 6px;"><input type="checkbox" id="set_swipe" ${st.swipeEnabled?'checked':''}><span class="chk-circle">${'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6l3 3 5-6"/></svg>'}</span><span>Swipe is set up. Offer Swipe at checkout for stores that connected it</span></label>
-    <p class="muted" style="font-size:.84em; margin-bottom:12px;">Turn this on only after the Swipe server keys (SWIPE_TOKEN_URL and SWIPE_API_BASE_URL) are added in Supabase. While it's off, customers pay by bank transfer.</p>
+    <p class="muted" style="font-size:.84em; margin-bottom:12px;">Turn this on only after the Swipe server keys (SWIPE_TOKEN_URL and SWIPE_API_BASE_URL) are added in Supabase. While it's off, customers pay by bank transfer.</p>` : ''}
     <h3 style="margin-top:8px;">Maarukeytu bank account</h3>
     <p class="muted" style="font-size:.86em; margin:4px 0 10px;">Shown to stores paying Maarukeytu by bank transfer (item extensions, featured items, monthly bills).</p>
     <div class="field"><label for="set_bank_name">Account name</label><input id="set_bank_name" value="${escapeAttr(st.bankAccountName||'')}" placeholder="e.g. Maarukeytu Pvt Ltd"></div>
@@ -8658,9 +8704,9 @@ function renderBizHome(biz,t){
 
       <div class="dash-2">
       <div class="section">
-        ${biz.swipeConnected && !swipeLive() ? `<div class="card tight notice-info" style="margin-bottom:10px;"><p style="font-size:.86em;">Your Swipe account is saved. Customers will see Swipe once Maarukeytu switches Swipe payments on; until then they pay you by bank transfer.</p></div>` : ''}
-        <div class="section-head"><h2>Payments</h2>${biz.swipeConnected?`<button class="link-btn" onclick="openSheet('connectSwipe')">Update</button>`:''}</div>
-        ${biz.swipeConnected ? `
+        ${SWIPE_ON && biz.swipeConnected && !swipeLive() ? `<div class="card tight notice-info" style="margin-bottom:10px;"><p style="font-size:.86em;">Your Swipe account is saved. Customers will see Swipe once Maarukeytu switches Swipe payments on; until then they pay you by bank transfer.</p></div>` : ''}
+        <div class="section-head"><h2>Payments</h2>${SWIPE_ON && biz.swipeConnected?`<button class="link-btn" onclick="openSheet('connectSwipe')">Update</button>`:''}</div>
+        ${SWIPE_ON && biz.swipeConnected ? `
         <div class="glass card">
           <div class="row between"><span class="muted">Status</span><span class="status-pill ok">Connected</span></div>
           <div class="divider"></div>
@@ -8670,12 +8716,12 @@ function renderBizHome(biz,t){
         <div class="card ${bizHasBankAccount(biz)?'notice-info':'notice-warn'}">
           <h3>${bizHasBankAccount(biz) ? 'Taking orders by bank transfer' : 'Add your bank account to take orders'}</h3>
           <p style="font-size:.88em; margin-top:4px;">${bizHasBankAccount(biz)
-            ? 'Customers transfer to your account below and upload the slip; you check it and approve. Maarukeytu keeps 1% of each paid order (5% on auction wins), billed once a month. Connect Swipe too if you want customers to be able to pay in the Swipe app.'
-            : 'Customers can order once you add a bank account (Settings) or connect Swipe.'}</p>
+            ? `Customers transfer to your account below and upload the slip; you check it and approve. ${APP_FEE_ON ? 'Maarukeytu keeps 1% of each paid order (5% on auction wins), billed once a month.' : 'Maarukeytu takes no fee on your sales. Auction wins pay a 5% fee, billed once a month.'}${SWIPE_ON ? ' Connect Swipe too if you want customers to be able to pay in the Swipe app.' : ''}`
+            : `Customers can order once you add a bank account (Settings)${SWIPE_ON ? ' or connect Swipe' : ''}.`}</p>
           ${feesDue>0 ? `<div class="row between" style="margin-top:10px;"><span class="muted">Fees due to Maarukeytu</span><strong>${money(feesDue)}</strong></div>` : ''}
           <div class="row" style="gap:8px; margin-top:12px; flex-wrap:wrap;">
             ${bizHasBankAccount(biz) ? '' : `<button class="btn btn-primary btn-sm" onclick="openSheet('bizSettings')">Add bank account</button>`}
-            <button class="btn ${bizHasBankAccount(biz)?'btn-outline':'btn-ghost'} btn-sm" onclick="openSheet('connectSwipe')">Connect Swipe (optional)</button>
+            ${SWIPE_ON ? `<button class="btn ${bizHasBankAccount(biz)?'btn-outline':'btn-ghost'} btn-sm" onclick="openSheet('connectSwipe')">Connect Swipe (optional)</button>` : ''}
           </div>
         </div>`}
       </div>
@@ -8711,6 +8757,9 @@ function orderCardBiz(o){
   </div>`;
 }
 function paymentStatusPill(o){
+  if(o.paymentStatus==='refund_due') return `<span class="status-pill bad">Refund due</span>`;
+  if(o.paymentStatus==='refunded') return `<span class="status-pill mid">Refunded</span>`;
+  if(o.status==='declined') return `<span class="status-pill bad">${o.expiredAt?'Not paid in time':o.cancelledAt?'Cancelled':'Declined'}</span>`;
   if(o.paymentMethod==='transfer' && isBuyNowOrder(o)){
     if(o.status==='declined') return `<span class="status-pill bad">${o.cancelledAt?'Cancelled':'Declined'}</span>`;
     if(o.paymentStatus==='awaiting_approval') return `<span class="status-pill wait">Waiting for store</span>`;
@@ -10381,7 +10430,10 @@ function orderDetailBizBody(o){
   const buyerPaidFee = o.deliveryType!=='free' || (o.deliveryFee||0) > 0;   // a boat / island charge the store set counts even on a free-delivery item
   const cashCut = cashCutAmount(o);
   let actionArea = '';
-  if(o.paymentStatus==='awaiting_completion'){
+  const endArea = bizOrderEndHTML(o);
+  if(endArea){
+    actionArea = endArea;
+  } else if(o.paymentStatus==='awaiting_completion'){
     actionArea = `<div class="card tight" style="background:rgba(255,207,92,.1);"><p style="font-size:.85em;">This order was won at auction and is waiting for the customer to choose delivery and payment details.</p></div>`;
   } else if(o.paymentMethod==='swipe'){
     actionArea = swipeBizActionHTML(o);
@@ -10445,7 +10497,7 @@ function orderDetailBizBody(o){
   // afterwards for a fee you set (see offerRentalDelivery()): once posted, this
   // just shows status until someone claims it or it's delivered; a pickup-mode
   // rental never gets this option at all, since nothing needs delivering.
-  if(o.rentalItemId){
+  if(o.rentalItemId && o.status!=='declined'){
     if(o.deliveryPersonId){
       if(o.status!=='delivered'){
         actionArea += `<div class="card tight" style="background:rgba(34,184,200,.12); margin-top:10px;"><p style="font-size:.85em;">${o.deliveryPersonName} is delivering this, for ${money(payoutAmt)} ${o.rentalPayoutTiming==='upfront'?'(already paid upfront)':'(due once they mark it delivered)'}.${o.paymentStatus!=='paid'?` Still waiting on ${o.rentalFeeTiming==='on_return'?'the advance':'payment'} before they can hand it over.`:''}</p></div>`;
@@ -10465,6 +10517,7 @@ function orderDetailBizBody(o){
       actionArea += o.paymentStatus==='paid'
         ? `<button class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="markRentalFulfilled('${o.id}')">${o.rentalFulfillment==='pickup'?'Mark as picked up':'Mark as delivered'}</button>`
         : `<div class="card tight" style="background:rgba(255,207,92,.1); margin-top:10px;"><p style="font-size:.85em;">Waiting for ${o.rentalFeeTiming==='on_return'?'the advance':'payment'} before you can hand this over.</p></div>`;
+      if(rentalCanDecline(o)) actionArea += `<button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="declineOrderRequest('${o.id}')">${o.paymentStatus==='slip_uploaded'?'Decline and refund':'Decline this rental'}</button>`;
       if(DELIVERY_ON && o.rentalFulfillment==='deliver'){
         actionArea += `
         <div class="glass card tight" style="margin-top:10px;">
@@ -15665,8 +15718,8 @@ async function submitRentItem(itemId){
     // Stock lives on the items table, which is locked down to the owning
     // business via RLS - a renting customer can't upsert it directly, so the
     // decrement has to go through this SECURITY DEFINER RPC instead.
-    const { data: updated, error: stockErr } = await sb.rpc('decrement_rental_stock', { p_item_id: item.id });
-    if(!stockErr && updated && updated[0]) item.stock = updated[0].stock;
+    // The database takes the unit when the order is saved (orders_rental_take_unit).
+    item.stock = Math.max(0, (item.stock||0) - 1);
     if(deliveryTarget) await rememberDeliveryAddress(deliveryTarget);
   } else {
     item.stock -= 1;
@@ -16207,7 +16260,7 @@ const POLICY_CONTENT = {
     <h3>Auctions</h3>
     <p>When an auction ends, the highest bid becomes an order. You'll choose a delivery zone and payment method to finish placing it, the same as any other order.</p>
     <h3>Item extensions</h3>
-    <p>Maarukeytu's fee is 1% of every paid Buy now or rental order and 5% of every auction win, however the customer pays: Swipe, bank transfer or cash. A personal seller can list 1 auction a month, and can't list new items while the fee on an auction win is unpaid. Swipe's own 1% charge is separate and taken by Swipe. The fees are billed to the store once a month.</p>
+    <p>${APP_FEE_ON ? `Maarukeytu's fee is 1% of every paid Buy now or rental order and 5% of every auction win, however the customer pays.` : `Maarukeytu takes no fee on Buy now or rental orders. Auction wins pay a 5% fee, however the customer pays.`} A personal seller can list 1 auction a month, and can't list new items while the fee on an auction win is unpaid.${SWIPE_ON ? ` Swipe's own 1% charge is separate and taken by Swipe.` : ''} The fees are billed to the store once a month.</p>
     <p>Every store can list up to 50 items for free. Personal sellers (selling without a store) can list up to 5 items. A store can raise its limit with an item extension for 1, 2 or 3 months, paid once, up front, to Maarukeytu by bank transfer: up to 100 items for MVR 100 a month, up to 150 items for MVR 150 a month, or up to 200 items for MVR 200 a month. Ask for one through Live support; it starts once the payment is confirmed. When it ends, you can't add items until you renew. If it isn't renewed within 15 days, only the first 50 items you added stay listed; the rest are put on hold and hidden from customers, and one month later items still on hold are deleted permanently. Renewing before then brings them back. The same applies to a monthly bill for Maarukeytu's fee that is still unpaid 15 days after its due date: only the first 50 items stay listed, the rest are put on hold and deleted a month later, and paying the bill brings them back. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
     <h3>Payment disputes</h3>
     <p>If a payment looks wrong, contact the store first. If it isn't resolved, contact Maarukeytu support (see Contact us below).</p>
@@ -16699,6 +16752,8 @@ function custCostRowsHTML(o){
 }
 // Before paying, a customer can cancel a Buy now order (cancel_order_by_customer).
 function custCanCancel(o){
+  if(o.rentalItemId) return !o.deliveryPersonId && !['declined','delivered','cancelled'].includes(o.status)
+    && ['awaiting_approval','awaiting_swipe','pending_transfer','pending_cash'].includes(o.paymentStatus);
   return isBuyNowOrder(o) && o.status!=='declined' && o.status!=='delivered' && (
     (o.paymentMethod==='swipe' && ['awaiting_approval','awaiting_swipe'].includes(o.paymentStatus)) ||
     (o.paymentMethod==='transfer' && ['awaiting_approval','pending_transfer'].includes(o.paymentStatus)));
@@ -16774,6 +16829,7 @@ async function cancelOrderByCustomer(id){
   closeSheet();
   if(!updated) return;
   const fresh = DB.orders.find(x=>x.id===id); if(fresh && !fresh.cancelledAt) fresh.cancelledAt = Date.now();
+  giveRentalUnitBack(updated);
   toast('Order cancelled'); render();
 }
 function custOrderCard(o){
@@ -16813,7 +16869,7 @@ function custOrderCard(o){
       <p class="muted" style="font-size:.82em;">Have ${money(o.total)} ready — cash to your delivery partner, or transfer to ${biz?biz.name:'the store'}'s account.</p>
       <button class="btn btn-outline btn-sm" style="width:100%; margin-top:8px;" onclick="event.stopPropagation(); openSheet('uploadSlip','${o.id}')">Upload transfer slip instead</button>
     ` : ''}
-    ${o.paymentMethod==='cash_on_pickup' && o.paymentStatus==='pending_cash' ? `<p class="muted" style="font-size:.82em;">Have ${money(o.total)} cash ready to pay ${biz?biz.name:'the store'} on ${o.rentalFulfillment==='pickup'?'pickup':'delivery'}.</p>` : ''}
+    ${o.paymentMethod==='cash_on_pickup' && o.paymentStatus==='pending_cash' && o.status!=='declined' ? `<p class="muted" style="font-size:.82em;">Have ${money(o.total)} cash ready to pay ${biz?biz.name:'the store'} on ${o.rentalFulfillment==='pickup'?'pickup':'delivery'}.</p>` : ''}
     ${custCostRowsHTML(o)}
     ${custCanCancel(o) ? `<button class="btn btn-ghost btn-sm cancel-ord" onclick="event.stopPropagation(); openSheet('cancelOrder','${o.id}')">Cancel order</button>` : ''}
     ${o.rentalItemId && o.rentalFeeTiming==='on_return' ? `<p class="muted" style="font-size:.82em; margin-top:6px;">${o.rentalReturnFeeStatus==='collected' ? `Rental fee of ${money(o.rentalFeeAmount||0)} collected on return.` : `Rental fee of ${money(o.rentalFeeAmount||0)} due when you return the item.`}</p>` : ''}
@@ -16881,7 +16937,7 @@ function sheetCustOrderDetail(){
     <div class="acct-box" style="margin-top:8px;"><div class="lbl">Store account (if you'd rather transfer)</div><div class="val">${acctValHTML(biz?biz.accountName:'', biz?biz.accountNumber:'')}</div></div>
     <button class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="closeSheet(); openSheet('uploadSlip','${o.id}')">Upload transfer slip instead</button>
   ` : ''}
-  ${o.paymentMethod==='cash_on_pickup' && o.paymentStatus==='pending_cash' ? `<p class="muted" style="font-size:.82em; margin-top:10px;">Have ${money(o.total)} cash ready to pay ${biz?biz.name:'the store'} on ${o.rentalFulfillment==='pickup'?'pickup':'delivery'}.</p>` : ''}
+  ${o.paymentMethod==='cash_on_pickup' && o.paymentStatus==='pending_cash' && o.status!=='declined' ? `<p class="muted" style="font-size:.82em; margin-top:10px;">Have ${money(o.total)} cash ready to pay ${biz?biz.name:'the store'} on ${o.rentalFulfillment==='pickup'?'pickup':'delivery'}.</p>` : ''}
   ${o.paymentStatus==='awaiting_completion' ? `<button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="closeSheet(); openSheet('completeAuctionOrder','${o.id}')">Complete your order</button>` : ''}
   ${custCanCancel(o) ? `<button class="btn btn-outline" style="width:100%; margin-top:12px;" onclick="openSheet('cancelOrder','${o.id}')">Cancel order</button><p class="muted" style="font-size:.8em; margin-top:6px; text-align:center;">You can cancel until you pay.</p>` : ''}
   `;

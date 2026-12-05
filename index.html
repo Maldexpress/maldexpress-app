@@ -23,10 +23,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Maarukeytu">
 <meta name="theme-color" content="#E3B552">
-<title>Maarukeytu.app by Worldives</title>
+<title>Maarukeytu.app</title>
 <meta name="description" content="Shop stores across the Maldives and get it delivered to your door or your boat.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Maarukeytu.app by Worldives">
+<meta property="og:site_name" content="Maarukeytu.app">
 <meta property="og:title" content="Maarukeytu · Shop every island">
 <meta property="og:description" content="Shop stores across the Maldives and get it delivered to your door or your boat.">
 <meta property="og:image" content="https://maldexpress.github.io/maldexpress-app/icons/icon-512.png">
@@ -52,7 +52,7 @@
      --night-coral, --ink, --channel, --ground, --shallow, ...) are kept as
      aliases because inline styles in the script use them. */
   :root{
-    /* "Harbour gold" (Worldives look): navy bars, white cards on a cool grey
+    /* "Harbour gold" (store look): navy bars, white cards on a cool grey
        ground, gold for the action that moves an order forward (dark ink on
        it), teal for labels, links and what's selected. Display: Sora.
        Body: Manrope. Token names are kept from Bright lagoon. */
@@ -1846,7 +1846,7 @@
     .mode-group .mode-pill:active{background:rgba(255,255,255,.18) !important;}
     /* the name */
     .home-hero .hero-wordmark{margin:6px 0 12px !important; font-size:clamp(30px, 9.2vw, 38px) !important;}
-    /* "by Worldives" under the name (hidden with it while the name flies into the small header) */
+    /* (old line under the name, no longer shown) */
     .hero-wordmark .hw-by{display:block; margin-top:4px; font-family:var(--body, 'Manrope'), sans-serif; font-size:max(10px, .3em); font-weight:700;
       letter-spacing:.26em; text-transform:uppercase; -webkit-text-stroke:0; color:rgba(255,255,255,.86) !important; -webkit-text-fill-color:rgba(255,255,255,.86);
       background:none !important; text-shadow:0 2px 10px rgba(4,30,42,.45) !important; line-height:1.2;}
@@ -2044,7 +2044,7 @@
   @media (prefers-reduced-motion:reduce){ .sp-mid, .sp-bar span{animation:none;} .sp-bar span{left:30%;} }
 
   /* =====================================================================
-     "Harbour gold" (2026-11-26, the Worldives store look) — wins over the
+     "Harbour gold" (2026-11-26, the reference store look) — wins over the
      earlier looks. Navy bars and headers, white cards on a cool grey ground,
      product photos whole on white, a round gold + to add, gold for the
      order-moving button (dark ink on it), teal for labels and links,
@@ -2167,7 +2167,7 @@
   }
   @media (prefers-reduced-motion: reduce){ .cart-bump{animation:none;} .top-card:hover .img-wrap img{transform:none;} }
 
-  /* Worldives-style sliders everywhere (2026-11-26): phone Home header
+  /* Store-style sliders everywhere (2026-11-26): phone Home header
      slideshow, gold progress bars on every slider, slow zoom on photos. */
   .home-hero > .hero-slides{position:absolute !important; z-index:0 !important; left:0; right:0; top:0; bottom:134px; overflow:hidden; pointer-events:none;}
   .hs-slide{position:absolute; inset:-4% 0; background:center 35% / cover no-repeat; opacity:0; transition:opacity 1.1s ease;}
@@ -2519,6 +2519,50 @@
   .limit-note{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between;}
   .adm-ext{display:flex; flex-wrap:wrap; align-items:center; gap:6px; width:100%;}
   @media (prefers-reduced-motion: reduce){ .ext-card:hover{transform:none;} }
+
+/* ===== Questions and offers, personal sellers (2026-12-05) ===== */
+.ip-qa h2{margin:0;}
+.qa-ask{display:flex; flex-direction:column; gap:8px; margin:12px 0 0;}
+.qa-ask textarea,.qa-answer textarea{width:100%; resize:vertical; min-height:58px;}
+.qa-list{display:flex; flex-direction:column; gap:10px; margin-top:14px;}
+.qa-item{padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.62); box-shadow:inset 0 0 0 1px rgba(138,101,18,.12);}
+.qa-item.offer{background:linear-gradient(135deg, rgba(227,181,82,.16), rgba(255,255,255,.7));}
+.qa-offer{margin-top:8px; font-size:.95em;}
+.fav-btn.has-n{width:auto; min-width:32px; padding:0 8px 0 7px; border-radius:999px; gap:3px;}
+.fav-n{font-size:10px; line-height:1; font-weight:700; letter-spacing:.01em; color:var(--ink-700, #4a3a1c); font-variant-numeric:tabular-nums;}
+.fav-btn.on .fav-n{color:var(--red);}
+.feat-panel .feat-grid .fav-btn.has-n{width:auto; min-width:24px; padding:0 6px 0 5px;}
+.feat-panel .feat-grid .fav-n{font-size:9px;}
+.ip-offers{background:rgba(227,181,82,.2); color:var(--on-gold, #2A1F0A);}
+.ext-months{display:flex; gap:6px; margin:0 0 12px;}
+.qa-private{margin-top:6px; font-size:.74em; color:var(--ink-600, #6b5a3a);}
+.drop-tag{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:rgba(31,140,84,.12); color:#17663f; font-size:.8em; font-weight:700; text-decoration:line-through;}
+.drop-card{margin-bottom:18px;}
+.drop-row{display:flex; justify-content:space-between; gap:10px; width:100%; background:none; border:0; border-top:1px solid rgba(138,101,18,.12); padding:10px 0 0; margin-top:10px; font:inherit; color:inherit; cursor:pointer; text-align:left;}
+.drop-row span{white-space:nowrap; font-weight:700; color:#17663f;}
+.drop-row s{color:var(--ink-600, #6b5a3a); font-weight:400; margin-right:4px;}
+.qa-offer strong{color:var(--sunset-dk, var(--ink-900)); font-size:1.08em;}
+.qa-text{margin-top:6px; font-size:.92em; line-height:1.45; overflow-wrap:anywhere;}
+.qa-reply{margin-top:10px; padding:8px 12px; border-left:3px solid var(--lagoon-500); background:rgba(138,101,18,.06); border-radius:0 12px 12px 0;}
+.qa-reply span{font-size:.72em; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--lagoon-700);}
+.qa-reply p{font-size:.9em; margin-top:2px; overflow-wrap:anywhere;}
+.qa-answer{display:flex; flex-direction:column; gap:6px; margin:10px 0 0;}
+.qa-answer .btn{align-self:flex-end; width:auto;}
+.qa-actions{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px;}
+.qa-actions .btn{width:auto;}
+.qa-del{margin-left:auto; font-size:.82em;}
+.qa-accepted{margin-top:12px; padding:12px 14px; border-radius:16px; background:linear-gradient(135deg,#F6E2A8,#E9C46A); color:var(--on-gold, #2A1F0A); display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;}
+.qa-accepted p{font-size:.9em; flex:1 1 200px;}
+.qa-accepted .btn{width:auto;}
+.qa-group{display:flex; flex-direction:column; gap:4px;}
+.qa-item-link{align-self:flex-start; background:none; border:0; padding:0 2px; font:inherit; font-weight:700; font-size:.86em; color:var(--lagoon-700); cursor:pointer;}
+.qa-seller-card{margin:12px 0 0;}
+.qa-seller-row{display:flex; flex-direction:column; gap:2px; width:100%; text-align:left; background:none; border:0; border-top:1px solid rgba(138,101,18,.12); padding:10px 0 0; margin-top:10px; font:inherit; color:inherit; cursor:pointer;}
+.qa-seller-row strong{font-size:.9em;}
+.qa-seller-row span{font-size:.84em; color:var(--ink-600, #6b5a3a); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.cond-chips{display:flex; flex-wrap:wrap; gap:6px;}
+.ip-cond{display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:.78em; font-weight:700; background:rgba(14,127,150,.1); color:var(--lagoon-700);}
+.ip-type.ip-personal{background:rgba(227,181,82,.22); color:var(--on-gold, #2A1F0A);}
 </style>
 </head>
 <body>
@@ -4239,8 +4283,8 @@ async function decryptOrderRow(order, dbRow){
 }
 
 function toDbRow(part, o){
-  if(part==='businesses') return { id:o.id, owner_id:o.ownerId, name:o.name, owner_name:o.ownerName, phone:o.phone, account_number:o.accountNumber, account_name:o.accountName, tier:o.tier, join_date:new Date(o.joinDate).toISOString(), paid_at:o.paidAt?new Date(o.paidAt).toISOString():null, category:o.category, category_other_name:o.categoryOtherName||null, rating:o.rating!=null?o.rating:null, address:o.address||null, island:o.island||null, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, ...(o.storefront?{storefront:o.storefront}:{}), ...(o.logoUrl!==undefined?{logo_url:o.logoUrl||null}:{}) };
-  if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}) };
+  if(part==='businesses') return { id:o.id, owner_id:o.ownerId, name:o.name, owner_name:o.ownerName, phone:o.phone, account_number:o.accountNumber, account_name:o.accountName, tier:o.tier, join_date:new Date(o.joinDate).toISOString(), paid_at:o.paidAt?new Date(o.paidAt).toISOString():null, category:o.category, category_other_name:o.categoryOtherName||null, rating:o.rating!=null?o.rating:null, address:o.address||null, island:o.island||null, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, ...(o.storefront?{storefront:o.storefront}:{}), ...(o.logoUrl!==undefined?{logo_url:o.logoUrl||null}:{}), ...(o.kind?{kind:o.kind}:{}) };
+  if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}), ...(o.condition!==undefined ? { condition: o.condition||null } : {}), ...(o.offersEnabled!==undefined ? { offers_enabled: !!o.offersEnabled } : {}) };
   if(part==='delivery') return { id:o.id, user_id:o.userId, name:o.name, phone:o.phone, island:o.island||null, online:!!o.online, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, location_updated_at:o.locationUpdatedAt?new Date(o.locationUpdatedAt).toISOString():null };
   if(part==='orders') return { id:o.id, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone, items:o.items, items_total:o.itemsTotal, delivery_fee:o.deliveryFee, extra_delivery_fee:o.extraDeliveryFee||0, total:o.total, zone:o.zone, delivery_person_id:o.deliveryPersonId, delivery_person_name:o.deliveryPersonName, payment_method:o.paymentMethod, payment_status:o.paymentStatus, status:o.status, slip_url:o.slipDataUrl, created_at:new Date(o.createdAt).toISOString(), delivery_type:o.deliveryType||'zone', delivery_partner_payout:o.deliveryPartnerPayout!=null?o.deliveryPartnerPayout:null, payout_status:o.payoutStatus||null, delivery_target_type:o.deliveryTargetType||'person', receiver_name:o.receiverName||null, receiver_phone:o.receiverPhone||null, receiver_address:o.receiverAddress||null, boat_departure_at:o.boatDepartureAt?new Date(o.boatDepartureAt).toISOString():null, rental_item_id:o.rentalItemId||null, rental_days:o.rentalDays||null, rental_fulfillment:o.rentalFulfillment||null, pickup_location:o.pickupLocation||null, needs_delivery_partner:!!o.needsDeliveryPartner, rental_payout_timing:o.rentalPayoutTiming||null, rental_fee_amount:o.rentalFeeAmount||null, rental_fee_timing:o.rentalFeeTiming||null, rental_returned_at:o.rentalReturnedAt?new Date(o.rentalReturnedAt).toISOString():null, rental_return_fee_status:o.rentalReturnFeeStatus||null, origin_island:o.originIsland||null, dest_island:o.destIsland||null, route:o.route||null };
   if(part==='proRequests') return { id:o.id, business_id:o.businessId, payment_method:o.paymentMethod, status:o.status, amount:o.amount, slip_url:o.slipDataUrl, swipe_reference:o.swipeReference, swipe_payment_link:o.swipePaymentLink, created_at:new Date(o.createdAt).toISOString(), resolved_at:o.resolvedAt?new Date(o.resolvedAt).toISOString():null, resolved_by:o.resolvedBy||null };
@@ -4251,8 +4295,8 @@ function toDbRow(part, o){
   if(part==='addresses') return { id:o.id, customer_id:o.customerId, category:o.category, name:o.name||null, phone:o.phone||null, address:o.address||null, zone:o.zone||null, island:o.island||null, harbour:o.harbour||null, is_default:!!o.isDefault, created_at:new Date(o.createdAt).toISOString() };
 }
 function fromDbRow(part, r){
-  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null };
-  if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null };
+  if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||undefined, extensionUntil:r.extension_until?new Date(r.extension_until).getTime():null, itemsHeldAt:r.items_held_at?new Date(r.items_held_at).getTime():null };
+  if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , heldAt: r.held_at ? new Date(r.held_at).getTime() : null, createdAt: r.created_at ? new Date(r.created_at).getTime() : null, photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null), offersEnabled: !('offers_enabled' in r) ? undefined : !!r.offers_enabled };
   if(part==='delivery') return { id:r.id, userId:r.user_id, name:r.name, phone:r.phone, island:r.island||null, online:!!r.online, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, locationUpdatedAt:r.location_updated_at?new Date(r.location_updated_at).getTime():null };
   if(part==='orders') return { id:r.id, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone, items:r.items, itemsTotal:Number(r.items_total), deliveryFee:Number(r.delivery_fee), extraDeliveryFee:Number(r.extra_delivery_fee||0), total:Number(r.total), zone:r.zone, deliveryPersonId:r.delivery_person_id, deliveryPersonName:r.delivery_person_name, paymentMethod:r.payment_method, paymentStatus:r.payment_status, status:r.status, slipDataUrl:r.slip_url, createdAt:new Date(r.created_at).getTime(), deliveryType:r.delivery_type||'zone', deliveryPartnerPayout:r.delivery_partner_payout!=null?Number(r.delivery_partner_payout):Number(r.delivery_fee), payoutStatus:r.payout_status||null, deliveryTargetType:r.delivery_target_type||'person', receiverName:r.receiver_name||null, receiverPhone:r.receiver_phone||null, receiverAddress:r.receiver_address||null, boatDepartureAt:r.boat_departure_at?new Date(r.boat_departure_at).getTime():null, rentalItemId:r.rental_item_id||null, rentalDays:r.rental_days||null, rentalFulfillment:r.rental_fulfillment||null, pickupLocation:r.pickup_location||null, needsDeliveryPartner:!!r.needs_delivery_partner, rentalPayoutTiming:r.rental_payout_timing||null, readyForPickup:!!r.ready_for_pickup, selfDelivery:!!r.self_delivery, handoffPhotoUrl:r.handoff_photo_url||null, rentalFeeAmount:r.rental_fee_amount!=null?Number(r.rental_fee_amount):null, rentalFeeTiming:r.rental_fee_timing||null, rentalReturnedAt:r.rental_returned_at?new Date(r.rental_returned_at).getTime():null, rentalReturnFeeStatus:r.rental_return_fee_status||null, pendingRiderId:r.pending_rider_id||null, discountAmount:Number(r.discount_amount||0), slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null,
     swipeReference:r.swipe_reference||null, swipePaymentLink:r.swipe_payment_link||null, paidAt:r.paid_at?new Date(r.paid_at).getTime():null,
@@ -4293,11 +4337,11 @@ async function loadDB(opts){
       sample: Promise.resolve(sb.rpc('home_sample', { p_per: 20 }).select(ITEM_COLS)),
       b: selectAll('businesses'),
       ps: Promise.resolve(sb.from('platform_settings').select('*').eq('id',1).maybeSingle()),
-      sales: loadItemSales(), swipe: Promise.resolve(sb.rpc('swipe_connected_business_ids')),
+      sales: loadItemSales(), likes: loadLikeCounts(), swipe: Promise.resolve(sb.rpc('swipe_connected_business_ids')),
       cc: selectAll('custom_categories', 'name'), au: selectAll('auction_listings'), d: selectAll('delivery_persons'),
       fr: selectAll('featured_requests'),
       o: selectAll('orders'), pr: selectAll('pro_upgrade_requests'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
-      cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(), bills: loadStoreBills(),
+      cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(), bills: loadStoreBills(), cm: loadMyComments(), lk: loadLikes(),
     };
     Object.values(q).forEach(pr=>Promise.resolve(pr).catch(()=>{}));   // no unhandled rejections while stage 1 runs
     // Promise.all only rejects on a thrown/network-level failure - a query that
@@ -4316,7 +4360,7 @@ async function loadDB(opts){
     // Without the batch (an error), stage 1 waits for every item as before.
     const sampleRes = await q.sample.catch(()=>({ error:true }));
     const useSample = !!(onCore && sampleRes && !sampleRes.error && Array.isArray(sampleRes.data) && sampleRes.data.length);
-    const [b,i,au,d,cc,fr,ps,, swipeRes] = await Promise.all([q.b, useSample ? sampleRes : selectItems(), q.au,q.d,q.cc,q.fr,q.ps,q.sales,q.swipe]);
+    const [b,i,au,d,cc,fr,ps,, swipeRes] = await Promise.all([q.b, useSample ? sampleRes : selectItems(), q.au,q.d,q.cc,q.fr,q.ps,q.sales,q.swipe,q.likes]);
     reportFailed([['businesses',b],['items',i],['auctions',au],['delivery',d],['custom categories',cc]]);
     DB.businesses = (b.data||[]).map(r=>fromDbRow('businesses',r));
     DB.items = (i.data||[]).map(r=>fromDbRow('items',r));
@@ -4339,7 +4383,7 @@ async function loadDB(opts){
     // Home only needs the first batch, and needAllItems() fetches the rest the
     // moment something needs it (search, a category, a store, the cart, PC...).
     if(_itemsPartial && fullCatalogueNeeded()) needAllItems();
-    const [o,pr,bk,bd,cr,ad] = await Promise.all([q.o,q.pr,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills]);
+    const [o,pr,bk,bd,cr,ad] = await Promise.all([q.o,q.pr,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills,q.cm,q.lk]);
     reportFailed([['orders',o],['pro upgrade requests',pr],['rental bookings',bk],['auction bids',bd],['category requests',cr],['addresses',ad]]);
     DB.orders = await Promise.all((o.data||[]).map(async r=>{ const ord=fromDbRow('orders',r); await decryptOrderRow(ord, r); return ord; }));
     DB.orders.sort((a,b2)=>b2.createdAt-a.createdAt);
@@ -4381,7 +4425,7 @@ async function selectAll(table, orderCol = 'id', opts = {}){
 // Items without their photo fingerprints (photo_prints / photo_hashes): only
 // a store owner's duplicate-photo checks use those, and they were a fifth of
 // the download. loadBizPrints() fetches them for the owner's own store.
-const ITEM_COLS = 'id,business_id,name,price,stock,category,category_other_name,image_url,listing_type,free_delivery,extra_delivery_fee,discount_percent,rental_deposit,rental_fulfillment,pickup_location,rental_availability,available_from,description,rental_rate_period,approval_status,approval_note,submitted_at,featured_until,featured_source,options,images,paused';
+const ITEM_COLS = 'id,business_id,name,price,stock,category,category_other_name,image_url,listing_type,free_delivery,extra_delivery_fee,discount_percent,rental_deposit,rental_fulfillment,pickup_location,rental_availability,available_from,description,rental_rate_period,approval_status,approval_note,submitted_at,featured_until,featured_source,options,images,paused,condition,offers_enabled,created_at,held_at';
 function selectItems(){ return selectAll('items', 'id', { cols: ITEM_COLS, pages: 3 }); }
 async function loadBizPrints(bizId){
   if(!sb) return;
@@ -4973,12 +5017,12 @@ const _liveSig = {}; let _liveSeen = false;   // last data seen by the live refr
 const LIVE_LISTINGS_EVERY = 8;  // items/stores/auctions every 8th tick (~64 s)
 // The live check asks only for these small columns of every item, then
 // downloads full rows just for items that are new or changed (refreshItemsLight).
-const ITEM_SLIM_COLS = 'id,name,image_url,price,stock,discount_percent,approval_status,paused,featured_until,submitted_at,listing_type,category';
+const ITEM_SLIM_COLS = 'id,name,image_url,price,stock,discount_percent,approval_status,paused,held_at,featured_until,submitted_at,listing_type,category';
 // Live refresh of the catalogue without downloading all of it: compare the
 // small columns (ITEM_SLIM_COLS) with what the app has, drop items that are
 // gone, and fetch full rows only for new or changed ones (100 per request).
 // Riders don't refresh the catalogue at all (they work from orders).
-const _slimKey = r => [r.name, r.image_url, r.price, r.stock, r.discount_percent, r.approval_status, r.paused, r.featured_until, r.submitted_at, r.listing_type, r.category].join('\u0001');
+const _slimKey = r => [r.name, r.image_url, r.price, r.stock, r.discount_percent, r.approval_status, r.paused, r.held_at, r.featured_until, r.submitted_at, r.listing_type, r.category].join('\u0001');
 // Every item row read from the database remembers its small columns, so the
 // first live check doesn't see the whole catalogue as changed.
 const _fromDbRowBase = fromDbRow;
@@ -5015,6 +5059,15 @@ async function refreshLiveListings(){
     // LIVE_LISTINGS_EVERY ticks.
     if(document.hidden) return;
     const listings = (_liveTick++ % LIVE_LISTINGS_EVERY) === 0;
+    // Questions and offers: every tick for sellers, every listings tick for buyers.
+    if(listings && state.role==='customer') loadLikeCounts().then(ch=>{
+      const typing = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+      if(ch && !state.sheet && !typing && ['custHome','custStore','custItem','custFavourites'].includes(state.screen)) render();
+    });
+    if(listings || state.role==='business') loadMyComments().then(ch=>{
+      const typing = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+      if(ch && !state.sheet && !typing && (state.screen==='bizHome' || state.screen==='custItem')) render();
+    });
     const [i, b, au, o] = await Promise.all([
       listings && !_itemsPartial && state.role !== 'delivery' ? selectAll('items', 'id', { cols: ITEM_SLIM_COLS, pages: 3 }) : null,
       listings ? selectAll('businesses') : null,
@@ -5247,35 +5300,70 @@ function seedIfEmpty(){
 // Listing is free for every store, up to STORE_ITEM_LIMIT items (no trial, no Pro).
 // The database enforces the same limit (items_store_limit trigger).
 const STORE_ITEM_LIMIT = 50;
+// Personal sellers (no store) list up to 5; to sell more they register a store.
+const PERSONAL_ITEM_LIMIT = 5;
 // Item extensions (2026-12-04, the owner's ask): a store at its limit can buy
-// a higher one, one-time, by bank transfer to Maarukeytu; the request goes to
+// a higher one for 1-3 months (EXT_MAX_MONTHS), paid up front by bank transfer
+// to Maarukeytu; the request goes to
 // Live support and the Super Admin raises the limit (Admin -> Stores -> a
 // store -> Item limit, or the 100 / 150 / 200 buttons there).
-const ITEM_EXTENSIONS = [ { limit:100, price:100 }, { limit:150, price:150 }, { limit:200, price:200 } ];
-function itemExtensionsFor(biz){ const cur = storeItemLimit(biz); return ITEM_EXTENSIONS.filter(e=>e.limit > cur); }
+const ITEM_EXTENSIONS = [ { limit:100, price:100 }, { limit:150, price:150 }, { limit:200, price:200 } ];   // price per month
+const EXT_MAX_MONTHS = 3;
+let _extMonths = 1;
+function extensionActive(biz){ return !!(biz && biz.itemLimit && (!biz.extensionUntil || biz.extensionUntil > Date.now())); }
+function extEndText(biz){ return biz && biz.extensionUntil ? new Date(biz.extensionUntil).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }) : ''; }
+function itemExtensionsFor(biz){ if(isPersonal(biz)) return []; const cur = storeItemLimit(biz); return ITEM_EXTENSIONS.filter(e=>extensionActive(biz) && biz.extensionUntil ? e.limit >= cur : e.limit > cur); }
 function storeAtLimit(biz){ return !!biz && DB.items.filter(i=>i.businessId===biz.id).length >= storeItemLimit(biz); }
 // Shown on the next try to add an item (or a list) once the store is full.
 function sheetItemLimit(){
   const biz = currentBiz(); const lim = storeItemLimit(biz);
+  if(isPersonal(biz)) return `
+  <h2>You've listed ${lim} items</h2>
+  <div class="card notice-warn" style="margin:-2px 0 14px;"><p style="font-size:.9em;">As a personal seller you can list up to ${lim} items. To sell more, register a store. Your items, orders and bank account move with you.</p></div>
+  <div class="ext-grid">
+    <div class="ext-card" style="cursor:default;"><span class="ext-up">Personal seller</span><strong class="ext-n">${PERSONAL_ITEM_LIMIT}</strong><span class="ext-up">items</span><span class="ext-price">Free</span></div>
+    <div class="ext-card" style="cursor:default;"><span class="ext-up">Store</span><strong class="ext-n">${STORE_ITEM_LIMIT}</strong><span class="ext-up">items</span><span class="ext-price">Free</span><span class="ext-once">more with paid extensions</span></div>
+  </div>
+  <p class="muted" style="font-size:.84em; margin-top:10px;">After ${STORE_ITEM_LIMIT} items a store can buy an extension for 1 to ${EXT_MAX_MONTHS} months: up to ${ITEM_EXTENSIONS.map(e=>`${e.limit} items for ${money(e.price)} a month`).join(', ')}. You can also delete an item you've sold.</p>
+  <button class="btn btn-primary" style="margin-top:12px;" onclick="openSheet('upgradeStore')">Register a store</button>`;
   const exts = itemExtensionsFor(biz);
   const st = DB.settings || {}; const hasBank = !!String(st.bankAccountNumber||'').trim();
-  const ticket = e => escapeAttr(JSON.stringify({ topic:'other', subject: e ? `Item extension: up to ${e.limit} items` : 'More items for my store',
-    body: e ? `Please extend ${biz?biz.name:'my store'} to list up to ${e.limit} items (${money(e.price)}, one-time). I'll pay by bank transfer${hasBank?' and send the slip here':''}.` : `${biz?biz.name:'My store'} has reached its ${lim}-item limit. I'd like to list more items.` }));
+  const ticket = e => escapeAttr(JSON.stringify({ topic:'other', subject: e ? `Item extension: up to ${e.limit} items, ${_extMonths} month${_extMonths===1?'':'s'}` : 'More items for my store',
+    body: e ? `Please extend ${biz?biz.name:'my store'} to list up to ${e.limit} items for ${_extMonths} month${_extMonths===1?'':'s'} (${money(e.price*_extMonths)}). I'll pay by bank transfer${hasBank?' and send the slip here':''}.` : `${biz?biz.name:'My store'} has reached its ${lim}-item limit. I'd like to list more items.` }));
   return `
   <h2>You've reached your ${lim}-item limit</h2>
   <div class="card notice-warn" style="margin:-2px 0 14px;"><p style="font-size:.9em;">Your store has ${lim} items, the most it can list right now. To add more, pick an extension below or contact Live support. You can also delete or replace an item.</p></div>
+  ${extensionActive(biz) && biz.extensionUntil ? `<p class="muted" style="font-size:.86em; margin:-4px 0 10px;">Your extension to ${lim} items runs until ${extEndText(biz)}. Renewing the same size adds the months to that date, up to 3 months ahead.</p>` : ''}
+  ${exts.length ? `<div class="ext-months" role="radiogroup" aria-label="How long">${[1,2,3].slice(0,EXT_MAX_MONTHS).map(m=>`<button type="button" class="opt-chip ${_extMonths===m?'on':''}" role="radio" aria-checked="${_extMonths===m}" onclick="_extMonths=${m}; render();">${m} month${m===1?'':'s'}</button>`).join('')}</div>` : ''}
   ${exts.length ? `<div class="ext-grid">${exts.map(e=>`
     <button class="ext-card" onclick="closeSheet(); openNewTicket(${ticket(e)})">
       <span class="ext-up">List up to</span><strong class="ext-n">${e.limit}</strong><span class="ext-up">items</span>
-      <span class="ext-price">${money(e.price)}</span><span class="ext-once">one-time</span>
+      <span class="ext-price">${money(e.price*_extMonths)}</span><span class="ext-once">${_extMonths===1 ? 'for 1 month' : `for ${_extMonths} months · ${money(e.price)}/month`}</span>
     </button>`).join('')}</div>
   ${hasBank ? `<div class="acct-box" style="margin-top:12px;"><div class="lbl">Pay by bank transfer to</div><div class="val">${acctValHTML(st.bankAccountName, st.bankAccountNumber)}</div></div>` : ''}
-  <p class="muted" style="font-size:.84em; margin-top:10px;">Tap an extension to ask Live support for it. Maarukeytu raises your limit once your payment is confirmed.</p>` : ''}
+  <p class="muted" style="font-size:.84em; margin-top:10px;">Pick how long, then tap an extension to ask Live support for it. Pay once by bank transfer; Maarukeytu raises your limit when the payment is confirmed. When it ends you have ${EXT_GRACE_DAYS} days to renew. After that only your first ${STORE_ITEM_LIMIT} items stay listed; the rest go on hold and are deleted a month later.</p>` : ''}
   <button class="btn ${exts.length?'btn-outline':'btn-primary'}" style="margin-top:12px;" onclick="closeSheet(); openNewTicket(${ticket(null)})">Contact Live support</button>`;
 }
 // A store's own limit: STORE_ITEM_LIMIT unless the Super Admin gave it another
 // (businesses.item_limit, Admin → Stores → a store → Item limit).
-function storeItemLimit(biz){ return (biz && biz.itemLimit) || STORE_ITEM_LIMIT; }
+// Store home: an extension ending within 7 days, or one that has ended.
+const EXT_GRACE_DAYS = 15;            // after an extension ends, days to renew before extra items go on hold
+function fmtDay(ms){ return new Date(ms).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }); }
+function holdDeleteText(heldAt){ const d = new Date(heldAt); d.setMonth(d.getMonth()+1); return fmtDay(d.getTime()); }
+function heldItemsOf(biz){ return biz ? DB.items.filter(i=>i.businessId===biz.id && i.heldAt) : []; }
+function extensionNoticeHTML(biz){
+  const held = heldItemsOf(biz);
+  if(held.length){
+    const first = Math.min(...held.map(i=>i.heldAt));
+    return `<div class="card notice-warn" style="margin-bottom:12px;"><p style="font-size:.88em;"><strong>${held.length} item${held.length===1?' is':'s are'} on hold.</strong> Your item extension wasn't renewed, so only your first ${storeItemLimit(biz)} items are listed. Held items are hidden from customers and will be deleted on ${holdDeleteText(first)} unless you renew.</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('itemLimit')">Renew</button></div>`;
+  }
+  if(!biz || !biz.itemLimit || !biz.extensionUntil || isPersonal(biz)) return '';
+  const left = biz.extensionUntil - Date.now();
+  if(left > 7*86400000) return '';
+  const ended = left <= 0;
+  return `<div class="card ${ended?'notice-warn':'notice-info'}" style="margin-bottom:12px;"><p style="font-size:.88em;">${ended ? `Your item extension ended on ${extEndText(biz)}. You can't add items until you renew. Renew by ${fmtDay(biz.extensionUntil + EXT_GRACE_DAYS*86400000)}, or only your first ${isPersonal(biz)?PERSONAL_ITEM_LIMIT:STORE_ITEM_LIMIT} items stay listed and the rest go on hold (deleted a month later).` : `Your item extension to ${biz.itemLimit} items ends on ${extEndText(biz)}.`}</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('itemLimit')">Renew</button></div>`;
+}
+function storeItemLimit(biz){ return extensionActive(biz) ? biz.itemLimit : (isPersonal(biz) ? PERSONAL_ITEM_LIMIT : STORE_ITEM_LIMIT); }
 function tierInfo(biz){ return { trialDaysLeft: 0, trialActive: false, trialExpired: false, limit: storeItemLimit(biz) }; }
 
 /* =================== STATE =================== */
@@ -5384,6 +5472,7 @@ function resolvePendingIntent(isFreshSignIn=false){
   const intent = state.pendingIntent;
   state.pendingIntent = null;
   if(intent==='business' || intent==='delivery'){ enterRole(intent); return; }
+  if(intent==='sell'){ startSellItem(); return; }
   // A freshly-signed-in user (an actual sign-in just happened - see
   // handlePostAuth() - not merely an already-open session being restored on
   // page load) who's registered a business lands straight on its dashboard
@@ -5886,8 +5975,8 @@ function adminSupportTab(){
 function adminGoHome(){ state.adminTab='businesses'; state.adminSearch=''; state.sheet=null; render(); document.body.scrollTop=0; document.documentElement.scrollTop=0; }
 
 // ---- Admin -> Stores -> one store: its listings by category, with actions ----
-const ADMIN_ITEM_FILTERS = [['all','All'],['pending','Waiting'],['live','Live'],['paused','Paused'],['rejected','Taken down']];
-function adminItemState(i){ return i.approvalStatus==='pending' ? 'pending' : i.approvalStatus==='rejected' ? 'rejected' : i.paused ? 'paused' : 'live'; }
+const ADMIN_ITEM_FILTERS = [['all','All'],['pending','Waiting'],['live','Live'],['paused','Paused'],['held','On hold'],['rejected','Taken down']];
+function adminItemState(i){ return i.approvalStatus==='pending' ? 'pending' : i.approvalStatus==='rejected' ? 'rejected' : i.heldAt ? 'held' : i.paused ? 'paused' : 'live'; }
 function openAdminStore(id){ state.adminStoreId = id; state.adminItemFilter = 'all'; state.adminItemSearch = ''; render(); window.scrollTo(0,0); }
 function adminStoreView(){
   const b = DB.businesses.find(x=>x.id===state.adminStoreId);
@@ -5898,7 +5987,7 @@ function adminStoreView(){
   const groups = {};
   list.forEach(i=>{ const c = i.category==='Other' && i.categoryOtherName ? i.categoryOtherName : (i.category||'General'); (groups[c] = groups[c] || []).push(i); });
   const pill = i => { const st = adminItemState(i);
-    return st==='pending' ? '<span class="status-pill wait">Waiting</span>' : st==='rejected' ? '<span class="status-pill bad">Taken down</span>' : st==='paused' ? '<span class="status-pill mid">Paused</span>' : isFeaturedNow(i) ? '<span class="status-pill ok">Live · <span class="gold-star">★</span> Featured</span>' : '<span class="status-pill ok">Live</span>'; };
+    return st==='pending' ? '<span class="status-pill wait">Waiting</span>' : st==='rejected' ? '<span class="status-pill bad">Taken down</span>' : st==='held' ? '<span class="status-pill bad">On hold</span>' : st==='paused' ? '<span class="status-pill mid">Paused</span>' : isFeaturedNow(i) ? '<span class="status-pill ok">Live · <span class="gold-star">★</span> Featured</span>' : '<span class="status-pill ok">Live</span>'; };
   const acts = i => { const st = adminItemState(i), id = i.id, btn = (cls,lbl,fn)=>`<button class="btn ${cls} btn-sm" onclick="${fn}">${lbl}</button>`;
     return [
       st==='pending' || st==='rejected' ? btn('btn-primary','Approve',`adminApproveItems(['${id}'])`) : '',
@@ -5920,15 +6009,18 @@ function adminStoreView(){
       <div><strong>${all.length}</strong><span>of ${storeItemLimit(b)}</span></div>
       <div><strong>${count('live')}</strong><span>Live</span></div>
       <div><strong>${count('pending')}</strong><span>Waiting</span></div>
-      <div><strong>${count('paused')}</strong><span>Paused</span></div>
+      <div><strong>${count('paused')}</strong><span>Paused</span></div>${count('held') ? `<div><strong>${count('held')}</strong><span>On hold</span></div>` : ''}
       <div><strong>${count('rejected')}</strong><span>Taken down</span></div>
     </div>
     <div class="adm-limit">
       <label for="adm_limit">Item limit</label>
       <input id="adm_limit" type="number" inputmode="numeric" min="1" max="10000" value="${storeItemLimit(b)}">
       <button class="btn btn-ghost btn-sm" onclick="adminSetItemLimit('${b.id}')">Save</button>
-      <span class="muted">${b.itemLimit ? `Default is ${STORE_ITEM_LIMIT}` : 'Default limit'}</span>
-      <span class="adm-ext">Extensions: ${ITEM_EXTENSIONS.map(e=>`<button class="chip" onclick="document.getElementById('adm_limit').value=${e.limit}; adminSetItemLimit('${b.id}')">${e.limit} · ${money(e.price)}</button>`).join('')}</span>
+      <label for="adm_months">For</label>
+      <select id="adm_months"><option value="">No end date</option>${[1,2,3].map(m=>`<option value="${m}" ${m===1?'selected':''}>${m} month${m===1?'':'s'}</option>`).join('')}</select>
+      <span class="muted">${b.itemLimit ? (b.extensionUntil ? (b.extensionUntil > Date.now() ? `Extension to ${b.itemLimit} until ${extEndText(b)}` : `Extension to ${b.itemLimit} ended ${extEndText(b)}`) : `${b.itemLimit} items, no end date`) + ` · default is ${isPersonal(b)?PERSONAL_ITEM_LIMIT:STORE_ITEM_LIMIT}` : 'Default limit'}</span>
+      <span class="adm-ext">Extensions: ${ITEM_EXTENSIONS.map(e=>`<button class="chip" onclick="document.getElementById('adm_limit').value=${e.limit}; adminSetItemLimit('${b.id}')">${e.limit} · ${money(e.price)}/month</button>`).join('')}<button class="chip" onclick="document.getElementById('adm_limit').value=${isPersonal(b)?PERSONAL_ITEM_LIMIT:STORE_ITEM_LIMIT}; adminSetItemLimit('${b.id}')">End extension</button></span>
+      <span class="muted" style="width:100%;">Grant an extension once the store's payment is confirmed: price per month × months. Renewing the same size adds the months to its end date, never more than 3 months ahead.</span>
     </div>
   </div>
   <div class="adm-tools">
@@ -6073,7 +6165,7 @@ function billDocHTML(b){
   const t = escapeAttr;
   const lines = b.orderIds.map(id=>{ const o = DB.orders.find(x=>x.id===id); return { id, date: o ? fmtDateShort(new Date(o.paidAt||o.createdAt).toISOString().slice(0,10)) : '', total: o ? o.total : null, fee: o ? o.platformFeeDue : null }; });
   return `<div class="bill-doc">
-    <div class="bd-head"><div><div class="bd-brand">Maarukeytu.app</div><div class="bd-sub">by Worldives</div></div><div class="bd-no"><div>Bill</div><strong>${t(b.number)}</strong></div></div>
+    <div class="bd-head"><div><div class="bd-brand">Maarukeytu.app</div></div><div class="bd-no"><div>Bill</div><strong>${t(b.number)}</strong></div></div>
     <div class="bd-grid">
       <div><span>Billed to</span><strong>${t(biz.name||'Store')}</strong></div>
       <div><span>For</span><strong>${billMonth(b)}</strong></div>
@@ -6249,7 +6341,12 @@ if(!DB.settings) DB.settings = { ...DEFAULT_SETTINGS };
 if(!DB.featuredRequests) DB.featuredRequests = [];
 function settingsFromRow(r){ return { swipeEnabled:!!r.swipe_enabled, featuredSlots:r.featured_slots||12, featuredPrice:Number(r.featured_price!=null?r.featured_price:50), featuredDays:r.featured_days||3, bankAccountName:r.bank_account_name||'', bankAccountNumber:r.bank_account_number||'', adEnabled:!!r.ad_enabled, adMediaUrl:r.ad_media_url||'', adMediaType:r.ad_media_type==='video'?'video':'image', adLink:r.ad_link||'', adSeconds:r.ad_seconds||10, adSkipAfter:r.ad_skip_after!=null?r.ad_skip_after:5, heroImageUrl:r.hero_image_url||'', siteImages:(r.site_images && typeof r.site_images==='object') ? r.site_images : {} }; }
 function featReqFromRow(r){ return { id:r.id, itemId:r.item_id, businessId:r.business_id, amount:Number(r.amount), days:r.days, paymentMethod:r.payment_method, status:r.status, slipUrl:r.slip_url||null, note:r.note||'', createdAt:new Date(r.created_at).getTime(), resolvedAt:r.resolved_at?new Date(r.resolved_at).getTime():null, startsAt:r.starts_at?new Date(r.starts_at).getTime():null, endsAt:r.ends_at?new Date(r.ends_at).getTime():null }; }
-function isApprovedItem(i){ return (i.approvalStatus||'approved')==='approved' && !i.paused; }   // listed: approved and not paused
+function isApprovedItem(i){ return (i.approvalStatus||'approved')==='approved' && !i.paused && !i.heldAt; }   // listed: approved, not paused, not on hold
+// Personal sellers (businesses.kind 'personal'): someone selling things they
+// own (a phone, a bike, fishing gear) without registering a store.
+function isPersonal(biz){ return !!biz && biz.kind==='personal'; }
+const CONDITIONS = { new:'New', like_new:'Like new', good:'Good', fair:'Fair' };
+function conditionLabel(k){ return CONDITIONS[k] || ''; }
 function isFeaturedNow(i){ return isApprovedItem(i) && i.featuredUntil && i.featuredUntil > Date.now(); }
 function featuredSlotsUsed(){ return DB.items.filter(isFeaturedNow).length; }
 // Same order for everyone within an hour, a new random order each hour.
@@ -6272,6 +6369,7 @@ function fmtDateTime(ms){ return new Date(ms).toLocaleString([], { day:'numeric'
 
 // Seller: status line on each item card.
 function itemStatusNoteHTML(i){
+  if(i.heldAt) return `<p class="item-status bad">On hold: your item extension wasn't renewed. Customers can't see it, and it will be deleted on ${holdDeleteText(i.heldAt)} unless you renew</p>`;
   if(i.paused) return `<p class="item-status paused">Paused. Customers can't see it until you resume it</p>`;
   if(i.approvalStatus==='pending') return `<p class="item-status wait">🕓 Waiting for Maarukeytu approval. Customers can't see it yet</p>`;
   if(i.approvalStatus==='rejected') return `<p class="item-status bad">✕ Not approved${i.approvalNote?`: ${escapeAttr(i.approvalNote)}`:''}. Edit it to send it again</p>`;
@@ -6341,7 +6439,7 @@ async function submitFeaturedRequest(itemId){
 
 // ---------- Admin: item approvals, featured, settings ----------
 function adminApplyItems(rows){ (rows||[]).forEach(r=>{ const k = DB.items.findIndex(i=>i.id===r.id); const it = fromDbRow('items', r); if(k>=0) DB.items[k] = { ...DB.items[k], ...it }; else DB.items.push(it); }); }
-function adminErr(e){ const m = (e && e.message) || ''; return /featured_full/.test(m) ? 'All featured spots are taken. Remove one or add spots in Settings' : /item_not_approved/.test(m) ? 'Approve the item first' : /not_admin/.test(m) ? 'Only the super admin can do this' : m; }
+function adminErr(e){ const m = (e && e.message) || ''; return /featured_full/.test(m) ? 'All featured spots are taken. Remove one or add spots in Settings' : /item_not_approved/.test(m) ? 'Approve the item first' : /not_admin/.test(m) ? 'Only the super admin can do this' : /max_3_months/.test(m) ? 'An extension can run at most 3 months ahead. Renew closer to its end date' : /bad_months/.test(m) ? 'Pick 1, 2 or 3 months' : m; }
 async function adminRpc(fn, args){
   if(!sb){ toast('Offline preview: nothing is saved','bad'); return null; }
   const { data, error } = await sb.rpc(fn, args);
@@ -6378,9 +6476,18 @@ async function adminSetItemLimit(bizId){
   const b = DB.businesses.find(x=>x.id===bizId); if(!b) return;
   const used = DB.items.filter(i=>i.businessId===bizId).length;
   if(n < used){ toast(`This store already has ${used} items. Set ${used} or more`,'bad'); return; }
-  const row = await adminRpc('admin_set_item_limit', { p_business_id: bizId, p_limit: n }); if(!row) return;
+  const mv = val('adm_months');
+  const args = { p_business_id: bizId, p_limit: n };
+  if(mv) args.p_months = Number(mv);
+  const row = await adminRpc('admin_set_item_limit', args); if(!row) return;
   b.itemLimit = row.item_limit!=null ? Number(row.item_limit) : null;
-  toast(`${b.name} can now list up to ${storeItemLimit(b)} items`); render();
+  b.extensionUntil = row.extension_until ? new Date(row.extension_until).getTime() : null;
+  b.itemsHeldAt = row.items_held_at ? new Date(row.items_held_at).getTime() : null;
+  if(heldItemsOf(b).length && sb){   // a renewal brings held items back: refresh which are still held
+    const { data } = await sb.from('items').select('id,held_at').eq('business_id', bizId);
+    (data||[]).forEach(r=>{ const it = DB.items.find(i=>i.id===r.id); if(it) it.heldAt = r.held_at ? new Date(r.held_at).getTime() : null; });
+  }
+  toast(`${b.name} can now list up to ${storeItemLimit(b)} items${b.extensionUntil ? ` until ${extEndText(b)}` : ''}`); render();
 }
 async function adminFeatureItem(itemId, days){
   const rows = await adminRpc('admin_feature_item', { p_item_id: itemId, p_days: days }); if(!rows) return;
@@ -6717,7 +6824,7 @@ function openWorkModeOnStart(){
 function workModeButtonsHTML(){
   const st = myStores().length, rd = myRiderProfiles().length;
   if(!st && !rd) return '';
-  return `<div class="mode-group${st && rd ? ' two' : ''}">${st ? `<button class="mode-pill" onclick="switchToStoreMode()" aria-label="Switch to my store">${lineIcon('store')}<span>My store</span></button>` : ''}${rd ? `<button class="mode-pill" onclick="switchToRiderMode()" aria-label="Switch to my deliveries">${lineIcon('scooter')}<span>Deliveries</span></button>` : ''}</div>`;
+  return `<div class="mode-group${st && rd ? ' two' : ''}">${st ? (myStores().every(isPersonal) ? `<button class="mode-pill" onclick="switchToStoreMode()" aria-label="Switch to my selling">${lineIcon('tag')}<span>Selling</span></button>` : `<button class="mode-pill" onclick="switchToStoreMode()" aria-label="Switch to my store">${lineIcon('store')}<span>My store</span></button>`) : ''}${rd ? `<button class="mode-pill" onclick="switchToRiderMode()" aria-label="Switch to my deliveries">${lineIcon('scooter')}<span>Deliveries</span></button>` : ''}</div>`;
 }
 
 /* =================== BUSINESS / DELIVERY PICKER (scoped to the signed-in account) === */
@@ -6788,7 +6895,8 @@ function drawerHTML(role){
     items = `
       <button class="drawer-item" onclick="go('bizHome')"><span class="ic">🏠</span> Dashboard</button>
       <button class="drawer-item" onclick="go('bizItems')"><span class="ic">📦</span> My items</button>
-      <button class="drawer-item" onclick="go('bizStorefront')"><span class="ic">🎨</span> Store page</button>
+      ${isPersonal(currentBiz()) ? '' : `<button class="drawer-item" onclick="go('bizStorefront')"><span class="ic">🎨</span> Store page</button>`}
+      <button class="drawer-item" onclick="toggleDrawer(false); openSheet('sellerComments')"><span class="ic">💬</span> Questions and offers${(()=>{ const n = currentBiz() ? sellerOpenComments(currentBiz().id).length : 0; return n ? ` <span class="sup-badge">${n}</span>` : ''; })()}</button>
       <button class="drawer-item" onclick="go('bizOrders')"><span class="ic">🧾</span> Orders & payments</button>
       <button class="drawer-item" onclick="go('bizPayouts')"><span class="ic">💸</span> Payouts</button>
       <button class="drawer-item" onclick="toggleDrawer(false); openSheet('bizSettings')"><span class="ic">⚙️</span> Settings</button>
@@ -6813,6 +6921,7 @@ function drawerHTML(role){
       <button class="drawer-item" onclick="toggleDrawer(false); openSheet('custSettings')"><span class="ic">⚙️</span> Settings</button>
       <button class="drawer-item" onclick="toggleDrawer(false); openSupport()"><span class="ic">🎧</span> Live support${supportUnreadBadge()}</button>
       <div class="divider"></div>
+      <button class="drawer-item" onclick="toggleDrawer(false); startSellItem()"><span class="ic">🏷️</span> Sell an item</button>
       <button class="drawer-item" onclick="toggleDrawer(false); enterRole('business')"><span class="ic">🏪</span> List your business</button>
       <button class="drawer-item" onclick="toggleDrawer(false); enterRole('delivery')"><span class="ic">🛵</span> Deliver with us</button>
       <div class="divider"></div>
@@ -6990,6 +7099,10 @@ function sheetHTML(){
   else if(state.sheet==='custEditAddress') body = sheetCustEditAddress();
   else if(state.sheet==='storeBill') body = sheetStoreBill();
   else if(state.sheet==='itemLimit') body = sheetItemLimit();
+  else if(state.sheet==='sellerSignup') body = sheetSellerSignup();
+  else if(state.sheet==='upgradeStore') body = sheetUpgradeStore();
+  else if(state.sheet==='makeOffer') body = sheetMakeOffer();
+  else if(state.sheet==='sellerComments') body = sheetSellerComments();
   else if(state.sheet==='deliverUnpaid') body = sheetDeliverUnpaid();
   else if(state.sheet==='unpaidBlock') body = `<h2>Pay first</h2>${unpaidBlockHTML(DB.orders.find(x=>x.id===state.sheetData) || unpaidDeliveredOrder())}`;
   else if(state.sheet==='adminDeleteItems') body = sheetAdminDeleteItems();
@@ -7132,6 +7245,76 @@ async function submitBizSignup(){
   state.role='business';
   go('bizHome', {activeBizId:biz.id});
   toast('Store created! 🎉');
+}
+// ---- Sell an item (personal sellers) ----
+// Anyone can sell something they own without registering a store. The first
+// time, a short form makes a personal seller profile (a businesses row with
+// kind 'personal'); after that "Sell an item" goes straight to Add item.
+// Someone who already has a store sells through their store.
+function startSellItem(){
+  state.drawerOpen = false;
+  if(sb && !state.authed){ openSheet('signIn', {intent:'sell'}); return; }
+  const mine = sb ? myStores() : DB.businesses.filter(b=>b.ownerId===state.customerId);
+  const pick = mine.find(b=>!isPersonal(b)) || mine.find(isPersonal);
+  if(pick){ _screenHistory = []; state.role = 'business'; go('bizHome', {activeBizId:pick.id}); startAddItem(); return; }
+  openSheet('sellerSignup');
+}
+function sheetSellerSignup(){
+  const nm = state.customerName && state.customerName!=='Guest' ? state.customerName : '';
+  return `
+  <h2>Sell an item</h2>
+  <p class="muted" style="margin-bottom:12px;">No store needed. Sell something you own, like a phone, a bike or fishing gear. Tell buyers who you are and how to pay you, then add your item.</p>
+  <div class="field"><label>Your name</label><input id="ps_name" placeholder="Buyers see this as the seller" value="${escapeAttr(nm)}"></div>
+  <div class="field"><label>Phone</label><input id="ps_phone" inputmode="tel" placeholder="7XXXXXX" value="${escapeAttr(state.customerPhone||'')}"></div>
+  <div class="field"><label>Island</label>${islandPickerHTML('ps_isl', 'Malé', null)}</div>
+  <div class="field"><label>Bank account number</label><input id="ps_acc" inputmode="numeric" placeholder="77700001234567"></div>
+  <div class="field"><label>Account holder name</label><input id="ps_accname" placeholder="As on your bank account"></div>
+  <p class="muted" style="font-size:.8em;">List up to ${PERSONAL_ITEM_LIMIT} items for free. Want to sell more? Register a store: ${STORE_ITEM_LIMIT} items free, and paid extensions after that. Buyers pay you by bank transfer; Maarukeytu keeps 1% of each paid sale, billed once a month.</p>
+  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitSellerSignup()">Continue to add your item</button>`;
+}
+async function submitSellerSignup(){
+  if(sb && !state.authed){ toast('Sign in first','bad'); return; }
+  const name = val('ps_name'), phone = val('ps_phone'), acc = val('ps_acc'), accname = val('ps_accname');
+  if(!name){ toast('Enter your name','bad'); return; }
+  if(!phone){ toast('Enter your phone number','bad'); return; }
+  if(!acc || !accname){ toast('Enter your bank account number and the name on it','bad'); return; }
+  const island = pickedIsland('ps_isl');
+  if(!island){ toast('Pick your island','bad'); return; }
+  const biz = { id:uid('biz'), kind:'personal', ownerId:state.customerId, island, name, ownerName:name, phone, accountNumber:acc, accountName:accname, tier:'free', joinDate:Date.now(), paidAt:null, category:'', categoryOtherName:'', address:'', logoUrl:null };
+  DB.businesses.push(biz);
+  if(await saveDB('businesses', [biz]) === false){ DB.businesses = DB.businesses.filter(b=>b!==biz); return; }
+  closeSheet();
+  _screenHistory = []; state.role = 'business';
+  go('bizHome', {activeBizId:biz.id});
+  startAddItem();
+}
+// A personal seller who wants more than PERSONAL_ITEM_LIMIT items registers a
+// store: their profile becomes kind 'store' (same id, so items, orders, bills
+// and bank account stay), with a store name, categories and address.
+function sheetUpgradeStore(){
+  const biz = currentBiz(); if(!biz) return `<h2>Register a store</h2>`;
+  return `
+  <h2>Register a store</h2>
+  <p class="muted" style="margin-bottom:12px;">List up to ${STORE_ITEM_LIMIT} items for free, with your own store page. Your ${DB.items.filter(i=>i.businessId===biz.id).length} item${DB.items.filter(i=>i.businessId===biz.id).length===1?'':'s'}, orders and bank account stay as they are.</p>
+  <div class="field"><label>Store name</label><input id="us_name" placeholder="e.g. Reef Corner Store" value="${escapeAttr(biz.name||'')}"></div>
+  ${storeLogoFieldHTML(null)}
+  <div class="field"><label>Store address / pickup location (optional)</label><input id="us_address" placeholder="e.g. H. Sample Building, Malé" value="${escapeAttr(biz.address||'')}"></div>
+  <div class="field"><label>Category (mark all that fit)</label>${catChecklistHTML('us_cat', '')}</div>
+  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitUpgradeStore()">Open my store</button>`;
+}
+async function submitUpgradeStore(){
+  const biz = currentBiz(); if(!biz) return;
+  const name = val('us_name'), cat = getCatChecklistValue('us_cat');
+  if(!name){ toast('Enter a store name','bad'); return; }
+  if(!cat){ toast('Mark at least one category','bad'); return; }
+  const before = { ...biz };
+  const catOtherName = cat.split(',').map(x=>x.trim()).includes('Other') ? getCatOtherName('us_cat') : '';
+  Object.assign(biz, { kind:'store', name, category:cat, categoryOtherName:catOtherName, address:val('us_address'), ...(_logoDraft.url ? { logoUrl:_logoDraft.url } : {}) });
+  if(await saveDB('businesses', [biz]) === false){ Object.assign(biz, before); render(); return; }
+  _logoDraft.url = undefined;
+  maybeSubmitCategoryRequest('us_cat', biz);
+  closeSheet(); go('bizHome');
+  toast(`Your store is open. You can list up to ${storeItemLimit(biz)} items`);
 }
 function val(id){ const el=document.getElementById(id); return el? el.value.trim(): ''; }
 // If "Other" was marked on the category checklist and a name was typed in,
@@ -7635,10 +7818,239 @@ async function loadItemSales(){
   if(!sb) return;
   try{ const { data, error } = await sb.rpc('item_sales'); if(!error) DB.sales = Object.fromEntries((data||[]).map(r=>[r.item_id, Number(r.units)||0])); }catch(e){}
 }
+// How many people liked each item (item_like_counts(): totals only; who liked
+// what stays private). Shown small beside the heart on cards (favBtnHTML()).
+async function loadLikeCounts(){
+  if(!sb) return false;
+  try{ const { data, error } = await sb.rpc('item_like_counts'); if(error) return false;
+    const next = Object.fromEntries((data||[]).map(r=>[r.item_id, Number(r.likes)||0]));
+    const changed = JSON.stringify(next) !== JSON.stringify(DB.likeCounts||{}); DB.likeCounts = next; return changed;
+  }catch(e){ return false; }
+}
+function likeCount(itemId){ return (DB.likeCounts||{})[itemId] || 0; }
+function likeCountText(n){ return n >= 1000 ? (Math.round(n/100)/10)+'k' : String(n); }
 function unitsSold(itemId){ return (DB.sales||{})[itemId] || 0; }
 function soldLabelHTML(item){ const n = unitsSold(item.id); return n ? `<span class="sold-tag">🔥 ${n} sold</span>` : ''; }
 // Most sold first; items with no app sales keep their usual order after them.
 function sortByAppSales(list){ return list.map((it,i)=>[it,i]).sort((a,b)=>(unitsSold(b[0].id)-unitsSold(a[0].id)) || (a[1]-b[1])).map(x=>x[0]); }
+
+/* =================== QUESTIONS AND OFFERS =================== */
+// Public questions and price offers under an item (item_comments). Anyone
+// signed in can ask or offer (not on their own item); the seller answers,
+// accepts or declines (reply_item_comment / decide_item_offer, checked on the
+// server by item_comment_guard). An accepted offer lets that buyer buy one at
+// the offered price: a cart line keyed with '@offer' (cartLinesFromState()),
+// and the order line carries offerId. An offer counts as used once an order
+// with it isn't declined / cancelled.
+const _cmt = new Map();            // comment id -> comment
+const _cmtLoaded = {};             // itemId -> 'loading' | true
+let _myCmtSig = '';
+let _cmtDelArm = null;
+function cmtRow(r){ return { id:r.id, itemId:r.item_id, businessId:r.business_id, authorId:r.author_id, authorName:r.author_name||'Customer', kind:r.kind, body:r.body||'', offerAmount:r.offer_amount!=null?Number(r.offer_amount):null, offerStatus:r.offer_status||null, reply:r.reply||'', repliedAt:r.replied_at?new Date(r.replied_at).getTime():null, decidedAt:r.decided_at?new Date(r.decided_at).getTime():null, createdAt:new Date(r.created_at).getTime() }; }
+function putCmts(rows){ (rows||[]).filter(Boolean).forEach(r=>{ const c = cmtRow(r); _cmt.set(c.id, c); }); }
+function itemComments(itemId){ return [..._cmt.values()].filter(c=>c.itemId===itemId).sort((a,b)=>b.createdAt-a.createdAt); }
+async function loadItemComments(itemId, force){
+  if(!sb){ _cmtLoaded[itemId] = true; return; }
+  if(_cmtLoaded[itemId]==='loading' || (_cmtLoaded[itemId] && !force)) return;
+  _cmtLoaded[itemId] = 'loading';
+  try{
+    const { data, error } = await sb.from('item_comments').select('*').eq('item_id', itemId).order('created_at', { ascending:false }).limit(200);
+    if(!error){ [..._cmt.values()].filter(c=>c.itemId===itemId).forEach(c=>_cmt.delete(c.id)); putCmts(data); }
+  } finally { _cmtLoaded[itemId] = true; }
+  const typing = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+  if(state.screen==='custItem' && state.viewItemId===itemId && !state.sheet && !typing) render();
+}
+// The signed-in person's own questions / offers and those on their stores'
+// items. Returns true when something changed since the last load.
+async function loadMyComments(){
+  if(!sb || !state.authed || !state.customerId) return false;
+  const bizIds = myStores().map(b=>b.id);
+  let q = sb.from('item_comments').select('*').order('created_at', { ascending:false }).limit(500);
+  q = bizIds.length ? q.or(`author_id.eq.${state.customerId},business_id.in.(${bizIds.join(',')})`) : q.eq('author_id', state.customerId);
+  const { data, error } = await q;
+  if(error) return false;
+  putCmts(data);
+  const sig = JSON.stringify((data||[]).map(r=>[r.id, r.reply, r.offer_status]));
+  const changed = sig !== _myCmtSig; _myCmtSig = sig;
+  return changed;
+}
+function isMyItemBiz(bizId){ return state.authed && myStores().some(b=>b.id===bizId); }
+function sellerOpenComments(bizId){ return [..._cmt.values()].filter(c=>c.businessId===bizId && ((c.kind==='question' && !c.reply) || (c.kind==='offer' && c.offerStatus==='pending'))).sort((a,b)=>b.createdAt-a.createdAt); }
+function offerUsed(offerId){ return DB.orders.some(o=>o.customerId===state.customerId && o.status!=='declined' && (o.items||[]).some(l=>l.offerId===offerId)); }
+function usableOffer(offerId, itemId){ const c = _cmt.get(offerId); return c && c.kind==='offer' && c.offerStatus==='accepted' && c.itemId===itemId && c.authorId===state.customerId && !offerUsed(c.id) ? c : null; }
+function myAcceptedOffer(itemId){ return [..._cmt.values()].find(c=>c.itemId===itemId && usableOffer(c.id, itemId)) || null; }
+function cmtTime(ts){ return new Date(ts).toLocaleDateString([], { day:'numeric', month:'short' }); }
+function offerPillHTML(c){ const m = { pending:['wait','Waiting'], accepted:['ok','Accepted'], declined:['bad','Declined'], withdrawn:['','Withdrawn'] }[c.offerStatus] || ['','']; return `<span class="status-pill ${m[0]}">${m[1]}</span>`; }
+function commentHTML(c, seller){
+  const mine = state.authed && c.authorId===state.customerId;
+  return `<div class="qa-item ${c.kind}">
+    <div class="row between" style="gap:8px; align-items:flex-start;">
+      <div class="row" style="gap:8px; min-width:0;"><span class="rev-av">${escapeAttr((c.authorName||'C').trim().charAt(0).toUpperCase())}</span><div style="min-width:0;"><strong style="font-size:.9em;">${escapeAttr(c.authorName)}${mine?' (you)':''}</strong><div class="muted" style="font-size:.74em;">${c.kind==='offer'?'Price offer':'Question'} · ${cmtTime(c.createdAt)}</div></div></div>
+      ${c.kind==='offer' ? offerPillHTML(c) : ''}
+    </div>
+    ${c.kind==='offer' ? `<p class="qa-private">🔒 Private: only ${seller ? 'you and this buyer' : 'you and the seller'} see this</p>` : ''}
+    ${c.kind==='offer' ? `<p class="qa-offer">Offered <strong>${money(c.offerAmount)}</strong></p>` : ''}
+    ${c.body ? `<p class="qa-text">${escapeAttr(c.body).replace(/\n/g,'<br>')}</p>` : ''}
+    ${c.reply && state.cmtEdit!==c.id ? `<div class="qa-reply"><span>Seller</span><p>${escapeAttr(c.reply).replace(/\n/g,'<br>')}</p></div>` : ''}
+    ${seller && ((c.kind==='question' && !c.reply) || state.cmtEdit===c.id) ? `<div class="qa-answer field"><textarea id="rp_${c.id}" rows="2" maxlength="500" placeholder="${c.kind==='offer'?'Add a note (optional)':'Write your answer'}">${escapeAttr(c.reply||'')}</textarea><button class="btn btn-outline btn-sm" onclick="replyComment('${c.id}')">${c.reply?'Save answer':'Send answer'}</button></div>` : ''}
+    ${commentActionsHTML(c, seller, mine)}
+  </div>`;
+}
+function commentActionsHTML(c, seller, mine){
+  const b = [];
+  if(seller && c.kind==='offer' && c.offerStatus==='pending') b.push(`<button class="btn btn-primary btn-sm" onclick="decideOffer('${c.id}', true)">Accept ${money(c.offerAmount)}</button>`, `<button class="btn btn-ghost btn-sm" onclick="decideOffer('${c.id}', false)">Decline</button>`);
+  if(seller && state.cmtEdit!==c.id && (c.reply || c.kind==='offer')) b.push(`<button class="link-btn" onclick="state.cmtEdit='${c.id}'; render();">${c.reply ? 'Edit answer' : 'Add a note'}</button>`);
+  if(mine && c.kind==='offer' && c.offerStatus==='pending') b.push(`<button class="btn btn-ghost btn-sm" onclick="withdrawOffer('${c.id}')">Withdraw offer</button>`);
+  if((mine && c.offerStatus!=='accepted' && !(c.kind==='offer' && c.offerStatus==='pending')) || seller) b.push(`<button class="link-btn qa-del" onclick="deleteComment('${c.id}')">${_cmtDelArm===c.id?'Tap again to delete':'Delete'}</button>`);
+  return b.length ? `<div class="qa-actions">${b.join('')}</div>` : '';
+}
+function itemCommentsHTML(item){
+  if(!_cmtLoaded[item.id]) loadItemComments(item.id);
+  const seller = isMyItemBiz(item.businessId);
+  // Offers are private: only the buyer who made one and the seller see it.
+  const list = itemComments(item.id).filter(c=>c.kind!=='offer' || seller || (state.authed && c.authorId===state.customerId));
+  const canOffer = (item.listingType||'buy_now')==='buy_now' && !!item.offersEnabled && !isOutOfStock(item) && !seller;
+  const myPending = state.authed ? list.find(c=>c.kind==='offer' && c.authorId===state.customerId && c.offerStatus==='pending') : null;
+  const acc = state.authed ? myAcceptedOffer(item.id) : null;
+  const shown = state.cmtShowAll===item.id ? list : list.slice(0,5);
+  return `<section class="ip-card ip-qa" id="ipQA">
+    <div class="row between" style="gap:10px; align-items:baseline;"><h2>${canOffer || seller || list.some(c=>c.kind==='offer') ? 'Questions and offers' : 'Questions'}</h2>${list.length?`<span class="muted" style="font-size:.84em;">${list.length}</span>`:''}</div>
+    ${acc ? `<div class="qa-accepted"><p><strong>The seller accepted your offer of ${money(acc.offerAmount)}.</strong> You can buy one at that price.</p><button class="btn btn-primary btn-sm" onclick="buyAtOffer('${acc.id}')">Buy at ${money(acc.offerAmount)}</button></div>` : ''}
+    ${seller ? `<p class="muted" style="font-size:.86em;">This is your item. Answer questions and offers below.</p>` : `
+    <div class="qa-ask field">
+      <textarea id="qaText_${item.id}" rows="2" maxlength="500" placeholder="Ask the seller a question" aria-label="Ask the seller a question"></textarea>
+      <div class="row" style="gap:8px; justify-content:flex-end; align-items:center;">
+        ${canOffer && !acc ? (myPending ? `<span class="muted" style="font-size:.82em; margin-right:auto;">Your offer of ${money(myPending.offerAmount)} is waiting for the seller</span>` : `<button class="btn btn-outline btn-sm" onclick="openMakeOffer('${item.id}')">Make an offer</button>`) : ''}
+        <button class="btn btn-primary btn-sm" onclick="postQuestion('${item.id}')">Ask</button>
+      </div>
+    </div>`}
+    ${_cmtLoaded[item.id]!==true ? `<p class="muted" style="font-size:.86em;">Loading…</p>` : !list.length ? `<p class="muted" style="font-size:.86em; margin-top:10px;">No questions yet. Ask the seller anything${canOffer?', or offer a price':''}.</p>` : `<div class="qa-list">${shown.map(c=>commentHTML(c, seller)).join('')}</div>${list.length>5 && state.cmtShowAll!==item.id ? `<button class="btn btn-ghost btn-sm" style="width:100%;" onclick="state.cmtShowAll='${item.id}'; render();">Show all ${list.length}</button>` : ''}`}
+  </section>`;
+}
+function cmtErrText(e){
+  const m = String(e && e.message || e || '');
+  if(/offer_not_below_price/.test(m)) return 'An offer has to be below the price';
+  if(/offer_pending/.test(m)) return 'You already have an offer waiting on this item';
+  if(/own_item/.test(m)) return "You can't ask or offer on your own item";
+  if(/too_many_comments/.test(m)) return 'Too many messages in an hour. Try again later';
+  if(/item_not_listed/.test(m)) return 'This item is no longer listed';
+  if(/offers_buy_now_only/.test(m)) return 'Offers are only for Buy now items';
+  if(/offers_off/.test(m)) return "The seller isn't taking offers on this item";
+  if(/not_seller/.test(m)) return 'Only the seller can do that';
+  return 'Could not send: ' + m;
+}
+function cmtAuthorName(){ const n = (state.customerName && state.customerName!=='Guest') ? state.customerName.trim().split(/\s+/)[0] : ''; return n || 'Customer'; }
+async function postComment(item, kind, body, amount){
+  const row = { id:uid('cmt'), item_id:item.id, business_id:item.businessId, author_id:state.customerId, author_name:cmtAuthorName(), kind, body: body || null, offer_amount: amount || null, created_at: new Date().toISOString() };
+  if(!sb){ row.offer_status = kind==='offer' ? 'pending' : null; putCmts([row]); return true; }
+  const { data, error } = await sb.from('item_comments').insert(row).select().maybeSingle();
+  if(error){ toast(cmtErrText(error), 'bad'); return false; }
+  putCmts([data || row]); return true;
+}
+async function postQuestion(itemId){
+  if(sb && !state.authed){ openSheet('signIn'); return; }
+  const item = DB.items.find(i=>i.id===itemId); if(!item) return;
+  const el = document.getElementById('qaText_'+itemId); const text = el ? el.value.trim() : '';
+  if(!text){ toast('Write your question first', 'bad'); if(el) el.focus(); return; }
+  if(sb && !requireOnline()) return;
+  if(await postComment(item, 'question', text)){ if(el) el.value = ''; toast('Question sent to the seller'); render(); }
+}
+function openMakeOffer(itemId){
+  if(sb && !state.authed){ openSheet('signIn'); return; }
+  openSheet('makeOffer', itemId);
+}
+function sheetMakeOffer(){
+  const item = DB.items.find(i=>i.id===state.sheetData);
+  if(!item) return `<h2>Item not found</h2>`;
+  const p = effectivePrice(item);
+  const sug = [5,10,15].map(k=>Math.max(1, Math.floor(p*(1-k/100))));
+  return `<h2>Make an offer</h2>
+  <p class="muted" style="margin-bottom:12px;">${escapeAttr(item.name)} · listed at <strong>${money(p)}</strong>. Your offer is private: only you and the seller see it. If the seller accepts, you can buy one at your price.</p>
+  <div class="field"><label>Your offer (MVR)</label><input id="of_amt" type="number" inputmode="decimal" min="1" max="${p}" placeholder="Less than ${p}"></div>
+  <div class="cond-chips" style="margin:-4px 0 12px;">${sug.map(v=>`<button type="button" class="opt-chip" onclick="document.getElementById('of_amt').value='${v}'">${money(v)}</button>`).join('')}</div>
+  <div class="field"><label>Note to the seller (optional)</label><textarea id="of_note" rows="2" maxlength="500" placeholder="e.g. I can pick it up today"></textarea></div>
+  <button class="btn btn-primary" style="margin-top:8px;" onclick="submitOffer('${item.id}')">Send offer</button>`;
+}
+async function submitOffer(itemId){
+  const item = DB.items.find(i=>i.id===itemId); if(!item) return;
+  if(!item.offersEnabled){ toast("The seller isn't taking offers on this item", 'bad'); return; }
+  const amt = Math.round(Number(val('of_amt'))*100)/100;
+  if(!amt || amt <= 0){ toast('Enter your offer', 'bad'); return; }
+  if(amt >= effectivePrice(item)){ toast(`An offer has to be below ${money(effectivePrice(item))}`, 'bad'); return; }
+  if(sb && !requireOnline()) return;
+  if(await postComment(item, 'offer', val('of_note'), amt)){ closeSheet(); toast('Offer sent. You’ll get a notification when the seller answers'); render(); }
+}
+async function replyComment(id){
+  const el = document.getElementById('rp_'+id); const text = el ? el.value.trim() : '';
+  const c = _cmt.get(id); if(!c) return;
+  if(!text){ toast(c.kind==='question' ? 'Write your answer first' : 'Write a note first', 'bad'); return; }
+  if(sb && !requireOnline()) return;
+  if(sb){
+    const { data, error } = await sb.rpc('reply_item_comment', { p_id:id, p_reply:text });
+    if(error){ toast(cmtErrText(error), 'bad'); return; }
+    putCmts(data);
+  } else { c.reply = text; c.repliedAt = Date.now(); }
+  state.cmtEdit = null; toast('Answer posted'); render();
+}
+async function decideOffer(id, accept){
+  const c = _cmt.get(id); if(!c) return;
+  if(sb && !requireOnline()) return;
+  if(sb){
+    const { data, error } = await sb.rpc('decide_item_offer', { p_id:id, p_accept:!!accept });
+    if(error){ toast(cmtErrText(error), 'bad'); return; }
+    if(!data || !data.length){ toast('This offer was already answered or withdrawn', 'bad'); await loadMyComments(); render(); return; }
+    putCmts(data);
+  } else { c.offerStatus = accept ? 'accepted' : 'declined'; c.decidedAt = Date.now(); }
+  toast(accept ? `Offer accepted. ${c.authorName} can now buy it for ${money(c.offerAmount)}` : 'Offer declined'); render();
+}
+async function withdrawOffer(id){
+  const c = _cmt.get(id); if(!c) return;
+  if(sb){
+    const { data, error } = await sb.rpc('withdraw_item_offer', { p_id:id });
+    if(error){ toast(cmtErrText(error), 'bad'); return; }
+    if(!data || !data.length){ toast('The seller has already answered this offer', 'bad'); await loadItemComments(c.itemId, true); return; }
+    putCmts(data);
+  } else { c.offerStatus = 'withdrawn'; }
+  toast('Offer withdrawn'); render();
+}
+async function deleteComment(id){
+  if(_cmtDelArm !== id){ _cmtDelArm = id; render(); return; }
+  _cmtDelArm = null;
+  if(sb){ const { error } = await sb.from('item_comments').delete().eq('id', id); if(error){ toast('Could not delete: '+error.message, 'bad'); return; } }
+  _cmt.delete(id); toast('Deleted'); render();
+}
+function buyAtOffer(offerId){
+  const c = _cmt.get(offerId); const item = c && DB.items.find(i=>i.id===c.itemId);
+  if(!item || !usableOffer(offerId, item.id)){ toast('This offer can no longer be used', 'bad'); return; }
+  if(isOutOfStock(item)){ toast('Out of stock', 'bad'); return; }
+  const missing = missingOptions(item);
+  if(missing.length){ toast(`Choose ${missing.map(n=>n.toLowerCase()).join(' and ')} first`, 'bad'); return; }
+  const key = cartKey(item.id, { ...pickedOptsFor(item.id), '@offer': offerId });
+  if(Object.keys(state.cart||{}).some(k=>parseCartKey(k).opts['@offer']===offerId)){ go('custCart'); return; }
+  state.cart[key] = 1;
+  toast(`Added to cart at ${money(c.offerAmount)}`);
+  go('custCart');
+}
+// Seller: unanswered questions and offers on the store home, and all of them in a sheet.
+function sellerQACardHTML(biz){
+  const open = sellerOpenComments(biz.id);
+  if(!open.length) return '';
+  return `<div class="glass card qa-seller-card">
+    <div class="row between"><h3>Questions and offers</h3><span class="status-pill wait">${open.length} waiting</span></div>
+    ${open.slice(0,3).map(c=>{ const it = DB.items.find(i=>i.id===c.itemId); return `<button class="qa-seller-row" onclick="openSheet('sellerComments')"><strong>${escapeAttr(it?it.name:'Item')}</strong><span>${c.kind==='offer' ? `${escapeAttr(c.authorName)} offers ${money(c.offerAmount)}` : escapeAttr(c.body.slice(0,90))}</span></button>`; }).join('')}
+    <button class="btn btn-outline btn-sm" style="margin-top:10px; width:100%;" onclick="openSheet('sellerComments')">Answer ${open.length===1?'it':'them'}</button>
+  </div>`;
+}
+function sheetSellerComments(){
+  const biz = currentBiz(); if(!biz) return `<h2>Questions and offers</h2>`;
+  const all = [..._cmt.values()].filter(c=>c.businessId===biz.id);
+  const open = new Set(sellerOpenComments(biz.id).map(c=>c.id));
+  all.sort((a,b)=>(open.has(b.id)-open.has(a.id)) || (b.createdAt-a.createdAt));
+  return `<h2>Questions and offers</h2>
+  <p class="muted" style="margin-bottom:12px;">Answers to questions show under the item for everyone. Offers and your notes on them are private between you and that buyer. Accepting an offer lets that buyer buy one at their price.</p>
+  ${all.length ? `<div class="qa-list">${all.slice(0,60).map(c=>{ const it = DB.items.find(i=>i.id===c.itemId); return `<div class="qa-group"><span class="qa-item-link">${escapeAttr(it?it.name:'Item')}</span>${commentHTML(c, true)}</div>`; }).join('')}</div>`
+    : `<div class="empty"><span class="ic">💬</span>No questions or offers yet</div>`}`;
+}
 
 /* =================== REVIEWS =================== */
 // Customer reviews with 1-5 stars (item_reviews). Anyone can read; only a
@@ -7769,15 +8181,18 @@ function renderBizHome(biz,t){
   const trialBanner = '';
 
   document.getElementById('app').innerHTML = wrapShell('business','bizHome', `
-    ${topbar(`<span class="store-head">${storeLogoHTML(biz, 34)}<span>${escapeAttr(biz.name)}</span></span>`, biz.category, {badge})}
+    ${topbar(`<span class="store-head">${storeLogoHTML(biz, 34)}<span>${escapeAttr(biz.name)}</span></span>`, isPersonal(biz) ? 'Personal seller' : biz.category, {badge})}
     <div style="padding:4px 0 0;">
       ${bizHasBank(biz) ? '' : bankNeededCardHTML('store')}
       ${billNoticeHTML(biz)}
+      ${extensionNoticeHTML(biz)}
       ${trialBanner}
       <div class="biz-quick">
-        <button class="bq" onclick="openShare('store','${biz.id}')"><span class="bq-ic" aria-hidden="true">${ICON_SHARE}</span><span class="bq-t"><strong>Share your store</strong><small>WhatsApp, Viber, Instagram…</small></span></button>
-        <button class="bq" onclick="go('bizStorefront')"><span class="bq-ic" aria-hidden="true">🎨</span><span class="bq-t"><strong>Store page</strong><small>${storefrontOf(biz).length || sfSlidesOf(biz).length ? `${sfSlidesOf(biz).length} slide${sfSlidesOf(biz).length===1?'':'s'} · ${storefrontOf(biz).length} section${storefrontOf(biz).length===1?'':'s'}` : 'Slides, banners and rows'}</small></span></button>
+        <button class="bq" onclick="openShare('store','${biz.id}')"><span class="bq-ic" aria-hidden="true">${ICON_SHARE}</span><span class="bq-t"><strong>${isPersonal(biz) ? 'Share your items' : 'Share your store'}</strong><small>WhatsApp, Viber, Instagram…</small></span></button>
+        ${isPersonal(biz) ? `<button class="bq" onclick="startAddItem()"><span class="bq-ic" aria-hidden="true">🏷️</span><span class="bq-t"><strong>Sell another item</strong><small>Photos, price and condition</small></span></button>` : `<button class="bq" onclick="go('bizStorefront')"><span class="bq-ic" aria-hidden="true">🎨</span><span class="bq-t"><strong>Store page</strong><small>${storefrontOf(biz).length || sfSlidesOf(biz).length ? `${sfSlidesOf(biz).length} slide${sfSlidesOf(biz).length===1?'':'s'} · ${storefrontOf(biz).length} section${storefrontOf(biz).length===1?'':'s'}` : 'Slides, banners and rows'}</small></span></button>`}
       </div>
+      ${isPersonal(biz) ? `<div class="card notice-info" style="margin-top:12px;"><p style="font-size:.88em;">${DB.items.filter(i=>i.businessId===biz.id).length} of ${storeItemLimit(biz)} items listed. Personal sellers can list up to ${PERSONAL_ITEM_LIMIT}; register a store to list up to ${STORE_ITEM_LIMIT} free.</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('upgradeStore')">Register a store</button></div>` : ''}
+      ${sellerQACardHTML(biz)}
       <div class="row" style="gap:10px; margin:14px 0 18px;">
         <div class="glass card tight stat-tile" style="flex:1; text-align:center;"><h1 style="font-size:1.5em;">${myItems.length}</h1><div class="muted" style="font-size:.78em;">Items listed</div></div>
         <div class="glass card tight stat-tile" style="flex:1; text-align:center;"><h1 style="font-size:1.5em;">${activeOrders}</h1><div class="muted" style="font-size:.78em;">Active orders</div></div>
@@ -7953,7 +8368,7 @@ function renderBizItems(biz,t){
     ${topbar('My items', `${myItems.length} listed`)}
     <div style="padding:4px 0 0;">
       ${canAdd ? `<div class="bulk-cta"><div><strong>Adding lots of items?</strong><p class="muted">Fill in our template in Excel or Google Sheets and upload it to add them all at once.</p></div><button class="btn btn-outline btn-sm" onclick="if(requireStoreBank()){ _bulk=null; _bulkPhotos={}; openSheet('bulkItems'); }">Upload a list</button></div>` : ''}
-      ${!canAdd ? `<div class="card notice-warn limit-note"><p style="font-size:.88em;">You've reached your ${t.limit}-item limit. To list more, get an item extension or contact Live support.</p><button class="btn btn-outline btn-sm" onclick="openSheet('itemLimit')">See extensions</button></div>` : ''}
+      ${!canAdd ? `<div class="card notice-warn limit-note"><p style="font-size:.88em;">${isPersonal(biz) ? `You've listed ${t.limit} items, the most for a personal seller. Register a store to list up to ${STORE_ITEM_LIMIT}.` : `You've reached your ${t.limit}-item limit. To list more, get an item extension or contact Live support.`}</p><button class="btn btn-outline btn-sm" onclick="openSheet('${isPersonal(biz) ? 'upgradeStore' : 'itemLimit'}')">${isPersonal(biz) ? 'Register a store' : 'See extensions'}</button></div>` : ''}
       <div class="items-head">
         <div class="tabs" style="margin-bottom:0;">${cats.map(c=>`<button class="tab ${state.filterCat===c?'active':''}" onclick="state.filterCat='${c}';render()">${c}</button>`).join('')}</div>
         ${myItems.length ? `<button class="btn btn-ghost btn-sm sel-toggle" onclick="toggleBizSelect()">${state.bizSelect?'Done':'☑ Select'}</button>` : ''}
@@ -8051,7 +8466,8 @@ function sheetBulkEdit(){
   <div class="field"><label for="be_stock">Stock quantity${buyNow<items.length?` (${buyNow} Buy now item${buyNow===1?'':'s'})`:''}</label><input id="be_stock" type="number" min="0" inputmode="numeric" placeholder="Keep current"></div>
   <div class="field"><label for="be_disc">Discount %</label><input id="be_disc" type="number" min="0" max="90" inputmode="numeric" placeholder="Keep current (0 removes it)"></div>
   <div class="field"><label for="be_price">Change price by %</label><input id="be_price" type="number" min="-90" max="500" inputmode="decimal" placeholder="e.g. 10 for +10%, -10 for -10%"></div>
-  <div class="field">${chkRowHTML('be_free', false, 'Free delivery for buyer')}<p class="muted" style="font-size:.78em; margin-top:4px;">Tick to turn free delivery on for all of them.</p></div>` : ''}
+  <div class="field">${chkRowHTML('be_free', false, 'Free delivery for buyer')}<p class="muted" style="font-size:.78em; margin-top:4px;">Tick to turn free delivery on for all of them.</p></div>
+  <div class="field"><label for="be_offers">Price offers</label><select id="be_offers"><option value="">Keep current</option><option value="on">Accept offers</option><option value="off">Don't accept offers</option></select></div>` : ''}
   <div class="row" style="gap:8px; margin-top:6px;">
     ${buyNow ? `<button class="btn btn-ghost" style="flex:1;" onclick="bulkEditApply(true)">Mark out of stock</button>` : ''}
     <button class="btn btn-primary" style="flex:2;" onclick="bulkEditApply(false)">Apply changes</button>
@@ -8061,6 +8477,7 @@ async function bulkEditApply(outOfStock){
   const ids = selectedBizIds(); const items = DB.items.filter(i=>ids.includes(i.id));
   const cat = val('be_cat'), stockV = val('be_stock'), discV = val('be_disc'), priceV = val('be_price');
   const freeEl = document.getElementById('be_free');
+  const offersV = val('be_offers');
   const before = items.map(i=>({...i}));
   for(const i of items){
     if(cat){ i.category = cat; if(cat!=='Other') i.categoryOtherName = ''; }
@@ -8070,6 +8487,7 @@ async function bulkEditApply(outOfStock){
     if(discV!=='' && discV!=null){ const d = Math.min(90, Math.max(0, Number(discV))); if(isFinite(d)) i.discountPercent = d; }
     if(priceV!=='' && priceV!=null){ const pct = Number(priceV); if(isFinite(pct) && pct>-90 && pct<=500) i.price = Math.max(0.01, Math.round(i.price*(1+pct/100)*100)/100); }
     if(freeEl && freeEl.checked) i.freeDelivery = true;
+    if(offersV) i.offersEnabled = offersV==='on';
   }
   if(await saveDB('items', items) === false){ before.forEach(b=>{ const k = DB.items.findIndex(i=>i.id===b.id); if(k>=0) DB.items[k] = b; }); render(); return; }
   closeSheet(); toast(outOfStock ? `${items.length} marked out of stock` : `${items.length} listing${items.length===1?'':'s'} updated`); render();
@@ -8481,27 +8899,40 @@ function setRentRatePeriod(idPrefix, period){
   if(label) label.textContent = period==='month' ? 'Monthly rate (MVR)' : 'Daily rate (MVR)';
 }
 
+function conditionFieldHTML(prefix, cur, required){
+  return `<div class="field"><label>Condition${required?'':' (optional)'}</label>
+    <input type="hidden" id="${prefix}_cond" value="${escapeAttr(cur||'')}">
+    <div class="cond-chips" role="radiogroup" aria-label="Condition">${Object.entries(CONDITIONS).map(([k,v])=>`<button type="button" class="opt-chip ${cur===k?'on':''}" role="radio" aria-checked="${cur===k}" data-c="${k}" onclick="pickCondition('${prefix}', this)">${v}</button>`).join('')}</div>
+  </div>`;
+}
+function pickCondition(prefix, btn){
+  const h = document.getElementById(prefix+'_cond'); if(!h) return;
+  const k = btn.getAttribute('data-c'); h.value = h.value===k ? '' : k;
+  btn.parentNode.querySelectorAll('.opt-chip').forEach(b=>{ const on = b.getAttribute('data-c')===h.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+}
 function sheetAddItem(){
   const biz = currentBiz();
   const bizCats = String(biz&&biz.category||'').split(',').map(s=>s.trim());
   const defaultOtherName = (biz && bizCats.includes('Other')) ? (biz.categoryOtherName||'') : '';
   const defaultCat = defaultOtherName ? 'Other' : '';
+  const personal = isPersonal(biz);
   return `
-  <h2>Add item</h2>
-  <div class="tabs" style="margin-bottom:16px;">
+  <h2>${personal ? 'Sell an item' : 'Add item'}</h2>
+  <div class="tabs" style="margin-bottom:16px;${personal?' display:none;':''}">
     <button class="tab active" id="addItemTabBuyNow" onclick="setAddItemListingType('buy_now')">Buy Now</button>
     <button class="tab" id="addItemTabAuction" onclick="setAddItemListingType('auction')">Auction</button>
     <button class="tab" id="addItemTabRental" onclick="setAddItemListingType('rental')">Rental</button>
   </div>
   <input type="hidden" id="i_listing_type" value="buy_now">
-  <div class="field"><label>Item name</label><input id="i_name" placeholder="e.g. Fresh Rice 5kg"></div>
-  <div class="field"><label>More details (optional)</label><textarea id="i_desc" rows="3" placeholder="Anything buyers should know - size, ingredients, condition, rental terms, etc."></textarea></div>
+  <div class="field"><label>Item name</label><input id="i_name" placeholder="${personal ? 'e.g. iPhone 13, 128GB' : 'e.g. Fresh Rice 5kg'}"></div>
+  ${conditionFieldHTML('i', '', personal)}
+  <div class="field"><label>More details (optional)</label><textarea id="i_desc" rows="3" placeholder="${personal ? 'How old it is, any marks or faults, what comes with it' : 'Anything buyers should know - size, ingredients, condition, rental terms, etc.'}"></textarea></div>
   ${itemCatFieldHTML('i', defaultCat, defaultOtherName)}
-  ${optionsEditorHTML('i', defaultCat || MARKETPLACE_CATEGORIES[0], {})}
+  ${personal ? `<div style="display:none;">${optionsEditorHTML('i', defaultCat || MARKETPLACE_CATEGORIES[0], {})}</div>` : optionsEditorHTML('i', defaultCat || MARKETPLACE_CATEGORIES[0], {})}
   <div id="buyNowFields">
     <div class="field"><label>Price (MVR)</label><input id="i_price" type="number" placeholder="0.00"></div>
-    <div class="field"><label>Stock quantity</label><input id="i_stock" type="number" placeholder="0"></div>
-    <div class="field"><label>Discount % (optional)</label><input id="i_discount" type="number" min="0" max="90" placeholder="e.g. 10"></div>
+    <div class="field"><label>${personal ? 'How many do you have?' : 'Stock quantity'}</label><input id="i_stock" type="number" placeholder="0"${personal?' value="1"':''}></div>
+    <div class="field"${personal?' style="display:none;"':''}><label>Discount % (optional)</label><input id="i_discount" type="number" min="0" max="90" placeholder="e.g. 10"></div>
   </div>
   <div id="auctionFields" class="hidden">
     <div class="field"><label>Starting price (MVR)</label><input id="i_start_price" type="number" placeholder="0.00"></div>
@@ -8541,6 +8972,10 @@ function sheetAddItem(){
       <p class="muted" style="font-size:.78em; margin-bottom:10px;">Shown in its own "Available soon" section instead of "Available for rent" — renters can still open it and send a booking request for that date, which you can accept or decline.</p>
     </div>
   </div>
+  <div class="field" id="offersField">
+    ${chkRowHTML('i_offers', personal, 'Accept price offers')}
+    <p class="muted" style="font-size:.78em; margin-top:6px;">Buyers can send you a private offer below your price. If you accept, that buyer can buy one at their price. Buy now items only.</p>
+  </div>
   <div class="field" id="freeDeliveryField">
     ${chkRowHTML('i_free_delivery', true, 'Free delivery for buyer')}
     <p class="muted" style="font-size:.78em; margin-top:6px;">The buyer still picks a delivery zone at checkout — this just decides whether that zone's flat fee is added to what they pay, or covered by you.</p>
@@ -8555,7 +8990,7 @@ function sheetAddItem(){
     <p class="muted" style="font-size:.78em; margin-top:6px;">The first photo is the cover. Tap ★ to make another one the cover.</p>
   </div>
   <div id="dupWarn"></div>
-  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitAddItem()">Add to store</button>`;
+  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitAddItem()">${personal ? 'List my item' : 'Add to store'}</button>`;
 }
 function setAddItemListingType(type){
   document.getElementById('i_listing_type').value = type;
@@ -8568,6 +9003,7 @@ function setAddItemListingType(type){
   // Rentals never use the delivery-partner zone fee, so "free delivery for
   // buyer" (which only ever waives that fee) is meaningless for them.
   document.getElementById('freeDeliveryField').classList.toggle('hidden', type==='rental');
+  const of = document.getElementById('offersField'); if(of) of.classList.toggle('hidden', type!=='buy_now');
   document.getElementById('extraFeeNoteNormal').style.display = type==='rental' ? 'none' : '';
   document.getElementById('extraFeeNoteRental').style.display = type==='rental' ? '' : 'none';
 }
@@ -8606,7 +9042,11 @@ async function submitAddItem(){
   const name=val('i_name'), cat=val('i_cat')||'General';
   const catOtherName = cat==='Other' ? (val('i_cat_other')||'') : '';
   if(!name){ toast('Enter an item name','bad'); return; }
+  const cond = val('i_cond');
+  if(isPersonal(biz) && !cond){ toast('Pick the condition of your item','bad'); return; }
   const listingType = val('i_listing_type') || 'buy_now';
+  const offersEl = document.getElementById('i_offers');
+  const offersOn = listingType==='buy_now' && !!(offersEl && offersEl.checked);
   let price, stock, startingPrice, bidIncrement, days, discountPercent=0, rentalDeposit=0, rentalRatePeriod='day', rentalFulfillment='pickup', pickupLocation='', rentalAvailability='now', availableFrom='';
   if(listingType==='auction'){
     startingPrice = Number(val('i_start_price'));
@@ -8651,13 +9091,15 @@ async function submitAddItem(){
   const imageUrl = images[0] || null;
   if(replacing){
     const before = { ...replacing };
+    if(cond) replacing.condition = cond;
+    if(offersOn || replacing.offersEnabled) replacing.offersEnabled = offersOn;
     Object.assign(replacing, { name, price, stock, category:cat, categoryOtherName:catOtherName, listingType, freeDelivery, extraDeliveryFee, discountPercent, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, options: readOptionsEditor('i') });
     if(images.length){ replacing.images = images; replacing.imageUrl = imageUrl; replacing.photoPrints = prints.slice(0, images.length); replacing.photoHashes = hashes.slice(0, images.length); }
     if(await saveDB('items', [replacing]) === false){ Object.assign(replacing, before); render(); return; }
     _dupReplaceId = null; _itemPhotoFile = null;
     closeSheet(); toast(`Replaced “${replacing.name}”`); render(); return;
   }
-  const item = {id:uid('it'), images, photoPrints: prints.slice(0, images.length), photoHashes: hashes.slice(0, images.length), businessId:biz.id, name, price, stock, category:cat, categoryOtherName:catOtherName, imageUrl, listingType, freeDelivery, extraDeliveryFee, discountPercent, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, approvalStatus: sb ? 'pending' : 'approved', submittedAt: Date.now(), options: readOptionsEditor('i')};
+  const item = {id:uid('it'), images, photoPrints: prints.slice(0, images.length), photoHashes: hashes.slice(0, images.length), businessId:biz.id, name, price, stock, category:cat, categoryOtherName:catOtherName, imageUrl, listingType, freeDelivery, extraDeliveryFee, discountPercent, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, approvalStatus: sb ? 'pending' : 'approved', submittedAt: Date.now(), options: readOptionsEditor('i'), ...(cond ? { condition: cond } : {}), ...(offersOn ? { offersEnabled: true } : {})};
   DB.items.push(item);
   if(await saveDB('items', [item]) === false){ DB.items = DB.items.filter(i=>i.id!==item.id); render(); return; }
   if(catOtherName) await submitCategoryRequest(biz, catOtherName);
@@ -8671,7 +9113,7 @@ async function submitAddItem(){
     }
   }
   _itemPhotoFile = null;
-  closeSheet(); toast(sb ? 'Item added. It shows to customers once Maarukeytu approves it' : (listingType==='auction' ? 'Auction listed!' : 'Item added')); render();
+  closeSheet(); toast(sb ? (isPersonal(biz) ? 'Item sent. Buyers see it once Maarukeytu approves it' : 'Item added. It shows to customers once Maarukeytu approves it') : (listingType==='auction' ? 'Auction listed!' : 'Item added')); render();
 }
 
 // ---------- Upload a list of items (CSV template) ----------
@@ -9010,7 +9452,7 @@ function sheetBulkItems(){
     ${okNew.length>room?`<span class="status-pill wait">${okNew.length-room} over your limit</span>`:''}
     <span class="status-pill mid">${ok.filter(r=>['file','url'].includes(bulkPhotoFor(r).kind)).length} with photos</span>
   </div>
-  ${okNew.length>room ? `<div class="card notice-warn" style="margin-top:10px;"><p style="font-size:.9em;">Only the first ${room} new item${room===1?'':'s'} will be added because of your ${t.limit}-item limit.</p><button class="link-btn" style="margin-top:6px;" onclick="openSheet('itemLimit')">Get an item extension</button></div>` : ''}
+  ${okNew.length>room ? `<div class="card notice-warn" style="margin-top:10px;"><p style="font-size:.9em;">Only the first ${room} new item${room===1?'':'s'} will be added because of your ${t.limit}-item limit.</p><button class="link-btn" style="margin-top:6px;" onclick="openSheet('itemLimit')">${isPersonal(currentBiz()) ? 'Sell more: register a store' : 'Get an item extension'}</button></div>` : ''}
   ${audit.unused.length ? `<div class="card notice-warn" style="margin-top:10px;"><p style="font-size:.9em;"><strong>${audit.unused.length} photo${audit.unused.length===1?' isn\u2019t':'s aren\u2019t'} matched to any item:</strong> ${audit.unused.slice(0,12).map(f=>escapeAttr(f.name)).join(', ')}${audit.unused.length>12?'…':''}. Put the file name in that item's photo column, or use Choose photo on the item.</p></div>` : ''}
   ${flagged.length ? `<div class="card notice-warn bulk-flag-card" style="margin-top:10px;">
     <p style="font-size:.92em;"><strong>${flagged.length} item${flagged.length===1?' shares':'s share'} a photo</strong> with another row or with an item already in your store. Each is marked below: remove the item, remove its photo, or keep it if it only looks similar.</p>
@@ -9187,6 +9629,7 @@ function sheetEditItem(){
   <h2>Edit item</h2>
   ${isAuction? `<p class="muted" style="margin-bottom:10px; font-size:.85em;">This is an auction listing — price, bid increment, and duration can't be changed after it's created.</p>`:''}
   <div class="field"><label>Item name</label><input id="e_name" value="${item.name}"></div>
+  ${conditionFieldHTML('e', item.condition||'', isPersonal(DB.businesses.find(b=>b.id===item.businessId)))}
   <div class="field"><label>More details (optional)</label><textarea id="e_desc" rows="3">${item.description||''}</textarea></div>
   ${itemCatFieldHTML('e', item.category, item.categoryOtherName)}
   ${optionsEditorHTML('e', item.category, itemOptions(item))}
@@ -9232,6 +9675,11 @@ function sheetEditItem(){
     <div class="field"><label>Available from</label><input type="date" id="e_available_from" min="${todayISODate()}" value="${item.availableFrom||''}"></div>
     <p class="muted" style="font-size:.78em; margin-bottom:10px;">Shown in its own "Available soon" section instead of "Available for rent" — renters can still open it and send a booking request for that date.</p>
   </div>` : ''}
+  ${!isAuction && !isRental ? `
+  <div class="field">
+    ${chkRowHTML('e_offers', !!item.offersEnabled, 'Accept price offers')}
+    <p class="muted" style="font-size:.78em; margin-top:6px;">Buyers can send you a private offer below your price. Offers already waiting can still be answered if you switch this off.</p>
+  </div>` : ''}
   ${!isRental? `
   <div class="field">
     ${chkRowHTML('e_free_delivery', item.freeDelivery!==false, 'Free delivery for buyer')}
@@ -9268,6 +9716,11 @@ async function submitEditItem(itemId){
   item.category = val('e_cat') || 'General';
   item.categoryOtherName = item.category==='Other' ? (val('e_cat_other')||'') : '';
   if(item.categoryOtherName) await submitCategoryRequest(currentBiz(), item.categoryOtherName);
+  if(document.getElementById('e_cond')){
+    const c = val('e_cond');
+    if(!c && isPersonal(DB.businesses.find(b=>b.id===item.businessId))){ toast('Pick the condition of your item','bad'); return; }
+    if(c || item.condition) item.condition = c || null;
+  }
   item.description = val('e_desc');
   if(document.getElementById('e_opts')) item.options = readOptionsEditor('e');
   if(item.listingType==='rental'){
@@ -9297,6 +9750,8 @@ async function submitEditItem(itemId){
   }
   const freeDeliveryEl = document.getElementById('e_free_delivery');
   if(freeDeliveryEl) item.freeDelivery = freeDeliveryEl.checked;
+  const offersEl = document.getElementById('e_offers');
+  if(offersEl && (offersEl.checked || item.offersEnabled)) item.offersEnabled = offersEl.checked;
   item.extraDeliveryFee = Math.max(0, Number(val('e_extra_fee')||0));
   if(_photoSlots.some(ph=>ph.file)) toast('Saving photos…');
   const hashesE = await slotHashes(item);
@@ -11180,6 +11635,7 @@ function renderCustFavourites(){
     return;
   }
   const items = DB.items.filter(i=>isFavourite(i.id));
+  const drops = items.filter(i=>likeDrop(i.id) && isApprovedItem(i));
   const groups = Object.keys(LISTING_TYPE_META).map(key=>({
     label: LISTING_TYPE_META[key].label,
     items: items.filter(i=>(i.listingType||'buy_now')===key)
@@ -11187,6 +11643,7 @@ function renderCustFavourites(){
   document.getElementById('app').innerHTML = wrapShell('customer','custFavourites', `
     ${topbar('Favourites')}
     <div style="padding:4px 0 0;">
+      ${drops.length ? `<div class="glass card drop-card"><h3>Price dropped</h3>${drops.map(i=>{ const d = likeDrop(i.id); return `<button class="drop-row" onclick="openItemDetail('${i.id}')"><strong>${escapeAttr(i.name)}</strong><span><s>${money(d.was)}</s> ${money(d.now)}</span></button>`; }).join('')}</div>` : ''}
       ${groups.length ? groups.map(g=>`
         <div class="section" style="margin-bottom:22px;">
           <h2 style="margin-bottom:12px;">${g.label}</h2>
@@ -11202,7 +11659,7 @@ function renderCustFavourites(){
 // mixes items from every store into one market-wide list rather than grouping
 // by store. Reached from the drawer's "Browse stores" item.
 function renderCustStoresList(){
-  const stores = DB.businesses
+  const stores = DB.businesses.filter(b=>!isPersonal(b))
     .map(b=>({ biz:b, items: DB.items.filter(i=>i.businessId===b.id && isApprovedItem(i)) }))
     .filter(s=>s.items.length);
   document.getElementById('app').innerHTML = wrapShell('customer','custHome', `
@@ -11373,7 +11830,7 @@ const ITEM_NAME_GLYPHS = [
   [/shirt|t-shirt/,'👕'],[/dress/,'👗'],[/bag/,'👜'],[/shoe|slipper|sandal/,'👟'],[/soap|shampoo|lotion/,'🧴'],
 ];
 // Each placeholder tile glows in one of the theme's lights.
-// Art tiles for items without a photo (Worldives store look): a soft teal
+// Art tiles for items without a photo (store look): a soft teal
 // wash, a gold wash for every third item. The line icon sits on top.
 const ITEM_ART_TINTS = ['radial-gradient(120% 90% at 30% 20%, #F7EBCF, #FCF7EC)','radial-gradient(120% 90% at 30% 20%, #F3E3BE, #FBF5E8)','radial-gradient(120% 90% at 30% 20%, #FAF0D9, #FFFBF2)'];
 function itemArtHTML(item){
@@ -11418,13 +11875,13 @@ function deskPanelHTML(){
   let body = '';
   if(k==='cart'){
     const lines = cartLinesFromState();
-    const total = lines.reduce((a,l)=>a + effectivePrice(l.it)*l.qty, 0);
+    const total = lines.reduce((a,l)=>a + linePrice(l)*l.qty, 0);
     body = lines.length ? `<div class="rp-list">${lines.map(l=>`
       <div class="rp-row">
         <button class="rp-thumb" onclick="openItemDetail('${l.it.id}')" aria-label="Open ${t(l.it.name)}">${itemThumbHTML(l.it)}</button>
         <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${l.it.id}')">${t(l.it.name)}</button>
           ${Object.keys(l.opts).length?`<span class="rp-sub">${Object.entries(l.opts).map(([n,v])=>t(n)+' '+t(v)).join(', ')}</span>`:''}
-          <span class="rp-price">${money(effectivePrice(l.it)*l.qty)}</span></div>
+          <span class="rp-price">${money(linePrice(l)*l.qty)}</span></div>
         <div class="rp-qty"><button aria-label="One less" data-k="${t(l.key)}" onclick="changeQty(this.dataset.k,-1)">−</button><span>${l.qty}</span><button aria-label="One more" data-k="${t(l.key)}" onclick="changeQty(this.dataset.k,1)">+</button></div>
       </div>`).join('')}</div>
       <div class="rp-foot"><div class="rp-total"><span>Items total</span><strong>${money(total)}</strong></div>
@@ -11437,7 +11894,7 @@ function deskPanelHTML(){
     body = items.length ? `<div class="rp-list">${items.map(i=>`
       <div class="rp-row">
         <button class="rp-thumb" onclick="openItemDetail('${i.id}')" aria-label="Open ${t(i.name)}">${itemThumbHTML(i)}</button>
-        <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${i.id}')">${t(i.name)}</button><span class="rp-price">${money(effectivePrice(i))}</span></div>
+        <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${i.id}')">${t(i.name)}</button><span class="rp-price">${money(effectivePrice(i))}${likeDrop(i.id) ? ` <span class="drop-tag">was ${money(likeDrop(i.id).was)}</span>` : ''}</span></div>
         <button class="rp-x" aria-label="Remove from saved" onclick="toggleFavourite('${i.id}')">✕</button>
       </div>`).join('')}</div>` : `<div class="rp-empty">Nothing saved yet. Tap the heart on an item to save it.</div>`;
   } else if(k==='orders'){
@@ -11619,12 +12076,37 @@ function rentalRateSuffix(item){
 // they tapped is remembered (state.pendingFavItemId) and actually favourited
 // once they finish signing in or signing up - see resolvePendingIntent().
 function isFavourite(itemId){ return !!(state.favourites && state.favourites[itemId]); }
-function toggleFavourite(itemId){
+// Likes (the heart) are saved in item_likes with the price at the time, so a
+// price drop on a liked item shows in the bell and on Favourites (likeDrop()).
+let _likePrice = {};   // itemId -> price when liked
+async function loadLikes(){
+  if(!sb || !state.authed || !state.customerId) return;
+  const { data, error } = await sb.from('item_likes').select('item_id,price_at_like').eq('user_id', state.customerId);
+  if(error){ console.error('loadLikes:', error); return; }
+  state.favourites = {}; _likePrice = {};
+  (data||[]).forEach(r=>{ state.favourites[r.item_id] = true; if(r.price_at_like!=null) _likePrice[r.item_id] = Number(r.price_at_like); });
+}
+function likeDrop(itemId){
+  const it = DB.items.find(i=>i.id===itemId), was = _likePrice[itemId];
+  if(!it || was==null || !isFavourite(itemId) || it.listingType==='auction') return null;
+  const now = effectivePrice(it);
+  return now < was - 0.005 ? { was, now } : null;
+}
+async function toggleFavourite(itemId){
   if(sb && !state.authed){ state.pendingFavItemId = itemId; openSheet('signIn', {intent:'fav'}); return; }
   if(!state.favourites) state.favourites = {};
-  if(state.favourites[itemId]) delete state.favourites[itemId];
-  else state.favourites[itemId] = true;
+  const it = DB.items.find(i=>i.id===itemId);
+  const on = !state.favourites[itemId];
+  if(!DB.likeCounts) DB.likeCounts = {};
+  if(on){ state.favourites[itemId] = true; if(it) _likePrice[itemId] = effectivePrice(it); DB.likeCounts[itemId] = likeCount(itemId) + 1; }
+  else { delete state.favourites[itemId]; delete _likePrice[itemId]; DB.likeCounts[itemId] = Math.max(0, likeCount(itemId) - 1); }
   render();
+  if(on) toast("Saved. We'll tell you if the price drops");
+  if(!sb) return;
+  const { error } = on
+    ? await sb.from('item_likes').upsert({ user_id: state.customerId, item_id: itemId, price_at_like: it ? effectivePrice(it) : null })
+    : await sb.from('item_likes').delete().eq('user_id', state.customerId).eq('item_id', itemId);
+  if(error){ console.error('like save failed:', error); if(on) delete state.favourites[itemId]; else state.favourites[itemId] = true; DB.likeCounts[itemId] = Math.max(0, likeCount(itemId) + (on ? -1 : 1)); toast('Could not save. Try again','bad'); render(); }
 }
 // Line-art heart in currentColor (outline when not favourited, filled when it
 // is; .fav-btn.on turns it red) - matches ICON_HAMBURGER/ICON_BELL/ICON_SEARCH's style instead of an emoji.
@@ -11633,7 +12115,9 @@ function iconHeart(filled){
 }
 function favBtnHTML(itemId){
   const fav = isFavourite(itemId);
-  return `<button class="fav-btn${fav?' on':''}" aria-label="${fav?'Remove from favourites':'Add to favourites'}" onclick="event.stopPropagation(); toggleFavourite('${itemId}')" title="${fav?'Remove from favourites':'Add to favourites'}">${iconHeart(fav)}</button>`;
+  const n = likeCount(itemId);
+  const lbl = (fav?'Remove from favourites':'Add to favourites') + (n ? ` (${n} like${n===1?'':'s'})` : '');
+  return `<button class="fav-btn${fav?' on':''}${n?' has-n':''}" aria-label="${lbl}" onclick="event.stopPropagation(); toggleFavourite('${itemId}')" title="${lbl}">${iconHeart(fav)}${n ? `<span class="fav-n">${likeCountText(n)}</span>` : ''}</button>`;
 }
 // Auctions don't use "stock" (they're one-of-a-kind, sold via bidding), so only a
 // buy_now or rental listing can be out of stock - the exact number is never shown
@@ -11740,6 +12224,16 @@ function customerNotifications(){
     else if(o.status==='delivered') notifs.push({ id:o.id, icon:'✅', text:`Order ${idTag} delivered`, ts:o.createdAt });
     else if(o.paymentStatus==='paid'||o.paymentStatus==='settled') notifs.push({ id:o.id, icon:'💳', text:`Order ${idTag} payment confirmed`, ts:o.createdAt });
   });
+  Object.keys(state.favourites||{}).forEach(id=>{
+    const d = likeDrop(id); const it = d && DB.items.find(i=>i.id===id); if(!it || !isApprovedItem(it)) return;
+    notifs.push({ id:'drop_'+id+'_'+d.now, itemId:id, icon:'🏷️', text:`Price drop on “${escapeAttr(it.name)}”: ${money(d.was)} → ${money(d.now)}`, ts:Date.now() });
+  });
+  [..._cmt.values()].filter(c=>c.authorId===state.customerId).forEach(c=>{
+    const it = DB.items.find(i=>i.id===c.itemId); const nm = escapeAttr(it ? it.name : 'an item');
+    if(c.kind==='offer' && (c.offerStatus==='accepted' || c.offerStatus==='declined'))
+      notifs.push({ id:'cmt_'+c.id+'_'+c.offerStatus, itemId:c.itemId, icon: c.offerStatus==='accepted' ? '🤝' : '💬', text: c.offerStatus==='accepted' ? `Your offer of ${money(c.offerAmount)} on “${nm}” was accepted. Buy it at that price` : `Your offer on “${nm}” was declined`, ts:c.decidedAt||c.createdAt });
+    else if(c.reply) notifs.push({ id:'cmt_'+c.id+'_r', itemId:c.itemId, icon:'💬', text:`The seller answered you on “${nm}”`, ts:c.repliedAt||c.createdAt });
+  });
   return notifs.sort((a,b)=>b.ts-a.ts).slice(0,8);
 }
 // Closing the dropdown (any way - re-tapping the bell, tapping a
@@ -11760,10 +12254,10 @@ function toggleNotifDropdown(){
   render();
 }
 function toggleNotifClosedSection(){ state.notifClosedOpen = !state.notifClosedOpen; render(); }
-function openNotif(orderId){ closeNotifDropdown(); go('custOrders'); }
+function openNotif(orderId, itemId){ closeNotifDropdown(); if(itemId && DB.items.some(i=>i.id===itemId)) openItemDetail(itemId); else go('custOrders'); }
 function notifRowHTML(n){
   return `
-  <div class="notif-row" onclick="openNotif('${n.id}')">
+  <div class="notif-row" onclick="openNotif('${n.id}'${n.itemId ? `, '${n.itemId}'` : ''})">
     <span class="notif-ic">${n.icon}</span>
     <span class="notif-txt">${n.text}</span>
   </div>`;
@@ -12149,7 +12643,7 @@ document.addEventListener('scroll', closeDropdownsOnScroll, { passive:true, capt
 document.addEventListener('click', ()=>{ setTimeout(()=>{ _ddScrollY = openDropdown() ? pageScrollY() : null; }, 0); }, true);
 // Buy now / Auctions / Rentals as tabs along the bottom of the phone header
 // (they used to be a lone "Buy now ▾" menu under it).
-// Phone Home header slideshow (Worldives store style): on Buy now the
+// Phone Home header slideshow (store style): on Buy now the
 // header cycles through every Home picture (main header picture, the
 // Auctions and Rentals pictures) with a slow zoom and a cross-fade; gold
 // bars at the bottom of the photo fill while a picture is shown. Only when
@@ -12525,6 +13019,7 @@ function itemDetailRowsHTML(item){
   const rows = [];
   const add = (k,v)=>{ if(v!==undefined && v!==null && v!=='') rows.push([k,v]); };
   add('Type', isAuction ? 'Auction' : isRental ? 'Rental' : 'Buy now');
+  if(item.condition) add('Condition', conditionLabel(item.condition));
   add('Category', item.category==='Other' && item.categoryOtherName ? `${escapeAttr(item.categoryOtherName)} (Other)` : escapeAttr(item.category||'General'));
   Object.entries(itemOptions(item)).forEach(([n,vals])=>add(escapeAttr(n), vals.map(z=>escapeAttr(z)).join(' · ')));
   if(!isAuction && !isRental){
@@ -12634,6 +13129,9 @@ function renderCustItem(){
             <button class="ip-store" onclick="openFeedItem('${item.id}')">${biz?storeLogoHTML(biz, 22):''}${escapeAttr(biz?biz.name:'Store')}</button>
             ${biz && biz.rating!=null ? `<span class="rating-badge-static">⭐ ${Number(biz.rating).toFixed(1)}</span>` : ''}
             <span class="ip-type">${typeLbl}</span>
+            ${isPersonal(biz) ? `<span class="ip-type ip-personal">Personal seller</span>` : ''}
+            ${item.condition ? `<span class="ip-cond">${conditionLabel(item.condition)}</span>` : ''}
+            ${item.offersEnabled && (item.listingType||'buy_now')==='buy_now' ? `<span class="ip-cond ip-offers">Offers welcome</span>` : ''}
           </div>
           <h1 class="ip-name">${escapeAttr(item.name)}</h1>
           ${reviewSummaryChipHTML(item)}
@@ -12658,10 +13156,11 @@ function renderCustItem(){
           ${biz ? `
           <div class="ip-seller">
             ${storeLogoHTML(biz, 44)}
-            <div style="flex:1; min-width:0;"><strong>${escapeAttr(biz.name)}</strong><p class="muted" style="font-size:.86em;">${escapeAttr(bizIsland(biz))}${biz.category?` · ${escapeAttr(String(biz.category).split(',').slice(0,3).join(', '))}`:''}</p></div>
-            <button class="btn btn-outline btn-sm" onclick="openFeedItem('${item.id}')">Visit store</button>
+            <div style="flex:1; min-width:0;"><strong>${escapeAttr(biz.name)}</strong><p class="muted" style="font-size:.86em;">${escapeAttr(bizIsland(biz))}${isPersonal(biz) ? ' · Personal seller' : biz.category?` · ${escapeAttr(String(biz.category).split(',').slice(0,3).join(', '))}`:''}</p></div>
+            <button class="btn btn-outline btn-sm" onclick="openFeedItem('${item.id}')">${isPersonal(biz) ? 'Their items' : 'Visit store'}</button>
           </div>` : ''}
         </section>
+        ${itemCommentsHTML(item)}
       </div>
       ${related.length ? `
       <section class="ip-related">
@@ -12864,7 +13363,7 @@ function renderCustHome(){
       ${homeHeaderHTML()}
       ${heroSlidesHTML()}
       ${phoneHeroPhoto() ? `<div class="hero-scene hero-photo-space" aria-hidden="true"></div>` : HERO_SCENE_SVG}
-      <h1 class="hero-wordmark" aria-label="Maarukeytu.app by Worldives">Maarukeytu.app<span class="hw-by" aria-hidden="true">by Worldives</span></h1>
+      <h1 class="hero-wordmark">Maarukeytu.app</h1>
       ${homeSearchRowHTML('hero')}
       ${heroTabsHTML()}
     </div>
@@ -13008,7 +13507,7 @@ function deskBannerHTML(){
   return `
   <section class="desk-banner tone-${b.tone} ${photo?'has-photo':''}" aria-roledescription="carousel" onpointerenter="if(event.pointerType==='mouse') _deskBannerHold=true" onpointerleave="_deskBannerHold=false" ${photo?`style="--hero-img:url('${escapeAttr(photo)}')"`:''}>
     <div class="db-copy">
-      ${b.art==='scene' ? `<div class="db-brand" aria-hidden="true"><div class="db-word ${photo?'glass-word':''}">Maarukeytu.app</div><div class="db-by">by Worldives</div></div>` : ''}
+      ${b.art==='scene' ? `<div class="db-brand" aria-hidden="true"><div class="db-word ${photo?'glass-word':''}">Maarukeytu.app</div></div>` : ''}
       <h1>${b.title}</h1>
       <p>${b.text}</p>
       <button class="db-cta" onclick="${b.act}">${b.cta}</button>
@@ -13044,7 +13543,7 @@ function renderDeskHome(){
         ${featNow.length ? `<div class="desk-row desk-row-feat${featLoops(picks, deskFeatPerView())?' feat-loop':''}" id="deskFeatRow">${featLoopCardsHTML(picks, deskFeatPerView(), i=>topSellingCardHTML(i))}</div>` : `<div class="desk-row">${picks.map(i=>topSellingCardHTML(i)).join('')}</div>`}
       </section>` : ''}
       <section class="desk-promos">
-        <div class="desk-promo p-sell${siteImg('promo_sell')?' has-photo':''}" ${siteImg('promo_sell')?`style="--promo-img:url('${escapeAttr(siteImg('promo_sell'))}')"`:''}><div><h3>Sell on Maarukeytu</h3><p>Open a store for free and start selling across the islands. Customers pay you by bank transfer or Swipe.</p><button class="db-cta dark" onclick="enterRole('business')">Open a store</button></div><span class="dp-art">🏪</span></div>
+        <div class="desk-promo p-sell${siteImg('promo_sell')?' has-photo':''}" ${siteImg('promo_sell')?`style="--promo-img:url('${escapeAttr(siteImg('promo_sell'))}')"`:''}><div><h3>Sell on Maarukeytu</h3><p>Open a store for free and start selling across the islands. Customers pay you by bank transfer or Swipe.</p><button class="db-cta dark" onclick="enterRole('business')">Open a store</button> <button class="db-cta dark" onclick="startSellItem()">Sell one item</button></div><span class="dp-art">🏪</span></div>
         <div class="desk-promo p-ride${siteImg('promo_ride')?' has-photo':''}" ${siteImg('promo_ride')?`style="--promo-img:url('${escapeAttr(siteImg('promo_ride'))}')"`:''}><div><h3>Deliver on your island</h3><p>Pick your island, go online, and get jobs from stores on your island and near you.</p><button class="db-cta dark" onclick="enterRole('delivery')">Become a rider</button></div><span class="dp-art">🛵</span></div>
       </section>`}
       ${state.homeListingType==='rental' && !state.homeSearch && state.homeCategory==='All' ? `<section class="desk-sec" id="deskGrid">${rentalSectionsHTML(filtered)}</section>` : `
@@ -13073,7 +13572,7 @@ function siteFooterHTML(){
   <footer class="site-foot"><div class="site-wrap">
     <div class="sf-cols">
       <div><h4>Shop</h4><button onclick="deskListing('buy_now')">Buy now</button><button onclick="deskListing('auction')">Auctions</button><button onclick="deskListing('rental')">Rentals</button><button onclick="go('custStores')">All stores</button><button onclick="go('custFavourites')">Saved items</button></div>
-      <div><h4>Sell</h4><button onclick="enterRole('business')">Open a store</button><button onclick="enterRole('business')">List for free</button></div>
+      <div><h4>Sell</h4><button onclick="startSellItem()">Sell an item</button><button onclick="enterRole('business')">Open a store</button><button onclick="enterRole('business')">List for free</button></div>
       <div><h4>Deliver</h4><button onclick="enterRole('delivery')">Become a rider</button><button onclick="enterRole('delivery')">Jobs on your island</button></div>
       <div><h4>Your account</h4>${state.authed?`<button onclick="go('custOrders')">My orders</button>`:`<button onclick="openSheet('signIn')">Sign in or register</button>`}<button onclick="go('custCart')">Cart</button><button onclick="openSheet('custSettings')">Settings</button></div>
     </div>
@@ -13187,7 +13686,7 @@ function renderCustStore(){
   if(heroSlides.length) setTimeout(()=>{ restoreSfSlides(); ensureSfSlideTimer(); }, 0);
 }
 // The navy closing band at the end of Home and store pages (from the
-// Worldives store): "Can't find what you need?" with Live support and
+// reference store): "Can't find what you need?" with Live support and
 // Browse stores. A store page offers to contact that store instead.
 function helpBandHTML(biz){
   return `<section class="help-band">
@@ -13780,11 +14279,14 @@ function parseCartKey(k){
 function cartLinesFromState(){
   return Object.entries(state.cart||{}).map(([key,qty])=>{
     const { itemId, opts: raw } = parseCartKey(key); const it = DB.items.find(i=>i.id===itemId); if(!it) return null;
+    const offerId = raw['@offer']; delete raw['@offer'];   // a line bought at the buyer's accepted offer
+    const offer = offerId ? usableOffer(offerId, itemId) : null;
     const order = Object.keys(itemOptions(it)); const opts = {};   // in the item's own option order (Size, then Colour)
     [...order, ...Object.keys(raw).filter(k=>!order.includes(k))].forEach(k=>{ if(raw[k]) opts[k] = raw[k]; });
-    return { it, qty, opts, key, size: opts.Size||'' };
+    return { it, qty: offer ? Math.min(qty, 1) : qty, opts, key, size: opts.Size||'', offer, price: offer ? offer.offerAmount : effectivePrice(it) };
   }).filter(Boolean);
 }
+function linePrice(l){ return l.price!=null ? l.price : linePrice(l); }
 function cartQtyForItem(itemId){ return Object.entries(state.cart||{}).reduce((s,[k,q])=>s+(parseCartKey(k).itemId===itemId?q:0),0); }
 function pickedOptsFor(itemId){ return (state.pickedOpts||{})[itemId] || {}; }
 function missingOptions(item){ const chosen = pickedOptsFor(item.id); return Object.keys(itemOptions(item)).filter(n=>!chosen[n]); }
@@ -13879,6 +14381,7 @@ function changeQty(key, d){
   const max = item && item.stock!=null ? item.stock : Infinity;
   const others = cartQtyForItem(itemId) - (state.cart[key]||0);   // stock is shared by all option combinations
   state.cart[key] = Math.min(Math.max(0, max - others), Math.max(0,(state.cart[key]||0)+d));
+  if(parseCartKey(key).opts['@offer'] && state.cart[key] > 1){ state.cart[key] = 1; toast('An accepted offer is for one item'); }
   if(state.cart[key]===0) delete state.cart[key];
   render();
 }
@@ -13922,7 +14425,7 @@ function cartItemRowHTML(l){
       <div class="item-info">
         <h3>${l.it.name}</h3>
         ${Object.keys(l.opts||{}).length ? `<p class="cart-size">${Object.entries(l.opts).map(([k,v])=>`${escapeAttr(k)}: <strong>${escapeAttr(v)}</strong>`).join(' · ')}</p>` : ''}
-        <p class="muted" style="font-size:.85em;">${money(effectivePrice(l.it))} each</p>
+        <p class="muted" style="font-size:.85em;">${money(linePrice(l))} each${l.offer ? " · your accepted offer" : ""}</p>
         ${itemDeliveryNoteHTML(l.it)}
       </div>
       <div class="qty-ctrl"><button onclick="event.stopPropagation(); changeQty('${escapeAttr(l.key)}',-1)">−</button><strong>${l.qty}</strong><button ${atMax?'disabled style="opacity:.35;"':''} onclick="event.stopPropagation(); changeQty('${escapeAttr(l.key)}',1)">+</button></div>
@@ -13935,7 +14438,7 @@ function cartItemRowHTML(l){
 // no saved zone yet leaves the fee (and so the grand total) unknown rather
 // than guessing - same "+ delivery fee" treatment as the browse cards.
 function cartGroupTotals(lines){
-  const itemsTotal = lines.reduce((s,l)=>s+effectivePrice(l.it)*l.qty,0);
+  const itemsTotal = lines.reduce((s,l)=>s+linePrice(l)*l.qty,0);
   const extraFee = cartExtraFee(lines);
   if(!cartBuyerPaysFee(lines)) return { itemsTotal, fee:extraFee, feeKnown:true, grandTotal:itemsTotal+extraFee };
   const ownDefault = defaultAddress('own');
@@ -14080,7 +14583,7 @@ function refreshCheckoutCards(){
 // business id in every element id so several of these can be on screen at once.
 function storeCheckoutCardHTML(g){
   const biz = g.biz, lines = g.lines;
-  const itemsTotal = lines.reduce((s,l)=>s+effectivePrice(l.it)*l.qty,0);
+  const itemsTotal = lines.reduce((s,l)=>s+linePrice(l)*l.qty,0);
   const buyerPaysFee = cartBuyerPaysFee(lines);
   const extraFee = cartExtraFee(lines);
   const from = bizIsland(biz), dest = checkoutDestKey();
@@ -14094,7 +14597,7 @@ function storeCheckoutCardHTML(g){
   return `
   <div class="glass card" id="storeCard_${biz.id}" style="margin-bottom:16px;">
     <div class="row between" style="margin-bottom:8px; align-items:baseline;"><h3>${biz.name}</h3><span class="muted" style="font-size:.8em;">From ${from}</span></div>
-    ${lines.map(l=>`<div class="row between" style="margin-bottom:4px;"><span class="muted" style="font-size:.85em;">${l.qty}× ${l.it.name}</span><span style="font-size:.85em;">${money(effectivePrice(l.it)*l.qty)}</span></div>`).join('')}
+    ${lines.map(l=>`<div class="row between" style="margin-bottom:4px;"><span class="muted" style="font-size:.85em;">${l.qty}× ${l.it.name}</span><span style="font-size:.85em;">${money(linePrice(l)*l.qty)}</span></div>`).join('')}
     <div class="divider" style="margin:8px 0;"></div>
     ${routeText ? `<p class="route-note">⛴️ ${routeText}</p>` : ''}
     <div class="row between" style="font-size:.85em;"><span class="muted">Delivery</span><span id="ck_fee_${biz.id}">${zoneRoute ? (buyerPaysFee?money(shownFee):'Free') : route ? `Set by ${biz.name}` : '—'}</span></div>
@@ -14386,7 +14889,7 @@ function refreshCheckoutTotals(){
   const lines = cartCheckoutLines(allLines);
   const groups = groupCartLinesByBusiness(lines);
   for(const g of groups){
-    const itemsTotal = g.lines.reduce((s,l)=>s+effectivePrice(l.it)*l.qty,0);
+    const itemsTotal = g.lines.reduce((s,l)=>s+linePrice(l)*l.qty,0);
     const buyerPaysFee = cartBuyerPaysFee(g.lines);
     const extraFee = cartExtraFee(g.lines);
     const shownFee = buyerPaysFee ? zoneFee(_selectedZone) : 0;
@@ -14919,7 +15422,6 @@ function authArtHTML(){
     <div class="aa-words">
       <div class="aa-mark">${BRAND_MARK_SVG}</div>
       <div class="aa-name">Maarukeytu.app</div>
-      <div class="aa-by">by Worldives</div>
       <p class="aa-line">${sign ? 'Shops on every island, one account.' : 'Shops on every island, delivered by boat.'}</p>
     </div>
   </div>`;
@@ -14970,7 +15472,7 @@ async function signInWithIdentifierPassword(){
   // Captured now, before closeSheet() wipes state.sheetData - onAuthStateChange's
   // handlePostAuth() resumes this once sign-in (and any forced setupMobile step) finishes.
   const intent = state.sheetData && state.sheetData.intent;
-  if(intent==='business' || intent==='delivery') state.pendingIntent = intent;
+  if(intent==='business' || intent==='delivery' || intent==='sell') state.pendingIntent = intent;
   let email;
   if(identifier.includes('@')){
     email = identifier;
@@ -15169,7 +15671,7 @@ const POLICY_CONTENT = {
     <h3>Auctions</h3>
     <p>When an auction ends, the highest bid becomes an order. You'll choose a delivery zone and payment method to finish placing it, the same as any other order.</p>
     <h3>Item extensions</h3>
-    <p>Every store can list up to 50 items for free. A store can raise its limit with a one-time item extension paid to Maarukeytu by bank transfer: up to 100 items for MVR 100, up to 150 items for MVR 150, or up to 200 items for MVR 200. Ask for one through Live support; the new limit applies once the payment is confirmed. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
+    <p>Every store can list up to 50 items for free. Personal sellers (selling without a store) can list up to 5 items. A store can raise its limit with an item extension for 1, 2 or 3 months, paid once, up front, to Maarukeytu by bank transfer: up to 100 items for MVR 100 a month, up to 150 items for MVR 150 a month, or up to 200 items for MVR 200 a month. Ask for one through Live support; it starts once the payment is confirmed. When it ends, you can't add items until you renew. If it isn't renewed within 15 days, only the first 50 items you added stay listed; the rest are put on hold and hidden from customers, and one month later items still on hold are deleted permanently. Renewing before then brings them back. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
     <h3>Payment disputes</h3>
     <p>If a payment looks wrong, contact the store first. If it isn't resolved, contact Maarukeytu support (see Contact us below).</p>
   `},
@@ -15195,7 +15697,7 @@ const POLICY_CONTENT = {
     <h3>Escalation</h3>
     <p>If a store doesn't respond or you can't reach a fair resolution, contact Maarukeytu support and we'll review the order to help mediate.</p>
     <h3>Item extension refunds</h3>
-    <p>An item extension fee is refundable within 7 days of payment if you haven't yet listed more than 50 items; otherwise it is non-refundable.</p>
+    <p>An item extension is refundable within 7 days of payment if you haven't yet listed more than 50 items; otherwise it is non-refundable, including for months not yet used.</p>
   `}
 };
 function sheetPolicy(){
@@ -15282,6 +15784,7 @@ async function signOutCustomer(){
   if(fbAuth) await fbAuth.signOut();
   applySession(null);
   _screenHistory = [];
+  state.favourites = {}; _likePrice = {}; _cmt.clear(); _myCmtSig = '';
   state.role='customer'; state.activeBizId=null; state.activeDelId=null; state.drawerOpen=false;
   go('custHome');
   toast('Signed out');
@@ -15308,7 +15811,7 @@ async function placeStoreOrder(bizId){
   const entries = Object.entries(state.cart);
   const allCartLines = cartLinesFromState();
   const cartLines = cartCheckoutLines(allCartLines).filter(l=>l.it.businessId===bizId);
-  const lines = cartLines.map(l=>({itemId:l.it.id, name: optsLabel(l.opts) ? `${l.it.name} (${optsLabel(l.opts)})` : l.it.name, options: Object.keys(l.opts||{}).length ? l.opts : undefined, price:effectivePrice(l.it), qty:l.qty}));
+  const lines = cartLines.map(l=>({itemId:l.it.id, name: (optsLabel(l.opts) ? `${l.it.name} (${optsLabel(l.opts)})` : l.it.name) + (l.offer ? ' · accepted offer' : ''), options: Object.keys(l.opts||{}).length ? l.opts : undefined, price:linePrice(l), qty:l.qty, ...(l.offer ? { offerId: l.offer.id } : {})}));
   const itemsTotal = lines.reduce((s,l)=>s+l.price*l.qty,0);
   const name = val('c_name')||state.customerName; const phone = val('c_phone');
   if(!lines.length){ toast('No items to place for this store','bad'); return; }
@@ -15999,7 +16502,7 @@ const AUTH_WAIT_MS = 1500;   // how long startup waits for a saved sign-in befor
   // oninput - without this, the default state.fontSize never actually reaches the
   // page until the user drags the slider once.
   setFont(state.fontSize);
-  // Draw the opening screen (Maarukeytu.app by Worldives) straight away. Before, nothing was
+  // Draw the opening screen (Maarukeytu.app) straight away. Before, nothing was
   // drawn until every table had downloaded and the sign-in check finished, so
   // a slow connection showed an empty screen.
   render();

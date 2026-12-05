@@ -5358,7 +5358,7 @@ async function checkAndSettleAuction(auctionId){
   if(!a) return;
   if(a.status==='active' && Date.now()>=a.endTime){
     if(sb){
-      const { error } = await sb.from('auction_listings').update({ status:'ended' }).eq('id', a.id).eq('status','active');
+      const { error } = await sb.rpc('close_auction', { p_auction_id: a.id });
       if(error){ console.error('Failed to close auction:', error); }
     }
     a.status = 'ended';
@@ -5405,12 +5405,12 @@ async function settleAuctionWin(auction){
     createdAt: Date.now(), slipDataUrl:null
   };
   if(sb){
-    const dbRow = toDbRow('orders', order);
-    await encryptOrderRow(dbRow, order);
-    const { error } = await sb.from('orders').insert(dbRow);
-    if(error){ console.error('Failed to create winning order:', error); toast("You won the auction, but creating your order failed — contact the seller.",'bad'); return; }
-    const { error: settleErr } = await sb.from('auction_listings').update({ status:'settled', order_id: order.id }).eq('id', auction.id).eq('status','ended');
-    if(settleErr) console.error('Failed to mark auction settled:', settleErr);
+    // settle_auction_win() checks you're the winner, builds the order from the
+    // winning bid and marks the auction settled, all in one step.
+    const { data, error } = await sb.rpc('settle_auction_win', { p_auction_id: auction.id, p_order_id: order.id, p_customer_name: state.customerName||'', p_customer_email: state.customerEmail||null });
+    if(error || !data || !data.length){ console.error('Failed to create winning order:', error); toast("You won the auction, but creating your order failed. Contact the seller.",'bad'); return; }
+    const row = fromDbRow('orders', data[0]); await decryptOrderRow(row, data[0]);
+    Object.assign(order, row);
   }
   DB.orders.unshift(order);
   auction.status = 'settled'; auction.orderId = order.id;
@@ -8122,6 +8122,17 @@ function bankNeededCardHTML(who){
 // Gatekeepers: return true when the action can go ahead.
 function requireStoreBank(){ const b = currentBiz(); if(bizHasBank(b)) return true; toast('Add your bank account first','bad'); openSheet('bizSettings'); return false; }
 function requireRiderBank(){ const d = currentDel(); if(riderHasBank(d) || !sb) return true; toast('Add your bank account first','bad'); openSheet('delSettings'); return false; }
+// The server checks every new order against the live listing (orders_price_guard,
+// 2026-12-05_order_safety.sql); these are its refusals in plain words.
+function orderErrText(msg){
+  const m = msg||'';
+  return /price_changed/.test(m) ? 'A price has changed since you added it. Refresh and check your cart'
+    : /out_of_stock/.test(m) ? "The store doesn't have that many left. Lower the quantity and try again"
+    : /item_unavailable/.test(m) ? "One of these items isn't available any more. Remove it and try again"
+    : /offer_unavailable/.test(m) ? "That accepted offer can't be used any more"
+    : /order_total_mismatch/.test(m) ? "The order total doesn't add up. Refresh and try again"
+    : null;
+}
 function bankErrText(msg){ return /rider_wrong_island/.test(msg||'') ? 'This job is picked up on another island. You can only take jobs from stores on your island' : /rider_bank_required/.test(msg||'') ? 'Add your bank account in Settings before taking jobs' : /store_bank_required/.test(msg||'') ? 'Add your store bank account in Settings first' : msg; }
 
 
@@ -14808,7 +14819,7 @@ function cartLinesFromState(){
     return { it, qty: offer ? Math.min(qty, 1) : qty, opts, key, size: opts.Size||'', offer, price: offer ? offer.offerAmount : effectivePrice(it) };
   }).filter(Boolean);
 }
-function linePrice(l){ return l.price!=null ? l.price : linePrice(l); }
+function linePrice(l){ return l.price!=null ? l.price : effectivePrice(l.it); }
 function cartQtyForItem(itemId){ return Object.entries(state.cart||{}).reduce((s,[k,q])=>s+(parseCartKey(k).itemId===itemId?q:0),0); }
 function pickedOptsFor(itemId){ return (state.pickedOpts||{})[itemId] || {}; }
 function missingOptions(item){ const chosen = pickedOptsFor(item.id); return Object.keys(itemOptions(item)).filter(n=>!chosen[n]); }
@@ -15650,7 +15661,7 @@ async function submitRentItem(itemId){
     const dbRow = toDbRow('orders', order);
     await encryptOrderRow(dbRow, order);
     const { error } = await sb.from('orders').insert(dbRow);
-    if(error){ toast('Could not place rental order: '+error.message, 'bad'); return; }
+    if(error){ toast(orderErrText(error.message) || ('Could not place rental order: '+error.message), 'bad'); return; }
     // Stock lives on the items table, which is locked down to the owning
     // business via RLS - a renting customer can't upsert it directly, so the
     // decrement has to go through this SECURITY DEFINER RPC instead.
@@ -16401,7 +16412,8 @@ async function placeStoreOrder(bizId){
     if(error){
       const m = /checkout_blocked:?\s*([\w-]+)?/.exec(error.message||'');
       if(m){ const owed = (m[1] && DB.orders.find(x=>x.id===m[1])) || unpaidDeliveredOrder(); if(owed){ openSheet('unpaidBlock', owed.id); return; } toast("You haven't paid for a delivered order. Pay it before placing a new one",'bad'); return; }
-      toast('Could not place order: '+error.message, 'bad'); return;
+      const why = orderErrText(error.message);
+      toast(why || ('Could not place order: '+error.message), 'bad'); return;
     }
     if(DELIVERY_ON) await rememberDeliveryAddress(deliveryTarget);
   }

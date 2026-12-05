@@ -2533,6 +2533,7 @@
 .fav-btn.on .fav-n{color:var(--red);}
 .feat-panel .feat-grid .fav-btn.has-n{width:auto; min-width:24px; padding:0 6px 0 5px;}
 .feat-panel .feat-grid .fav-n{font-size:9px;}
+.ip-offers{background:rgba(227,181,82,.2); color:var(--on-gold, #2A1F0A);}
 .qa-private{margin-top:6px; font-size:.74em; color:var(--ink-600, #6b5a3a);}
 .drop-tag{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:rgba(31,140,84,.12); color:#17663f; font-size:.8em; font-weight:700; text-decoration:line-through;}
 .drop-card{margin-bottom:18px;}
@@ -4282,7 +4283,7 @@ async function decryptOrderRow(order, dbRow){
 
 function toDbRow(part, o){
   if(part==='businesses') return { id:o.id, owner_id:o.ownerId, name:o.name, owner_name:o.ownerName, phone:o.phone, account_number:o.accountNumber, account_name:o.accountName, tier:o.tier, join_date:new Date(o.joinDate).toISOString(), paid_at:o.paidAt?new Date(o.paidAt).toISOString():null, category:o.category, category_other_name:o.categoryOtherName||null, rating:o.rating!=null?o.rating:null, address:o.address||null, island:o.island||null, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, ...(o.storefront?{storefront:o.storefront}:{}), ...(o.logoUrl!==undefined?{logo_url:o.logoUrl||null}:{}), ...(o.kind==='personal'?{kind:'personal'}:{}) };
-  if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}), ...(o.condition!==undefined ? { condition: o.condition||null } : {}) };
+  if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}), ...(o.condition!==undefined ? { condition: o.condition||null } : {}), ...(o.offersEnabled!==undefined ? { offers_enabled: !!o.offersEnabled } : {}) };
   if(part==='delivery') return { id:o.id, user_id:o.userId, name:o.name, phone:o.phone, island:o.island||null, online:!!o.online, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, location_updated_at:o.locationUpdatedAt?new Date(o.locationUpdatedAt).toISOString():null };
   if(part==='orders') return { id:o.id, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone, items:o.items, items_total:o.itemsTotal, delivery_fee:o.deliveryFee, extra_delivery_fee:o.extraDeliveryFee||0, total:o.total, zone:o.zone, delivery_person_id:o.deliveryPersonId, delivery_person_name:o.deliveryPersonName, payment_method:o.paymentMethod, payment_status:o.paymentStatus, status:o.status, slip_url:o.slipDataUrl, created_at:new Date(o.createdAt).toISOString(), delivery_type:o.deliveryType||'zone', delivery_partner_payout:o.deliveryPartnerPayout!=null?o.deliveryPartnerPayout:null, payout_status:o.payoutStatus||null, delivery_target_type:o.deliveryTargetType||'person', receiver_name:o.receiverName||null, receiver_phone:o.receiverPhone||null, receiver_address:o.receiverAddress||null, boat_departure_at:o.boatDepartureAt?new Date(o.boatDepartureAt).toISOString():null, rental_item_id:o.rentalItemId||null, rental_days:o.rentalDays||null, rental_fulfillment:o.rentalFulfillment||null, pickup_location:o.pickupLocation||null, needs_delivery_partner:!!o.needsDeliveryPartner, rental_payout_timing:o.rentalPayoutTiming||null, rental_fee_amount:o.rentalFeeAmount||null, rental_fee_timing:o.rentalFeeTiming||null, rental_returned_at:o.rentalReturnedAt?new Date(o.rentalReturnedAt).toISOString():null, rental_return_fee_status:o.rentalReturnFeeStatus||null, origin_island:o.originIsland||null, dest_island:o.destIsland||null, route:o.route||null };
   if(part==='proRequests') return { id:o.id, business_id:o.businessId, payment_method:o.paymentMethod, status:o.status, amount:o.amount, slip_url:o.slipDataUrl, swipe_reference:o.swipeReference, swipe_payment_link:o.swipePaymentLink, created_at:new Date(o.createdAt).toISOString(), resolved_at:o.resolvedAt?new Date(o.resolvedAt).toISOString():null, resolved_by:o.resolvedBy||null };
@@ -4294,7 +4295,7 @@ function toDbRow(part, o){
 }
 function fromDbRow(part, r){
   if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||'store' };
-  if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null) };
+  if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null), offersEnabled: !('offers_enabled' in r) ? undefined : !!r.offers_enabled };
   if(part==='delivery') return { id:r.id, userId:r.user_id, name:r.name, phone:r.phone, island:r.island||null, online:!!r.online, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, locationUpdatedAt:r.location_updated_at?new Date(r.location_updated_at).getTime():null };
   if(part==='orders') return { id:r.id, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone, items:r.items, itemsTotal:Number(r.items_total), deliveryFee:Number(r.delivery_fee), extraDeliveryFee:Number(r.extra_delivery_fee||0), total:Number(r.total), zone:r.zone, deliveryPersonId:r.delivery_person_id, deliveryPersonName:r.delivery_person_name, paymentMethod:r.payment_method, paymentStatus:r.payment_status, status:r.status, slipDataUrl:r.slip_url, createdAt:new Date(r.created_at).getTime(), deliveryType:r.delivery_type||'zone', deliveryPartnerPayout:r.delivery_partner_payout!=null?Number(r.delivery_partner_payout):Number(r.delivery_fee), payoutStatus:r.payout_status||null, deliveryTargetType:r.delivery_target_type||'person', receiverName:r.receiver_name||null, receiverPhone:r.receiver_phone||null, receiverAddress:r.receiver_address||null, boatDepartureAt:r.boat_departure_at?new Date(r.boat_departure_at).getTime():null, rentalItemId:r.rental_item_id||null, rentalDays:r.rental_days||null, rentalFulfillment:r.rental_fulfillment||null, pickupLocation:r.pickup_location||null, needsDeliveryPartner:!!r.needs_delivery_partner, rentalPayoutTiming:r.rental_payout_timing||null, readyForPickup:!!r.ready_for_pickup, selfDelivery:!!r.self_delivery, handoffPhotoUrl:r.handoff_photo_url||null, rentalFeeAmount:r.rental_fee_amount!=null?Number(r.rental_fee_amount):null, rentalFeeTiming:r.rental_fee_timing||null, rentalReturnedAt:r.rental_returned_at?new Date(r.rental_returned_at).getTime():null, rentalReturnFeeStatus:r.rental_return_fee_status||null, pendingRiderId:r.pending_rider_id||null, discountAmount:Number(r.discount_amount||0), slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null,
     swipeReference:r.swipe_reference||null, swipePaymentLink:r.swipe_payment_link||null, paidAt:r.paid_at?new Date(r.paid_at).getTime():null,
@@ -4423,7 +4424,7 @@ async function selectAll(table, orderCol = 'id', opts = {}){
 // Items without their photo fingerprints (photo_prints / photo_hashes): only
 // a store owner's duplicate-photo checks use those, and they were a fifth of
 // the download. loadBizPrints() fetches them for the owner's own store.
-const ITEM_COLS = 'id,business_id,name,price,stock,category,category_other_name,image_url,listing_type,free_delivery,extra_delivery_fee,discount_percent,rental_deposit,rental_fulfillment,pickup_location,rental_availability,available_from,description,rental_rate_period,approval_status,approval_note,submitted_at,featured_until,featured_source,options,images,paused,condition';
+const ITEM_COLS = 'id,business_id,name,price,stock,category,category_other_name,image_url,listing_type,free_delivery,extra_delivery_fee,discount_percent,rental_deposit,rental_fulfillment,pickup_location,rental_availability,available_from,description,rental_rate_period,approval_status,approval_note,submitted_at,featured_until,featured_source,options,images,paused,condition,offers_enabled';
 function selectItems(){ return selectAll('items', 'id', { cols: ITEM_COLS, pages: 3 }); }
 async function loadBizPrints(bizId){
   if(!sb) return;
@@ -7830,12 +7831,12 @@ function itemCommentsHTML(item){
   const seller = isMyItemBiz(item.businessId);
   // Offers are private: only the buyer who made one and the seller see it.
   const list = itemComments(item.id).filter(c=>c.kind!=='offer' || seller || (state.authed && c.authorId===state.customerId));
-  const canOffer = (item.listingType||'buy_now')==='buy_now' && !isOutOfStock(item) && !seller;
+  const canOffer = (item.listingType||'buy_now')==='buy_now' && !!item.offersEnabled && !isOutOfStock(item) && !seller;
   const myPending = state.authed ? list.find(c=>c.kind==='offer' && c.authorId===state.customerId && c.offerStatus==='pending') : null;
   const acc = state.authed ? myAcceptedOffer(item.id) : null;
   const shown = state.cmtShowAll===item.id ? list : list.slice(0,5);
   return `<section class="ip-card ip-qa" id="ipQA">
-    <div class="row between" style="gap:10px; align-items:baseline;"><h2>Questions and offers</h2>${list.length?`<span class="muted" style="font-size:.84em;">${list.length}</span>`:''}</div>
+    <div class="row between" style="gap:10px; align-items:baseline;"><h2>${canOffer || seller || list.some(c=>c.kind==='offer') ? 'Questions and offers' : 'Questions'}</h2>${list.length?`<span class="muted" style="font-size:.84em;">${list.length}</span>`:''}</div>
     ${acc ? `<div class="qa-accepted"><p><strong>The seller accepted your offer of ${money(acc.offerAmount)}.</strong> You can buy one at that price.</p><button class="btn btn-primary btn-sm" onclick="buyAtOffer('${acc.id}')">Buy at ${money(acc.offerAmount)}</button></div>` : ''}
     ${seller ? `<p class="muted" style="font-size:.86em;">This is your item. Answer questions and offers below.</p>` : `
     <div class="qa-ask field">
@@ -7856,6 +7857,7 @@ function cmtErrText(e){
   if(/too_many_comments/.test(m)) return 'Too many messages in an hour. Try again later';
   if(/item_not_listed/.test(m)) return 'This item is no longer listed';
   if(/offers_buy_now_only/.test(m)) return 'Offers are only for Buy now items';
+  if(/offers_off/.test(m)) return "The seller isn't taking offers on this item";
   if(/not_seller/.test(m)) return 'Only the seller can do that';
   return 'Could not send: ' + m;
 }
@@ -7893,6 +7895,7 @@ function sheetMakeOffer(){
 }
 async function submitOffer(itemId){
   const item = DB.items.find(i=>i.id===itemId); if(!item) return;
+  if(!item.offersEnabled){ toast("The seller isn't taking offers on this item", 'bad'); return; }
   const amt = Math.round(Number(val('of_amt'))*100)/100;
   if(!amt || amt <= 0){ toast('Enter your offer', 'bad'); return; }
   if(amt >= effectivePrice(item)){ toast(`An offer has to be below ${money(effectivePrice(item))}`, 'bad'); return; }
@@ -8383,7 +8386,8 @@ function sheetBulkEdit(){
   <div class="field"><label for="be_stock">Stock quantity${buyNow<items.length?` (${buyNow} Buy now item${buyNow===1?'':'s'})`:''}</label><input id="be_stock" type="number" min="0" inputmode="numeric" placeholder="Keep current"></div>
   <div class="field"><label for="be_disc">Discount %</label><input id="be_disc" type="number" min="0" max="90" inputmode="numeric" placeholder="Keep current (0 removes it)"></div>
   <div class="field"><label for="be_price">Change price by %</label><input id="be_price" type="number" min="-90" max="500" inputmode="decimal" placeholder="e.g. 10 for +10%, -10 for -10%"></div>
-  <div class="field">${chkRowHTML('be_free', false, 'Free delivery for buyer')}<p class="muted" style="font-size:.78em; margin-top:4px;">Tick to turn free delivery on for all of them.</p></div>` : ''}
+  <div class="field">${chkRowHTML('be_free', false, 'Free delivery for buyer')}<p class="muted" style="font-size:.78em; margin-top:4px;">Tick to turn free delivery on for all of them.</p></div>
+  <div class="field"><label for="be_offers">Price offers</label><select id="be_offers"><option value="">Keep current</option><option value="on">Accept offers</option><option value="off">Don't accept offers</option></select></div>` : ''}
   <div class="row" style="gap:8px; margin-top:6px;">
     ${buyNow ? `<button class="btn btn-ghost" style="flex:1;" onclick="bulkEditApply(true)">Mark out of stock</button>` : ''}
     <button class="btn btn-primary" style="flex:2;" onclick="bulkEditApply(false)">Apply changes</button>
@@ -8393,6 +8397,7 @@ async function bulkEditApply(outOfStock){
   const ids = selectedBizIds(); const items = DB.items.filter(i=>ids.includes(i.id));
   const cat = val('be_cat'), stockV = val('be_stock'), discV = val('be_disc'), priceV = val('be_price');
   const freeEl = document.getElementById('be_free');
+  const offersV = val('be_offers');
   const before = items.map(i=>({...i}));
   for(const i of items){
     if(cat){ i.category = cat; if(cat!=='Other') i.categoryOtherName = ''; }
@@ -8402,6 +8407,7 @@ async function bulkEditApply(outOfStock){
     if(discV!=='' && discV!=null){ const d = Math.min(90, Math.max(0, Number(discV))); if(isFinite(d)) i.discountPercent = d; }
     if(priceV!=='' && priceV!=null){ const pct = Number(priceV); if(isFinite(pct) && pct>-90 && pct<=500) i.price = Math.max(0.01, Math.round(i.price*(1+pct/100)*100)/100); }
     if(freeEl && freeEl.checked) i.freeDelivery = true;
+    if(offersV) i.offersEnabled = offersV==='on';
   }
   if(await saveDB('items', items) === false){ before.forEach(b=>{ const k = DB.items.findIndex(i=>i.id===b.id); if(k>=0) DB.items[k] = b; }); render(); return; }
   closeSheet(); toast(outOfStock ? `${items.length} marked out of stock` : `${items.length} listing${items.length===1?'':'s'} updated`); render();
@@ -8886,6 +8892,10 @@ function sheetAddItem(){
       <p class="muted" style="font-size:.78em; margin-bottom:10px;">Shown in its own "Available soon" section instead of "Available for rent" — renters can still open it and send a booking request for that date, which you can accept or decline.</p>
     </div>
   </div>
+  <div class="field" id="offersField">
+    ${chkRowHTML('i_offers', personal, 'Accept price offers')}
+    <p class="muted" style="font-size:.78em; margin-top:6px;">Buyers can send you a private offer below your price. If you accept, that buyer can buy one at their price. Buy now items only.</p>
+  </div>
   <div class="field" id="freeDeliveryField">
     ${chkRowHTML('i_free_delivery', true, 'Free delivery for buyer')}
     <p class="muted" style="font-size:.78em; margin-top:6px;">The buyer still picks a delivery zone at checkout — this just decides whether that zone's flat fee is added to what they pay, or covered by you.</p>
@@ -8913,6 +8923,7 @@ function setAddItemListingType(type){
   // Rentals never use the delivery-partner zone fee, so "free delivery for
   // buyer" (which only ever waives that fee) is meaningless for them.
   document.getElementById('freeDeliveryField').classList.toggle('hidden', type==='rental');
+  const of = document.getElementById('offersField'); if(of) of.classList.toggle('hidden', type!=='buy_now');
   document.getElementById('extraFeeNoteNormal').style.display = type==='rental' ? 'none' : '';
   document.getElementById('extraFeeNoteRental').style.display = type==='rental' ? '' : 'none';
 }
@@ -8954,6 +8965,8 @@ async function submitAddItem(){
   const cond = val('i_cond');
   if(isPersonal(biz) && !cond){ toast('Pick the condition of your item','bad'); return; }
   const listingType = val('i_listing_type') || 'buy_now';
+  const offersEl = document.getElementById('i_offers');
+  const offersOn = listingType==='buy_now' && !!(offersEl && offersEl.checked);
   let price, stock, startingPrice, bidIncrement, days, discountPercent=0, rentalDeposit=0, rentalRatePeriod='day', rentalFulfillment='pickup', pickupLocation='', rentalAvailability='now', availableFrom='';
   if(listingType==='auction'){
     startingPrice = Number(val('i_start_price'));
@@ -8999,13 +9012,14 @@ async function submitAddItem(){
   if(replacing){
     const before = { ...replacing };
     if(cond) replacing.condition = cond;
+    if(offersOn || replacing.offersEnabled) replacing.offersEnabled = offersOn;
     Object.assign(replacing, { name, price, stock, category:cat, categoryOtherName:catOtherName, listingType, freeDelivery, extraDeliveryFee, discountPercent, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, options: readOptionsEditor('i') });
     if(images.length){ replacing.images = images; replacing.imageUrl = imageUrl; replacing.photoPrints = prints.slice(0, images.length); replacing.photoHashes = hashes.slice(0, images.length); }
     if(await saveDB('items', [replacing]) === false){ Object.assign(replacing, before); render(); return; }
     _dupReplaceId = null; _itemPhotoFile = null;
     closeSheet(); toast(`Replaced “${replacing.name}”`); render(); return;
   }
-  const item = {id:uid('it'), images, photoPrints: prints.slice(0, images.length), photoHashes: hashes.slice(0, images.length), businessId:biz.id, name, price, stock, category:cat, categoryOtherName:catOtherName, imageUrl, listingType, freeDelivery, extraDeliveryFee, discountPercent, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, approvalStatus: sb ? 'pending' : 'approved', submittedAt: Date.now(), options: readOptionsEditor('i'), ...(cond ? { condition: cond } : {})};
+  const item = {id:uid('it'), images, photoPrints: prints.slice(0, images.length), photoHashes: hashes.slice(0, images.length), businessId:biz.id, name, price, stock, category:cat, categoryOtherName:catOtherName, imageUrl, listingType, freeDelivery, extraDeliveryFee, discountPercent, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, approvalStatus: sb ? 'pending' : 'approved', submittedAt: Date.now(), options: readOptionsEditor('i'), ...(cond ? { condition: cond } : {}), ...(offersOn ? { offersEnabled: true } : {})};
   DB.items.push(item);
   if(await saveDB('items', [item]) === false){ DB.items = DB.items.filter(i=>i.id!==item.id); render(); return; }
   if(catOtherName) await submitCategoryRequest(biz, catOtherName);
@@ -9581,6 +9595,11 @@ function sheetEditItem(){
     <div class="field"><label>Available from</label><input type="date" id="e_available_from" min="${todayISODate()}" value="${item.availableFrom||''}"></div>
     <p class="muted" style="font-size:.78em; margin-bottom:10px;">Shown in its own "Available soon" section instead of "Available for rent" — renters can still open it and send a booking request for that date.</p>
   </div>` : ''}
+  ${!isAuction && !isRental ? `
+  <div class="field">
+    ${chkRowHTML('e_offers', !!item.offersEnabled, 'Accept price offers')}
+    <p class="muted" style="font-size:.78em; margin-top:6px;">Buyers can send you a private offer below your price. Offers already waiting can still be answered if you switch this off.</p>
+  </div>` : ''}
   ${!isRental? `
   <div class="field">
     ${chkRowHTML('e_free_delivery', item.freeDelivery!==false, 'Free delivery for buyer')}
@@ -9651,6 +9670,8 @@ async function submitEditItem(itemId){
   }
   const freeDeliveryEl = document.getElementById('e_free_delivery');
   if(freeDeliveryEl) item.freeDelivery = freeDeliveryEl.checked;
+  const offersEl = document.getElementById('e_offers');
+  if(offersEl && (offersEl.checked || item.offersEnabled)) item.offersEnabled = offersEl.checked;
   item.extraDeliveryFee = Math.max(0, Number(val('e_extra_fee')||0));
   if(_photoSlots.some(ph=>ph.file)) toast('Saving photos…');
   const hashesE = await slotHashes(item);
@@ -13030,6 +13051,7 @@ function renderCustItem(){
             <span class="ip-type">${typeLbl}</span>
             ${isPersonal(biz) ? `<span class="ip-type ip-personal">Personal seller</span>` : ''}
             ${item.condition ? `<span class="ip-cond">${conditionLabel(item.condition)}</span>` : ''}
+            ${item.offersEnabled && (item.listingType||'buy_now')==='buy_now' ? `<span class="ip-cond ip-offers">Offers welcome</span>` : ''}
           </div>
           <h1 class="ip-name">${escapeAttr(item.name)}</h1>
           ${reviewSummaryChipHTML(item)}

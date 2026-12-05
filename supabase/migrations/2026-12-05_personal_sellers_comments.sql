@@ -175,3 +175,23 @@ as $$
   select l.item_id, count(*) from item_likes l group by l.item_id;
 $$;
 grant execute on function public.item_like_counts() to anon, authenticated;
+
+-- 7. Offers only where the seller allows them (2026-12-05, the owner's ask):
+--    each item has an "Accept price offers" switch (off by default).
+alter table items add column if not exists offers_enabled boolean not null default false;
+create or replace function public.item_comment_offer_allowed()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+begin
+  if new.kind = 'offer' and not exists (select 1 from items i where i.id = new.item_id and i.offers_enabled) then
+    raise exception 'offers_off';
+  end if;
+  return new;
+end $$;
+drop trigger if exists item_comment_offer_allowed on item_comments;
+create trigger item_comment_offer_allowed before insert on item_comments for each row execute function public.item_comment_offer_allowed();
+-- An offer still waiting when the seller switches offers off can still be
+-- answered by the seller; new ones are refused.

@@ -4756,13 +4756,25 @@ function contactHTML(phone, who){
 // the store bears all of it. Keep in sync with swipe-order-webhook and
 // approve_order_payment (2026-12-04_platform_fee_1pct.sql).
 const PLATFORM_FEE_RATE = 0.01;
+// Auction wins pay 5% (2026-12-05, the owner's ask); Buy now and rentals 1%.
+// Keep in sync with platform_fee_rate() (2026-12-05_auction_fee_5pct.sql) and swipe-order-webhook.
+const AUCTION_FEE_RATE = 0.05;
 const SWIPE_FEES = { swipeRate: 0.01 };
 const round2 = n => Math.round(n*100)/100;
-function platformFeeFor(total, swipeFee=0){ return round2(Math.min(round2((Number(total)||0)*PLATFORM_FEE_RATE), Math.max(0, (Number(total)||0) - (Number(swipeFee)||0)))); }
+function isAuctionOrder(o){ return !!o && (DB.auctions||[]).some(a=>a.orderId===o.id); }
+function feeRateFor(o){ return isAuctionOrder(o) ? AUCTION_FEE_RATE : PLATFORM_FEE_RATE; }
+// The % shown next to a fee: worked out from what was recorded (older orders
+// kept the rate they were paid at), else the order's rate.
+function feePctOf(o, due){
+  const total = Number(o && o.total)||0;
+  const pct = due!=null && total>0 ? Math.round(due/total*1000)/10 : feeRateFor(o)*100;
+  return (Number.isInteger(pct) ? pct : pct.toFixed(1)) + '%';
+}
+function platformFeeFor(total, swipeFee=0, rate=PLATFORM_FEE_RATE){ return round2(Math.min(round2((Number(total)||0)*rate), Math.max(0, (Number(total)||0) - (Number(swipeFee)||0)))); }
 function swipeFeeBreakdown(o){
   const total = Number(o.total)||0;
   const swipeFee = o.swipeFee!=null ? o.swipeFee : round2(total*SWIPE_FEES.swipeRate);
-  const platformFee = o.platformFee!=null ? o.platformFee : platformFeeFor(total, swipeFee);
+  const platformFee = o.platformFee!=null ? o.platformFee : platformFeeFor(total, swipeFee, feeRateFor(o));
   const due = o.platformFeeDue!=null ? o.platformFeeDue : platformFee;
   return { total, swipeFee, platformFee, due, keep: round2(total - swipeFee - due) };
 }
@@ -4825,11 +4837,11 @@ function orderApprovalHTML(o){
 }
 function transferFeeRowsHTML(o){
   const total = Number(o.total)||0;
-  const due = o.platformFeeDue!=null ? o.platformFeeDue : platformFeeFor(total);
+  const due = o.platformFeeDue!=null ? o.platformFeeDue : platformFeeFor(total, 0, feeRateFor(o));
   return `
   <div class="glass card tight fee-card" style="margin-top:10px;">
     <div class="row between"><span class="muted">Customer paid ${o.paymentMethod==='cash_on_pickup' ? 'in cash' : 'by transfer'}</span><span>${money(total)}</span></div>
-    <div class="row between"><span class="muted">Maarukeytu fee (1%)</span><span>−${money(due)}</span></div>
+    <div class="row between"><span class="muted">Maarukeytu fee (${feePctOf(o, due)})</span><span>−${money(due)}</span></div>
     <div class="divider" style="margin:8px 0;"></div>
     <div class="row between"><strong>You keep</strong><strong>${money(round2(total-due))}</strong></div>
     <p class="muted" style="font-size:.8em; margin-top:6px;">${o.feeSettledAt ? 'Maarukeytu fee settled ✓' : `You owe Maarukeytu ${money(due)} for this order.`}</p>
@@ -4905,7 +4917,7 @@ function sheetConnectSwipe(){
     <div class="lbl">In Swipe, set your webhook URL to</div>
     <div class="val" style="font-size:.86em; font-weight:700; word-break:break-all;"><span class="copy-num" onclick="copyText('${hook}')">${hook}</span></div>
   </div>
-  <p class="muted" style="font-size:.82em; margin-bottom:14px;">Maarukeytu keeps 1% of each paid order, and Swipe takes its own 1% charge from each payment, so you keep 98%.</p>
+  <p class="muted" style="font-size:.82em; margin-bottom:14px;">Maarukeytu keeps 1% of each paid order (5% on auction wins), and Swipe takes its own 1% charge from each payment, so you keep 98% (94% on auction wins).</p>
   <button class="btn btn-primary" onclick="saveSwipeAccount()">Save Swipe details</button>`;
 }
 function copyText(s){
@@ -4918,7 +4930,7 @@ function swipeFeeRowsHTML(o){
   <div class="glass card tight fee-card" style="margin-top:10px;">
     <div class="row between"><span class="muted">Customer paid</span><span>${money(f.total)}</span></div>
     <div class="row between"><span class="muted">Swipe charge (1%, taken by Swipe)</span><span>−${money(f.swipeFee)}</span></div>
-    <div class="row between"><span class="muted">Maarukeytu fee (1%)</span><span>−${money(f.due)}</span></div>
+    <div class="row between"><span class="muted">Maarukeytu fee (${feePctOf(o, f.due)})</span><span>−${money(f.due)}</span></div>
     <div class="divider" style="margin:8px 0;"></div>
     <div class="row between"><strong>You keep</strong><strong>${money(f.keep)}</strong></div>
     <p class="muted" style="font-size:.8em; margin-top:6px;">${o.feeSettledAt ? 'Maarukeytu fee settled ✓' : `You owe Maarukeytu ${money(f.due)} for this order.`}</p>
@@ -6263,7 +6275,7 @@ function adminHomeTab(){
       <h2 id="admMonthH">This month</h2>
       <div class="adm-kpis">
         ${kpi(money(sales),'Sales through the app',`${paidMonth.length} paid order${paidMonth.length===1?'':'s'}`,'orders')}
-        ${kpi(money(feesMonth),'Maarukeytu fees earned','1% of paid orders','fees')}
+        ${kpi(money(feesMonth),'Maarukeytu fees earned','1% of orders, 5% of auction wins','fees')}
         ${kpi(money(feesOwed),'Fees not yet received',feesOwed>0?'Owed by stores':'Nothing owed','fees')}
         ${kpi(ordersMonth,'Orders placed',`${buyers} buyer${buyers===1?'':'s'} in total`,'orders')}
         ${kpi(stores,'Stores',`${sellers} personal seller${sellers===1?'':'s'}`,'businesses')}
@@ -6641,7 +6653,7 @@ function billDocHTML(b){
       <div><span>Issued</span><strong>${new Date(b.issuedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</strong></div>
       <div><span>Due</span><strong>${billDue(b)}</strong></div>
     </div>
-    <table class="bd-table"><thead><tr><th>Order</th><th>Paid</th><th class="r">Order total</th><th class="r">Fee (1%)</th></tr></thead><tbody>
+    <table class="bd-table"><thead><tr><th>Order</th><th>Paid</th><th class="r">Order total</th><th class="r">Fee</th></tr></thead><tbody>
       ${lines.map(l=>`<tr><td>#${t(l.id.slice(-5).toUpperCase())}</td><td>${l.date}</td><td class="r">${l.total!=null?money(l.total):''}</td><td class="r">${l.fee!=null?money(l.fee):''}</td></tr>`).join('')}
     </tbody><tfoot>
       <tr><td colspan="2">${b.orderCount} paid order${b.orderCount===1?'':'s'}</td><td class="r">${money(b.salesTotal)}</td><td class="r"></td></tr>
@@ -6649,7 +6661,7 @@ function billDocHTML(b){
     </tfoot></table>
     <div class="bd-pay">${b.status==='paid' ? `<strong>Paid${b.paidAt?' on '+new Date(b.paidAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}. Thank you.</strong>` :
       String(st.bankAccountNumber||'').trim() ? `<span>Pay by bank transfer to</span><strong>${t(st.bankAccountName||'Maarukeytu')} · ${t(st.bankAccountNumber)}</strong><span>Use <b>${t(b.number)}</b> as the reference.</span>` : `<span>Ask Live support how to pay this bill.</span>`}</div>
-    <p class="bd-note">Customers paid your store directly by Swipe or bank transfer. Maarukeytu's fee is 1% of each paid order; Swipe's own 1% charge was taken by Swipe.</p>
+    <p class="bd-note">Customers paid your store directly by Swipe or bank transfer. Maarukeytu's fee is 1% of each paid order and 5% of each auction win; Swipe's own 1% charge was taken by Swipe.</p>
   </div>`;
 }
 function sheetStoreBill(){
@@ -8589,12 +8601,12 @@ function renderBizHome(biz,t){
           <div class="row between"><span class="muted">Status</span><span class="status-pill ok">Connected</span></div>
           <div class="divider"></div>
           <div class="row between"><span class="muted">Fees due to Maarukeytu</span><strong>${money(feesDue)}</strong></div>
-          <p class="muted" style="font-size:.8em; margin-top:10px;">Customers pay you by bank transfer or Swipe. Maarukeytu keeps 1% of each paid order and Swipe takes its own 1%, so you keep 98% (99% on bank transfers). You get one bill for Maarukeytu's fee each month.</p>
+          <p class="muted" style="font-size:.8em; margin-top:10px;">Customers pay you by bank transfer or Swipe. Maarukeytu keeps 1% of each paid order (5% on auction wins) and Swipe takes its own 1%, so you keep 98% (99% on bank transfers). You get one bill for Maarukeytu's fee each month.</p>
         </div>` : `
         <div class="card ${bizHasBankAccount(biz)?'notice-info':'notice-warn'}">
           <h3>${bizHasBankAccount(biz) ? 'Taking orders by bank transfer' : 'Add your bank account to take orders'}</h3>
           <p style="font-size:.88em; margin-top:4px;">${bizHasBankAccount(biz)
-            ? 'Customers transfer to your account below and upload the slip; you check it and approve. Maarukeytu keeps 1% of each paid order, billed once a month. Connect Swipe too if you want customers to be able to pay in the Swipe app.'
+            ? 'Customers transfer to your account below and upload the slip; you check it and approve. Maarukeytu keeps 1% of each paid order (5% on auction wins), billed once a month. Connect Swipe too if you want customers to be able to pay in the Swipe app.'
             : 'Customers can order once you add a bank account (Settings) or connect Swipe.'}</p>
           ${feesDue>0 ? `<div class="row between" style="margin-top:10px;"><span class="muted">Fees due to Maarukeytu</span><strong>${money(feesDue)}</strong></div>` : ''}
           <div class="row" style="gap:8px; margin-top:12px; flex-wrap:wrap;">
@@ -16111,7 +16123,7 @@ const POLICY_CONTENT = {
     <h3>Auctions</h3>
     <p>When an auction ends, the highest bid becomes an order. You'll choose a delivery zone and payment method to finish placing it, the same as any other order.</p>
     <h3>Item extensions</h3>
-    <p>Maarukeytu's fee is 1% of every paid order (Buy now, rentals and auction wins), however the customer pays: Swipe, bank transfer or cash. Swipe's own 1% charge is separate and taken by Swipe. The fees are billed to the store once a month.</p>
+    <p>Maarukeytu's fee is 1% of every paid Buy now or rental order and 5% of every auction win, however the customer pays: Swipe, bank transfer or cash. Swipe's own 1% charge is separate and taken by Swipe. The fees are billed to the store once a month.</p>
     <p>Every store can list up to 50 items for free. Personal sellers (selling without a store) can list up to 5 items. A store can raise its limit with an item extension for 1, 2 or 3 months, paid once, up front, to Maarukeytu by bank transfer: up to 100 items for MVR 100 a month, up to 150 items for MVR 150 a month, or up to 200 items for MVR 200 a month. Ask for one through Live support; it starts once the payment is confirmed. When it ends, you can't add items until you renew. If it isn't renewed within 15 days, only the first 50 items you added stay listed; the rest are put on hold and hidden from customers, and one month later items still on hold are deleted permanently. Renewing before then brings them back. The same applies to a monthly bill for Maarukeytu's fee that is still unpaid 15 days after its due date: only the first 50 items stay listed, the rest are put on hold and deleted a month later, and paying the bill brings them back. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
     <h3>Payment disputes</h3>
     <p>If a payment looks wrong, contact the store first. If it isn't resolved, contact Maarukeytu support (see Contact us below).</p>

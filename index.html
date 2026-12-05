@@ -2897,6 +2897,43 @@
   @keyframes fxSheen{from{background-position:130% 0; opacity:1;} to{background-position:-130% 0; opacity:.2;}}
   @media (prefers-reduced-motion: reduce){ .feat-loop > .fx-out, .feat-loop > .fx-in, .feat-loop > .fx-in::after{animation:none;} }
 
+/* ---------- Buy again, Recently viewed, Deals ending soon, Follow (2026-12-05) ---------- */
+.prow .rail-head h2{display:flex; align-items:center; gap:6px;}
+.prow-deals .rail-head h2 svg.li{width:1em; height:1em; color:var(--lagoon-500);}
+.sale-cd{display:inline-flex; align-items:center; gap:4px; font-size:.74em; font-weight:700; color:#B42318; background:#FDECEA; border-radius:999px; padding:2px 8px 2px 6px; margin-top:4px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.sale-cd svg.li{width:11px; height:11px;}
+.sale-cd.ip{font-size:1em; padding:3px 10px 3px 8px; margin:0 0 0 4px;}
+.ip-sale-end{font-size:.86em; font-weight:600; color:var(--ink-600); margin:6px 0 2px; display:flex; align-items:center;}
+.follow-btn{display:inline-flex; align-items:center; gap:5px; border:1.5px solid var(--lagoon-500); color:var(--lagoon-700); background:var(--surface, #fff); border-radius:999px; padding:6px 14px; font:inherit; font-weight:700; font-size:.9em; cursor:pointer; white-space:nowrap; min-height:34px;}
+.follow-btn svg.li{width:14px; height:14px;}
+.follow-btn.on{background:var(--lagoon-700); border-color:var(--lagoon-700); color:#fff;}
+.follow-btn .fol-n{font-weight:500; opacity:.8; font-size:.88em; padding-left:5px; border-left:1px solid currentColor; margin-left:2px;}
+.follow-btn.sm{padding:4px 11px; font-size:.82em; min-height:30px;}
+.store-follow-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 10px;}
+.store-follow-row .muted{font-size:.9em;}
+.ip-seller-acts{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end;}
+.store-head-acts{display:flex; align-items:center; gap:10px;}
+.stores-chips{display:flex; gap:8px; margin:6px 0 4px; overflow-x:auto;}
+.stores-chips .chip.active{background:var(--lagoon-700); border-color:var(--lagoon-700); color:#fff;}
+.ip-related .rail{margin-top:10px;}
+body.site-desk .prow{margin-bottom:36px;}
+body.site-desk .prow .rail .top-card{flex:0 0 calc((100% - 5*14px) / 6.4); width:auto;}
+body.site-desk .prow .rail{gap:14px;}
+.rv-photos{display:flex; gap:6px; margin-top:8px;}
+.rv-photos button{width:64px; height:64px; border-radius:10px; overflow:hidden; border:0; padding:0; background:var(--sand-2); cursor:zoom-in;}
+.rv-photos img{width:100%; height:100%; object-fit:cover; display:block;}
+.buyer-photos{display:flex; gap:8px; overflow-x:auto; overflow-y:hidden; padding:2px 0 10px; margin:6px 0 4px;}
+.buyer-photos button{flex:0 0 30%; max-width:110px; aspect-ratio:1; border-radius:12px; overflow:hidden; border:0; padding:0; background:var(--sand-2); cursor:zoom-in;}
+.buyer-photos img{width:100%; height:100%; object-fit:cover; display:block;}
+.wr-photos{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;}
+.wr-photo{position:relative; width:72px; height:72px; border-radius:12px; overflow:hidden; background:var(--sand-2);}
+.wr-photo img{width:100%; height:100%; object-fit:cover;}
+.wr-photo button{position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:12px; cursor:pointer;}
+.wr-add{width:72px; height:72px; border-radius:12px; border:1.5px dashed var(--lagoon-500); color:var(--lagoon-700); background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font:inherit; font-size:.78em; cursor:pointer;}
+.photo-viewer{position:fixed; inset:0; z-index:400; background:rgba(10,8,2,.92); display:flex; align-items:center; justify-content:center; padding:24px;}
+.photo-viewer img{max-width:100%; max-height:100%; object-fit:contain; border-radius:12px;}
+.photo-viewer button{position:absolute; top:calc(14px + env(safe-area-inset-top)); right:14px; width:40px; height:40px; border-radius:50%; border:0; background:rgba(255,255,255,.18); color:#fff; font-size:18px; cursor:pointer;}
+
 </style>
 </head>
 <body>
@@ -4618,7 +4655,7 @@ async function decryptOrderRow(order, dbRow){
 
 function toDbRow(part, o){
   if(part==='businesses') return { id:o.id, owner_id:o.ownerId, name:o.name, owner_name:o.ownerName, phone:o.phone, account_number:o.accountNumber, account_name:o.accountName, tier:o.tier, join_date:new Date(o.joinDate).toISOString(), paid_at:o.paidAt?new Date(o.paidAt).toISOString():null, category:o.category, category_other_name:o.categoryOtherName||null, rating:o.rating!=null?o.rating:null, address:o.address||null, island:o.island||null, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, ...(o.storefront?{storefront:o.storefront}:{}), ...(o.logoUrl!==undefined?{logo_url:o.logoUrl||null}:{}), ...(o.kind?{kind:o.kind}:{}) };
-  if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}), ...(o.condition!==undefined ? { condition: o.condition||null } : {}), ...(o.offersEnabled!==undefined ? { offers_enabled: !!o.offersEnabled } : {}) };
+  if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}), ...(o.condition!==undefined ? { condition: o.condition||null } : {}), ...(o.offersEnabled!==undefined ? { offers_enabled: !!o.offersEnabled } : {}), ...(o.discountUntil!==undefined ? { discount_until: o.discountUntil ? new Date(o.discountUntil).toISOString() : null } : {}) };
   if(part==='delivery') return { id:o.id, user_id:o.userId, name:o.name, phone:o.phone, island:o.island||null, online:!!o.online, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, location_updated_at:o.locationUpdatedAt?new Date(o.locationUpdatedAt).toISOString():null };
   if(part==='orders') return { id:o.id, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone, items:o.items, items_total:o.itemsTotal, delivery_fee:o.deliveryFee, extra_delivery_fee:o.extraDeliveryFee||0, total:o.total, zone:o.zone, delivery_person_id:o.deliveryPersonId, delivery_person_name:o.deliveryPersonName, payment_method:o.paymentMethod, payment_status:o.paymentStatus, status:o.status, slip_url:o.slipDataUrl, created_at:new Date(o.createdAt).toISOString(), delivery_type:o.deliveryType||'zone', delivery_partner_payout:o.deliveryPartnerPayout!=null?o.deliveryPartnerPayout:null, payout_status:o.payoutStatus||null, delivery_target_type:o.deliveryTargetType||'person', receiver_name:o.receiverName||null, receiver_phone:o.receiverPhone||null, receiver_address:o.receiverAddress||null, boat_departure_at:o.boatDepartureAt?new Date(o.boatDepartureAt).toISOString():null, rental_item_id:o.rentalItemId||null, rental_days:o.rentalDays||null, rental_fulfillment:o.rentalFulfillment||null, pickup_location:o.pickupLocation||null, needs_delivery_partner:!!o.needsDeliveryPartner, rental_payout_timing:o.rentalPayoutTiming||null, rental_fee_amount:o.rentalFeeAmount||null, rental_fee_timing:o.rentalFeeTiming||null, rental_returned_at:o.rentalReturnedAt?new Date(o.rentalReturnedAt).toISOString():null, rental_return_fee_status:o.rentalReturnFeeStatus||null, origin_island:o.originIsland||null, dest_island:o.destIsland||null, route:o.route||null };
   if(part==='auctions') return { id:o.id, item_id:o.itemId, business_id:o.businessId, starting_price:o.startingPrice, bid_increment:o.bidIncrement, start_time:new Date(o.startTime).toISOString(), end_time:new Date(o.endTime).toISOString(), current_highest_bid:o.currentHighestBid, current_highest_bidder:o.currentHighestBidder, bid_count:o.bidCount||0, status:o.status, order_id:o.orderId||null };
@@ -4629,7 +4666,7 @@ function toDbRow(part, o){
 }
 function fromDbRow(part, r){
   if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||undefined, extensionUntil:r.extension_until?new Date(r.extension_until).getTime():null, itemsHeldAt:r.items_held_at?new Date(r.items_held_at).getTime():null, lastAuctionAt:r.last_auction_at?new Date(r.last_auction_at).getTime():null };
-  if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , heldAt: r.held_at ? new Date(r.held_at).getTime() : null, createdAt: r.created_at ? new Date(r.created_at).getTime() : null, photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null), offersEnabled: !('offers_enabled' in r) ? undefined : !!r.offers_enabled };
+  if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , heldAt: r.held_at ? new Date(r.held_at).getTime() : null, createdAt: r.created_at ? new Date(r.created_at).getTime() : null, photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null), offersEnabled: !('offers_enabled' in r) ? undefined : !!r.offers_enabled, discountUntil: !('discount_until' in r) ? undefined : (r.discount_until ? new Date(r.discount_until).getTime() : null) };
   if(part==='delivery') return { id:r.id, userId:r.user_id, name:r.name, phone:r.phone, island:r.island||null, online:!!r.online, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, locationUpdatedAt:r.location_updated_at?new Date(r.location_updated_at).getTime():null };
   if(part==='orders') return { id:r.id, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone, items:r.items, itemsTotal:Number(r.items_total), deliveryFee:Number(r.delivery_fee), extraDeliveryFee:Number(r.extra_delivery_fee||0), total:Number(r.total), zone:r.zone, deliveryPersonId:r.delivery_person_id, deliveryPersonName:r.delivery_person_name, paymentMethod:r.payment_method, paymentStatus:r.payment_status, status:r.status, slipDataUrl:r.slip_url, createdAt:new Date(r.created_at).getTime(), deliveryType:r.delivery_type||'zone', deliveryPartnerPayout:r.delivery_partner_payout!=null?Number(r.delivery_partner_payout):Number(r.delivery_fee), payoutStatus:r.payout_status||null, deliveryTargetType:r.delivery_target_type||'person', receiverName:r.receiver_name||null, receiverPhone:r.receiver_phone||null, receiverAddress:r.receiver_address||null, boatDepartureAt:r.boat_departure_at?new Date(r.boat_departure_at).getTime():null, rentalItemId:r.rental_item_id||null, rentalDays:r.rental_days||null, rentalFulfillment:r.rental_fulfillment||null, pickupLocation:r.pickup_location||null, needsDeliveryPartner:!!r.needs_delivery_partner, rentalPayoutTiming:r.rental_payout_timing||null, readyForPickup:!!r.ready_for_pickup, selfDelivery:!!r.self_delivery, handoffPhotoUrl:r.handoff_photo_url||null, rentalFeeAmount:r.rental_fee_amount!=null?Number(r.rental_fee_amount):null, rentalFeeTiming:r.rental_fee_timing||null, rentalReturnedAt:r.rental_returned_at?new Date(r.rental_returned_at).getTime():null, rentalReturnFeeStatus:r.rental_return_fee_status||null, pendingRiderId:r.pending_rider_id||null, discountAmount:Number(r.discount_amount||0), slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null,
     swipeReference:r.swipe_reference||null, swipePaymentLink:r.swipe_payment_link||null, paidAt:r.paid_at?new Date(r.paid_at).getTime():null,
@@ -4669,7 +4706,7 @@ async function loadDB(opts){
       sample: Promise.resolve(sb.rpc('home_sample', { p_per: 20 }).select(ITEM_COLS)),
       b: selectAll('businesses'),
       ps: Promise.resolve(sb.from('platform_settings').select('*').eq('id',1).maybeSingle()),
-      sales: loadItemSales(), likes: loadLikeCounts(), swipe: SWIPE_ON ? Promise.resolve(sb.rpc('swipe_connected_business_ids')) : Promise.resolve({ data: [], error: null }),
+      sales: loadItemSales(), likes: loadLikeCounts(), fol: loadFollowerCounts(), swipe: SWIPE_ON ? Promise.resolve(sb.rpc('swipe_connected_business_ids')) : Promise.resolve({ data: [], error: null }),
       cc: selectAll('custom_categories', 'name'), au: selectAll('auction_listings'), d: selectAll('delivery_persons'),
       fr: selectAll('featured_requests'),
       o: selectAll('orders'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
@@ -4715,7 +4752,7 @@ async function loadDB(opts){
     // Home only needs the first batch, and needAllItems() fetches the rest the
     // moment something needs it (search, a category, a store, the cart, PC...).
     if(_itemsPartial && fullCatalogueNeeded()) needAllItems();
-    const [o,bk,bd,cr,ad] = await Promise.all([q.o,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills,q.cm,q.lk]);
+    const [o,bk,bd,cr,ad] = await Promise.all([q.o,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills,q.cm,q.lk,q.fol]);
     reportFailed([['orders',o],['rental bookings',bk],['auction bids',bd],['category requests',cr],['addresses',ad]]);
     DB.orders = await Promise.all((o.data||[]).map(async r=>{ const ord=fromDbRow('orders',r); await decryptOrderRow(ord, r); return ord; }));
     DB.orders.sort((a,b2)=>b2.createdAt-a.createdAt);
@@ -4724,6 +4761,7 @@ async function loadDB(opts){
     DB.bids = (bd.data||[]).map(r=>fromDbRow('bids',r));
     DB.categoryRequests = (cr.data||[]).map(r=>fromDbRow('categoryRequests',r)).sort((a,b2)=>b2.createdAt-a.createdAt);
     DB.addresses = (ad.data||[]).map(r=>fromDbRow('addresses',r));
+    loadPersonalRows();   // recently viewed, follows and the items they need (redraws when done)
   }catch(e){ console.error(e); toast('Could not reach Supabase — check your config', 'bad'); }
   storageReady = true;
 }
@@ -4756,7 +4794,7 @@ async function selectAll(table, orderCol = 'id', opts = {}){
 // Items without their photo fingerprints (photo_prints / photo_hashes): only
 // a store owner's duplicate-photo checks use those, and they were a fifth of
 // the download. loadBizPrints() fetches them for the owner's own store.
-const ITEM_COLS = 'id,business_id,name,price,stock,category,category_other_name,image_url,listing_type,free_delivery,extra_delivery_fee,discount_percent,rental_deposit,rental_fulfillment,pickup_location,rental_availability,available_from,description,rental_rate_period,approval_status,approval_note,submitted_at,featured_until,featured_source,options,images,paused,condition,offers_enabled,created_at,held_at';
+const ITEM_COLS = 'id,business_id,name,price,stock,category,category_other_name,image_url,listing_type,free_delivery,extra_delivery_fee,discount_percent,rental_deposit,rental_fulfillment,pickup_location,rental_availability,available_from,description,rental_rate_period,approval_status,approval_note,submitted_at,featured_until,featured_source,options,images,paused,condition,offers_enabled,created_at,held_at,discount_until';
 function selectItems(){ return selectAll('items', 'id', { cols: ITEM_COLS, pages: 3 }); }
 async function loadBizPrints(bizId){
   if(!sb) return;
@@ -5384,8 +5422,16 @@ let _settlingAuctionIds = new Set();
 function ensureCountdownTimer(){
   if(_countdownTimer) return;
   _countdownTimer = setInterval(()=>{
+    // sale countdowns (Deals ending soon); a sale that ends redraws so prices go back
+    let saleEnded = false;
+    document.querySelectorAll('[data-sale-end]').forEach(el=>{
+      const end = Number(el.getAttribute('data-sale-end'));
+      el.textContent = saleEndText(end);
+      if(end <= Date.now()) saleEnded = true;
+    });
+    if(saleEnded){ render(); return; }
     const els = document.querySelectorAll('[data-auction-end]');
-    if(!els.length){ clearInterval(_countdownTimer); _countdownTimer=null; return; }
+    if(!els.length && !document.querySelector('[data-sale-end]')){ clearInterval(_countdownTimer); _countdownTimer=null; return; }
     els.forEach(el=>{
       const end = Number(el.getAttribute('data-auction-end'));
       const ms = end - Date.now();
@@ -5412,12 +5458,12 @@ const _liveSig = {}; let _liveSeen = false;   // last data seen by the live refr
 const LIVE_LISTINGS_EVERY = 8;  // items/stores/auctions every 8th tick (~64 s)
 // The live check asks only for these small columns of every item, then
 // downloads full rows just for items that are new or changed (refreshItemsLight).
-const ITEM_SLIM_COLS = 'id,name,image_url,price,stock,discount_percent,approval_status,paused,held_at,featured_until,submitted_at,listing_type,category';
+const ITEM_SLIM_COLS = 'id,name,image_url,price,stock,discount_percent,discount_until,approval_status,paused,held_at,featured_until,submitted_at,listing_type,category';
 // Live refresh of the catalogue without downloading all of it: compare the
 // small columns (ITEM_SLIM_COLS) with what the app has, drop items that are
 // gone, and fetch full rows only for new or changed ones (100 per request).
 // Riders don't refresh the catalogue at all (they work from orders).
-const _slimKey = r => [r.name, r.image_url, r.price, r.stock, r.discount_percent, r.approval_status, r.paused, r.held_at, r.featured_until, r.submitted_at, r.listing_type, r.category].join('\u0001');
+const _slimKey = r => [r.name, r.image_url, r.price, r.stock, r.discount_percent, r.discount_until, r.approval_status, r.paused, r.held_at, r.featured_until, r.submitted_at, r.listing_type, r.category].join('\u0001');
 // Every item row read from the database remembers its small columns, so the
 // first live check doesn't see the whole catalogue as changed.
 const _fromDbRowBase = fromDbRow;
@@ -7696,7 +7742,7 @@ function confirmSwitchOverlayHTML(){
 // meantime a moment after it appeared. Every open/close bumps the generation;
 // a pending close only actually clears the sheet if nothing newer has happened.
 let _sheetGen = 0;
-function openSheet(name, data=null){ _sheetGen++; if(name!==state.sheet){ _revDraft = 0; _logoDraft.url = undefined; _addrDefaultsApplied = false; _deliverTargetMode = 'person'; _boatAuto = false; _targetByUser = false; } state.sheet = name; state.sheetData = data; state.sheetClosing = false; render(); const el=document.getElementById('sheetWrap'); if(el) requestAnimationFrame(()=>el.classList.add('show')); }
+function openSheet(name, data=null){ _sheetGen++; if(name!==state.sheet){ _revDraft = 0; _revPhotos = null; _logoDraft.url = undefined; _addrDefaultsApplied = false; _deliverTargetMode = 'person'; _boatAuto = false; _targetByUser = false; } state.sheet = name; state.sheetData = data; state.sheetClosing = false; render(); const el=document.getElementById('sheetWrap'); if(el) requestAnimationFrame(()=>el.classList.add('show')); }
 function closeSheet(){ if(state.sheet==='verifyEmail' || state.sheet==='setupMobile') return; if(state.sheet==='bulkItems' && _bulkSaving){ toast('Still saving your items. Keep this open until it finishes','bad'); return; } const myGen = ++_sheetGen; const el=document.getElementById('sheetWrap'); if(el){ el.classList.remove('show'); state.sheetClosing = true; setTimeout(()=>{ if(_sheetGen!==myGen) return; state.sheet=null; state.sheetData=null; state.sheetClosing=false; render(); },180);} else { state.sheet=null; render(); } }
 
 function sheetHTML(){
@@ -8671,7 +8717,7 @@ function sheetSellerComments(){
 // customer with a delivered order containing the item can write one (the
 // item_review_guard trigger checks), one per item, editable.
 let _reviews = {};   // itemId -> { list:[], loaded:bool, loading:bool }
-function revRow(r){ return { id:r.id, itemId:r.item_id, userId:r.user_id, name:r.reviewer_name||'Customer', rating:Number(r.rating), comment:r.comment||'', createdAt:new Date(r.created_at).getTime(), updatedAt:new Date(r.updated_at||r.created_at).getTime() }; }
+function revRow(r){ return { id:r.id, itemId:r.item_id, userId:r.user_id, name:r.reviewer_name||'Customer', rating:Number(r.rating), comment:r.comment||'', photos:Array.isArray(r.photos) ? r.photos.filter(x=>typeof x==='string').slice(0,3) : [], createdAt:new Date(r.created_at).getTime(), updatedAt:new Date(r.updated_at||r.created_at).getTime() }; }
 async function loadItemReviews(itemId, force){
   const c = _reviews[itemId] || (_reviews[itemId] = { list:[], loaded:false, loading:false });
   if(c.loading || (c.loaded && !force)) return;
@@ -8719,9 +8765,11 @@ function itemReviewsHTML(item){
       <div class="rev-big"><strong>${st.avg.toFixed(1)}</strong>${starsHTML(st.avg)}<span class="muted">${st.n} review${st.n===1?'':'s'}</span></div>
       <div class="rev-bars">${st.dist.map(d=>`<div class="rev-bar"><span>${d.k}★</span><i><b style="width:${st.n?Math.round(d.c/st.n*100):0}%"></b></i><span class="muted">${d.c}</span></div>`).join('')}</div>
     </div>
+    ${(()=>{ const ph = st.list.flatMap(r=>r.photos.map(u=>({u, name:r.name}))); return ph.length ? `<h4 class="muted" style="font-size:.84em; margin-top:12px;">Photos from buyers (${ph.length})</h4><div class="buyer-photos">${ph.slice(0,12).map((p,k)=>`<button aria-label="Open buyer photo ${k+1}" data-u="${escapeAttr(p.u)}" onclick="openPhotoViewer(this.dataset.u)"><img src="${escapeAttr(p.u)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : ''; })()}
     ${list.map(r=>`<div class="rev-item">
       <div class="row between" style="gap:8px;"><div class="row" style="gap:8px;"><span class="rev-av">${escapeAttr((r.name||'C').trim().charAt(0).toUpperCase())}</span><div><strong style="font-size:.9em;">${escapeAttr(r.name)}</strong><div class="muted" style="font-size:.74em;">✓ Verified buyer · ${new Date(r.createdAt).toLocaleDateString([], { day:'numeric', month:'short', year:'numeric' })}</div></div></div>${starsHTML(r.rating)}</div>
       ${r.comment ? `<p class="rev-text">${escapeAttr(r.comment).replace(/\n/g,'<br>')}</p>` : ''}
+      ${r.photos.length ? `<div class="rv-photos">${r.photos.map((u,k)=>`<button aria-label="Open photo ${k+1} from ${escapeAttr(r.name)}" data-u="${escapeAttr(u)}" onclick="openPhotoViewer(this.dataset.u)"><img src="${escapeAttr(u)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : ''}
     </div>`).join('')}
     ${st.n > 3 && state.revShowAll !== item.id ? `<button class="btn btn-ghost btn-sm" style="width:100%;" onclick="state.revShowAll='${item.id}'; render();">Show all ${st.n} reviews</button>` : ''}`
     : `<p class="muted" style="font-size:.86em;">No reviews yet.${can && !mine ? ' Be the first to review it.' : ''}</p>`}
@@ -8739,24 +8787,65 @@ function sheetWriteReview(){
   <p class="muted" id="revLbl" style="text-align:center; margin:4px 0 12px; font-weight:700;">${_revDraft?['','Poor','Fair','Good','Very good','Excellent'][_revDraft]:'Tap a star'}</p>
   <div class="field"><label for="rev_name">Your name (shown with the review)</label><input id="rev_name" maxlength="40" value="${escapeAttr(mine ? mine.name : (state.customerName||''))}"></div>
   <div class="field"><label for="rev_text">Your review (optional)</label><textarea id="rev_text" rows="4" maxlength="1000" placeholder="What did you like or not like?">${escapeAttr(mine ? mine.comment : '')}</textarea></div>
-  <button class="btn btn-primary" onclick="submitReview('${item.id}')">${mine?'Save review':'Post review'}</button>
+  <div class="field"><label>Photos (optional, up to ${REV_PHOTO_MAX})</label><div class="wr-photos" id="wrPhotos">${wrPhotosHTML(mine)}</div>
+    <input type="file" id="wrPhotoFile" accept="image/*" multiple hidden onchange="addReviewPhotos(this)"></div>
+  <button class="btn btn-primary" id="revPostBtn" onclick="submitReview('${item.id}')">${mine?'Save review':'Post review'}</button>
   ${mine ? `<button class="btn btn-ghost danger-txt" style="margin-top:8px;" onclick="deleteMyReview('${item.id}')">Delete review</button>` : ''}`;
 }
+// Review photos: up to 3, shrunk and uploaded into the buyer's own folder
+// through upload-item-photo (item_review_guard only accepts those).
+const REV_PHOTO_MAX = 3;
+let _revPhotos = null, _revUploading = 0;
+function revPhotosNow(mine){ if(_revPhotos === null) _revPhotos = mine ? mine.photos.slice() : []; return _revPhotos; }
+function wrPhotosHTML(mine){
+  const ph = revPhotosNow(mine);
+  return ph.map((u,k)=>`<div class="wr-photo"><img src="${escapeAttr(u)}" alt="Your photo ${k+1}"><button type="button" aria-label="Remove photo ${k+1}" onclick="removeReviewPhoto(${k})">✕</button></div>`).join('')
+    + Array.from({length:_revUploading}, ()=>`<div class="wr-photo img-loading" aria-label="Uploading"></div>`).join('')
+    + (ph.length + _revUploading < REV_PHOTO_MAX ? `<button type="button" class="wr-add" onclick="document.getElementById('wrPhotoFile').click()">${lineIcon('camera')}<span>Add photo</span></button>` : '');
+}
+function redrawReviewPhotos(){ const el = document.getElementById('wrPhotos'); if(el) el.innerHTML = wrPhotosHTML(); const b = document.getElementById('revPostBtn'); if(b) b.disabled = _revUploading > 0; }
+function removeReviewPhoto(k){ revPhotosNow().splice(k, 1); redrawReviewPhotos(); }
+async function addReviewPhotos(input){
+  const files = [...(input.files||[])].filter(f=>/^image\//.test(f.type)); input.value = '';
+  const room = REV_PHOTO_MAX - revPhotosNow().length - _revUploading;
+  if(!files.length || room <= 0) return;
+  if(files.length > room) toast(`Up to ${REV_PHOTO_MAX} photos`);
+  const pick = files.slice(0, room); _revUploading += pick.length; redrawReviewPhotos();
+  await Promise.all(pick.map(async f=>{
+    const url = sb ? await uploadItemPhoto(f) : await new Promise(r=>{ const fr = new FileReader(); fr.onload = ()=>r(fr.result); fr.readAsDataURL(f); });
+    _revUploading--; if(url && revPhotosNow().length < REV_PHOTO_MAX) revPhotosNow().push(url);
+    redrawReviewPhotos();
+  }));
+}
+function openPhotoViewer(url){
+  closePhotoViewer();
+  const d = document.createElement('div'); d.className = 'photo-viewer'; d.id = 'photoViewer';
+  d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Photo');
+  d.innerHTML = `<img alt="Buyer's photo"><button aria-label="Close photo">✕</button>`;
+  d.querySelector('img').src = url;
+  d.onclick = closePhotoViewer;
+  document.body.appendChild(d); d.querySelector('button').focus();
+  document.addEventListener('keydown', _pvKey);
+}
+function _pvKey(e){ if(e.key==='Escape') closePhotoViewer(); }
+function closePhotoViewer(){ const d = document.getElementById('photoViewer'); if(d) d.remove(); document.removeEventListener('keydown', _pvKey); }
 async function submitReview(itemId){
   if(!_revDraft){ toast('Tap the stars to rate it','bad'); return; }
+  if(_revUploading){ toast('Wait for the photos to finish uploading'); return; }
   const name = val('rev_name').trim() || 'Customer', comment = val('rev_text').trim();
   const mine = myReviewFor(itemId);
-  const row = { item_id:itemId, rating:_revDraft, comment:comment||null, reviewer_name:name };
+  const photos = revPhotosNow(mine).slice(0, REV_PHOTO_MAX);
+  const row = { item_id:itemId, rating:_revDraft, comment:comment||null, reviewer_name:name, photos: photos.length ? photos : null };
   if(sb){
     const res = mine ? await sb.from('item_reviews').update(row).eq('id', mine.id) : await sb.from('item_reviews').insert({ id:uid('rv'), ...row });
-    if(res.error){ toast(/review_needs_purchase/.test(res.error.message) ? 'Only customers who received this item can review it' : 'Could not post: '+res.error.message,'bad'); return; }
+    if(res.error){ toast(/review_needs_purchase/.test(res.error.message) ? 'Only customers who received this item can review it' : /review_photos_invalid/.test(res.error.message) ? 'One of the photos could not be used. Remove it and add it again' : 'Could not post: '+res.error.message,'bad'); return; }
     await loadItemReviews(itemId, true);
   } else {
     const c = _reviews[itemId] || (_reviews[itemId] = { list:[], loaded:true });
-    if(mine) Object.assign(mine, { rating:_revDraft, comment, name, updatedAt:Date.now() });
-    else c.list.unshift({ id:uid('rv'), itemId, userId:state.customerId, name, rating:_revDraft, comment, createdAt:Date.now(), updatedAt:Date.now() });
+    if(mine) Object.assign(mine, { rating:_revDraft, comment, name, photos, updatedAt:Date.now() });
+    else c.list.unshift({ id:uid('rv'), itemId, userId:state.customerId, name, rating:_revDraft, comment, photos, createdAt:Date.now(), updatedAt:Date.now() });
   }
-  _revDraft = 0; closeSheet(); toast(mine ? 'Review updated' : 'Thanks for your review'); render();
+  _revDraft = 0; _revPhotos = null; closeSheet(); toast(mine ? 'Review updated' : 'Thanks for your review'); render();
 }
 async function deleteMyReview(itemId){
   const mine = myReviewFor(itemId); if(!mine) return;
@@ -9467,6 +9556,7 @@ function sheetAddItem(){
     <div class="field"><label>Price (MVR)</label><input id="i_price" type="number" placeholder="0.00"></div>
     <div class="field"><label>${personal ? 'How many do you have?' : 'Stock quantity'}</label><input id="i_stock" type="number" placeholder="0"${personal?' value="1"':''}></div>
     <div class="field"${personal?' style="display:none;"':''}><label>Discount % (optional)</label><input id="i_discount" type="number" min="0" max="90" placeholder="e.g. 10"></div>
+    <div class="field"${personal?' style="display:none;"':''}><label>Sale ends (optional)</label><input id="i_disc_until" type="datetime-local"><p class="muted hint">Shows a countdown to buyers. Leave empty to keep the sale on.</p></div>
   </div>
   <div id="auctionFields" class="hidden">
     ${personal ? `<p class="muted" style="font-size:.82em; margin-bottom:10px;">You can list ${PERSONAL_AUCTIONS_PER_MONTH} auction a month. Maarukeytu takes 5% of the winning price; until it's paid you can't list new items.</p>` : ''}
@@ -9616,6 +9706,7 @@ async function submitAddItem(){
     price = Number(val('i_price')); stock = Number(val('i_stock')||0);
     discountPercent = Math.min(90, Math.max(0, Number(val('i_discount')||0)));
     if(!price){ toast('Enter item name and price','bad'); return; }
+    var discountUntil = readSaleEnd('i_disc_until', discountPercent); if(discountUntil === false) return;
   }
   const freeDelivery = document.getElementById('i_free_delivery').checked;
   const extraDeliveryFee = Math.max(0, Number(val('i_extra_fee')||0));
@@ -9632,13 +9723,13 @@ async function submitAddItem(){
     const before = { ...replacing };
     if(cond) replacing.condition = cond;
     if(offersOn || replacing.offersEnabled) replacing.offersEnabled = offersOn;
-    Object.assign(replacing, { name, price, stock, category:cat, categoryOtherName:catOtherName, listingType, freeDelivery, extraDeliveryFee, discountPercent, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, options: readOptionsEditor('i') });
+    Object.assign(replacing, { name, price, stock, category:cat, categoryOtherName:catOtherName, listingType, freeDelivery, extraDeliveryFee, discountPercent, discountUntil: listingType==='buy_now' && discountPercent>0 ? (discountUntil||null) : null, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, options: readOptionsEditor('i') });
     if(images.length){ replacing.images = images; replacing.imageUrl = imageUrl; replacing.photoPrints = prints.slice(0, images.length); replacing.photoHashes = hashes.slice(0, images.length); }
     if(await saveDB('items', [replacing]) === false){ Object.assign(replacing, before); render(); return; }
     _dupReplaceId = null; _itemPhotoFile = null;
     closeSheet(); toast(`Replaced “${replacing.name}”`); render(); return;
   }
-  const item = {id:uid('it'), images, photoPrints: prints.slice(0, images.length), photoHashes: hashes.slice(0, images.length), businessId:biz.id, name, price, stock, category:cat, categoryOtherName:catOtherName, imageUrl, listingType, freeDelivery, extraDeliveryFee, discountPercent, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, approvalStatus: sb ? 'pending' : 'approved', submittedAt: Date.now(), options: readOptionsEditor('i'), ...(cond ? { condition: cond } : {}), ...(offersOn ? { offersEnabled: true } : {})};
+  const item = {id:uid('it'), images, photoPrints: prints.slice(0, images.length), photoHashes: hashes.slice(0, images.length), businessId:biz.id, name, price, stock, category:cat, categoryOtherName:catOtherName, imageUrl, listingType, freeDelivery, extraDeliveryFee, discountPercent, discountUntil: listingType==='buy_now' && discountPercent>0 ? (discountUntil||null) : null, rentalDeposit, rentalRatePeriod, rentalFulfillment, pickupLocation, rentalAvailability, availableFrom, description, approvalStatus: sb ? 'pending' : 'approved', submittedAt: Date.now(), options: readOptionsEditor('i'), ...(cond ? { condition: cond } : {}), ...(offersOn ? { offersEnabled: true } : {})};
   DB.items.push(item);
   if(await saveDB('items', [item]) === false){ DB.items = DB.items.filter(i=>i.id!==item.id); render(); return; }
   if(catOtherName) await submitCategoryRequest(biz, catOtherName);
@@ -10178,7 +10269,8 @@ function sheetEditItem(){
   ${!isAuction && !isRental? `
   <div class="field"><label>Price (MVR)</label><input id="e_price" type="number" value="${item.price}"></div>
   <div class="field"><label>Stock quantity</label><input id="e_stock" type="number" value="${item.stock}"></div>
-  <div class="field"><label>Discount % (optional)</label><input id="e_discount" type="number" min="0" max="90" value="${item.discountPercent||0}"></div>` : ''}
+  <div class="field"><label>Discount % (optional)</label><input id="e_discount" type="number" min="0" max="90" value="${item.discountPercent||0}"></div>
+  <div class="field"><label>Sale ends (optional)</label><input id="e_disc_until" type="datetime-local" value="${saleEndInputValue(item.discountUntil)}"><p class="muted hint">${item.discountUntil && item.discountUntil <= Date.now() && item.discountPercent>0 ? 'This sale has ended: buyers see the full price. Clear or change the date to run it again.' : 'Shows a countdown to buyers. Leave empty to keep the sale on.'}</p></div>` : ''}
   ${isRental? `
   <div class="field">
     <label id="e_rent_rate_label">${item.rentalRatePeriod==='month' ? 'Monthly rate (MVR)' : 'Daily rate (MVR)'}</label>
@@ -10289,6 +10381,8 @@ async function submitEditItem(itemId){
     if(!price){ toast('Enter a price','bad'); return; }
     item.price = price; item.stock = stock;
     item.discountPercent = Math.min(90, Math.max(0, Number(val('e_discount')||0)));
+    const du = readSaleEnd('e_disc_until', item.discountPercent); if(du === false) return;
+    item.discountUntil = du;
   }
   const freeDeliveryEl = document.getElementById('e_free_delivery');
   if(freeDeliveryEl) item.freeDelivery = freeDeliveryEl.checked;
@@ -12214,17 +12308,20 @@ function renderCustFavourites(){
 // mixes items from every store into one market-wide list rather than grouping
 // by store. Reached from the drawer's "Browse stores" item.
 function renderCustStoresList(){
-  const stores = DB.businesses.filter(b=>!isPersonal(b))
+  const fol = state.storesFilter==='following' && Object.keys(state.follows||{}).length;
+  const stores = DB.businesses.filter(b=>!isPersonal(b) && (!fol || isFollowing(b.id)))
     .map(b=>({ biz:b, items: DB.items.filter(i=>i.businessId===b.id && isApprovedItem(i)) }))
     .filter(s=>s.items.length);
+  const nFol = Object.keys(state.follows||{}).length;
   document.getElementById('app').innerHTML = wrapShell('customer','custHome', `
     ${topbar('Stores', `${stores.length} store${stores.length===1?'':'s'}`)}
     <div style="padding:4px 0 0;">
+      ${nFol ? `<div class="chips stores-chips"><button class="chip ${fol?'':'active'}" onclick="state.storesFilter='all'; render()">All stores</button><button class="chip ${fol?'active':''}" onclick="state.storesFilter='following'; render()">Following (${nFol})</button></div>` : ''}
       ${stores.length ? stores.map(s=>`
         <div class="section">
           <div class="section-head">
             <h2 class="store-head" style="cursor:pointer;" onclick="go('custStore', {browseBizId:'${s.biz.id}'})">${storeLogoHTML(s.biz, 34)}<span>${escapeAttr(s.biz.name)}</span></h2>
-            <button class="link-btn" onclick="go('custStore', {browseBizId:'${s.biz.id}'})">See all →</button>
+            <span class="store-head-acts">${followBtnHTML(s.biz, 'sm')}<button class="link-btn" onclick="go('custStore', {browseBizId:'${s.biz.id}'})">See all →</button></span>
           </div>
           <div class="featured-scroll">
             ${s.items.slice(0,8).map(i=>topSellingCardHTML(i)).join('')}
@@ -12249,6 +12346,7 @@ function renderCustStoresList(){
 // in them (which meant a brand-new category had nowhere to be discovered from).
 // Line icons, 24×24, drawn with stroke="currentColor". Paths follow the Lucide icon set (ISC licence).
 const LINE_ICON_PATHS = {
+  zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
   chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
   cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
   bread:'<path d="M5 11a4 4 0 0 1 0-8h14a4 4 0 0 1 0 8v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 7v.01M12 9v.01M15 7v.01"/>',
@@ -12613,8 +12711,31 @@ function homeFilteredItems(){
     return true;
   });
 }
+// Sale end time in Add / Edit item ("datetime-local" is the phone's own picker).
+function saleEndInputValue(ms){
+  if(!ms) return '';
+  const d = new Date(ms), z = n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+function readSaleEnd(id, pct){
+  const v = (document.getElementById(id)||{}).value || '';
+  if(!v || !(pct > 0)) return null;
+  const ms = new Date(v).getTime();
+  if(!isFinite(ms)){ toast('Pick a valid date for when the sale ends','bad'); return false; }
+  if(ms <= Date.now() + 60000){ toast('The sale end time has to be in the future','bad'); return false; }
+  return ms;
+}
+// A sale can have an end time (items.discount_until); after it the discount
+// no longer counts (the server's orders_price_guard agrees).
+function saleOff(item){
+  const d = Number(item && item.discountPercent) || 0;
+  if(d <= 0) return 0;
+  if(item.discountUntil && item.discountUntil <= Date.now()) return 0;
+  return d;
+}
 function effectivePrice(item){
-  return item.discountPercent>0 ? Math.round(item.price*(1-item.discountPercent/100)*100)/100 : item.price;
+  const d = saleOff(item);
+  return d>0 ? Math.round(item.price*(1-d/100)*100)/100 : item.price;
 }
 // A Home & Living rental can be priced per day or per month (see the Daily/
 // Monthly toggle on Add/Edit item) - item.price always holds the literal
@@ -12639,6 +12760,156 @@ function isFavourite(itemId){ return !!(state.favourites && state.favourites[ite
 // Likes (the heart) are saved in item_likes with the price at the time, so a
 // price drop on a liked item shows in the bell and on Favourites (likeDrop()).
 let _likePrice = {};   // itemId -> price when liked
+// ---------- Buy again, Recently viewed, following stores (2026-12-05) ----------
+// The owner's ask after comparing with the Amazon / AliExpress apps.
+// Recently viewed: item_views (own rows, newest 60 kept by the database);
+// guests keep this visit's views only. Buy again: worked out from the person's
+// own orders. Following: store_follows (own rows) and store_follower_counts()
+// (totals only). Rows show on Home (personalRowsHTML()).
+const RECENT_MAX = 30, PERSONAL_ROW_MAX = 16, FOLLOW_NEW_DAYS = 30;
+function itemsById(){ return new Map(DB.items.map(i=>[i.id, i])); }
+async function loadRecentViews(){
+  if(!sb || !state.authed || !state.customerId) return;
+  const { data, error } = await sb.from('item_views').select('item_id,viewed_at').eq('user_id', state.customerId).order('viewed_at', { ascending:false }).limit(RECENT_MAX);
+  if(error){ console.error('loadRecentViews:', error); return; }
+  state.recent = [...new Set([...(state.recent||[]), ...(data||[]).map(r=>r.item_id)])].slice(0, RECENT_MAX);
+}
+function recordView(itemId){
+  if(!itemId) return;
+  state.recent = [itemId, ...(state.recent||[]).filter(x=>x!==itemId)].slice(0, RECENT_MAX);
+  if(!sb || !state.authed || !state.customerId) return;
+  Promise.resolve(sb.from('item_views').upsert({ user_id: state.customerId, item_id: itemId, viewed_at: new Date().toISOString() }, { onConflict:'user_id,item_id' }))
+    .then(r=>{ if(r && r.error) console.warn('recordView:', r.error.message); }).catch(()=>{});
+}
+function recentlyViewedItems(skipId){
+  const by = itemsById();
+  return (state.recent||[]).filter(id=>id!==skipId).map(id=>by.get(id)).filter(i=>i && isApprovedItem(i)).slice(0, PERSONAL_ROW_MAX);
+}
+function buyAgainIds(){
+  if(!state.customerId) return [];
+  const seen = new Set();
+  DB.orders.filter(o=>o.customerId===state.customerId && o.status!=='declined' && o.status!=='cancelled' && !o.rentalItemId)
+    .forEach(o=>(Array.isArray(o.items) ? o.items : []).forEach(l=>{ if(l && l.itemId) seen.add(l.itemId); }));
+  return [...seen];
+}
+function buyAgainItems(){
+  const by = itemsById();
+  return buyAgainIds().map(id=>by.get(id)).filter(i=>i && isApprovedItem(i) && (i.listingType||'buy_now')==='buy_now' && i.stock>0).slice(0, PERSONAL_ROW_MAX);
+}
+// Following stores
+async function loadFollows(){
+  if(!sb || !state.authed || !state.customerId) return;
+  const { data, error } = await sb.from('store_follows').select('business_id,created_at').eq('user_id', state.customerId);
+  if(error){ console.error('loadFollows:', error); return; }
+  state.follows = Object.fromEntries((data||[]).map(r=>[r.business_id, new Date(r.created_at).getTime()]));
+}
+async function loadFollowerCounts(){
+  if(!sb) return false;
+  try{ const { data, error } = await sb.rpc('store_follower_counts'); if(error) return false;
+    const next = Object.fromEntries((data||[]).map(r=>[r.business_id, Number(r.followers)||0]));
+    const changed = JSON.stringify(next) !== JSON.stringify(DB.followers||{}); DB.followers = next; return changed;
+  }catch(e){ return false; }
+}
+function isFollowing(bizId){ return !!(state.follows||{})[bizId]; }
+function followerCount(bizId){ return (DB.followers||{})[bizId] || 0; }
+async function toggleFollow(bizId){
+  const biz = DB.businesses.find(b=>b.id===bizId); if(!biz) return;
+  if(sb && !state.authed){ toast('Sign in to follow stores'); openSheet('signIn'); return; }
+  if(biz.ownerId && biz.ownerId===state.customerId){ toast('This is your own store'); return; }
+  const on = !isFollowing(bizId);
+  state.follows = { ...(state.follows||{}) }; DB.followers = { ...(DB.followers||{}) };
+  if(on){ state.follows[bizId] = Date.now(); DB.followers[bizId] = followerCount(bizId) + 1; }
+  else { delete state.follows[bizId]; DB.followers[bizId] = Math.max(0, followerCount(bizId) - 1); }
+  render();
+  toast(on ? `Following ${biz.name}. Their new items show on Home` : `You unfollowed ${biz.name}`);
+  if(!sb) return;
+  const res = on
+    ? await sb.from('store_follows').upsert({ user_id: state.customerId, business_id: bizId }, { onConflict:'user_id,business_id', ignoreDuplicates:true })
+    : await sb.from('store_follows').delete().eq('user_id', state.customerId).eq('business_id', bizId);
+  if(res.error){
+    console.error('follow save failed:', res.error);
+    if(on){ delete state.follows[bizId]; DB.followers[bizId] = Math.max(0, followerCount(bizId) - 1); }
+    else { state.follows[bizId] = Date.now(); DB.followers[bizId] = followerCount(bizId) + 1; }
+    toast('Could not save. Try again', 'bad'); render(); return;
+  }
+  if(on) loadFollowedItems().then(n=>{ if(n) render(); });
+}
+function followBtnHTML(biz, cls, noCount){
+  if(!biz || isPersonal(biz) || (biz.ownerId && biz.ownerId===state.customerId)) return '';
+  const on = isFollowing(biz.id), n = followerCount(biz.id);
+  return `<button class="follow-btn ${on?'on':''} ${cls||''}" aria-pressed="${on}" aria-label="${on?'Unfollow':'Follow'} ${escapeAttr(biz.name)}" onclick="event.stopPropagation(); toggleFollow('${biz.id}')">${lineIcon(on?'check':'plus')}<span>${on?'Following':'Follow'}</span>${n && !noCount?`<span class="fol-n">${likeCountText(n)}</span>`:''}</button>`;
+}
+// The newest items of followed stores (Home starts from a small first batch,
+// so they are fetched on their own).
+async function loadFollowedItems(){
+  const ids = Object.keys(state.follows||{}); if(!sb || !ids.length) return 0;
+  const { data, error } = await sb.from('items').select(ITEM_COLS).in('business_id', ids.slice(0, 100)).eq('approval_status', 'approved').order('created_at', { ascending:false }).limit(60);
+  if(error){ console.error('loadFollowedItems:', error); return 0; }
+  return mergeItemRows(data);
+}
+function mergeItemRows(rows){
+  const have = new Set(DB.items.map(i=>i.id)); let added = 0;
+  (rows||[]).forEach(r=>{ if(!have.has(r.id)){ DB.items.push(fromDbRow('items', r)); have.add(r.id); added++; } });
+  return added;
+}
+async function ensureItemsLoaded(ids){
+  const have = new Set(DB.items.map(i=>i.id));
+  const missing = [...new Set(ids)].filter(id=>id && !have.has(id)).slice(0, 100);
+  if(!sb || !missing.length) return 0;
+  const { data, error } = await sb.from('items').select(ITEM_COLS).in('id', missing);
+  if(error){ console.error('ensureItemsLoaded:', error); return 0; }
+  return mergeItemRows(data);
+}
+function itemAddedAt(i){ return i.createdAt || i.submittedAt || 0; }
+function followedNewItems(){
+  const f = state.follows||{}; if(!Object.keys(f).length) return [];
+  const since = Date.now() - FOLLOW_NEW_DAYS*86400000;
+  return DB.items.filter(i=>f[i.businessId] && isApprovedItem(i) && itemAddedAt(i) >= since)
+    .sort((a,b)=>itemAddedAt(b)-itemAddedAt(a)).slice(0, PERSONAL_ROW_MAX);
+}
+// Loaded with the person's other data (loadDB stage 2) and after signing in.
+async function loadPersonalRows(){
+  if(!sb || !state.authed) return;
+  await Promise.all([loadRecentViews(), loadFollows()]);
+  const a = await Promise.all([ensureItemsLoaded([...(state.recent||[]), ...buyAgainIds()]), loadFollowedItems()]);
+  if(a[0] || a[1] || (state.recent||[]).length || Object.keys(state.follows||{}).length) render();
+}
+// Deals ending soon: Buy now items whose sale has an end time
+function dealsEndingItems(){
+  const now = Date.now();
+  return DB.items.filter(i=>isApprovedItem(i) && (i.listingType||'buy_now')==='buy_now' && i.stock>0 && saleOff(i)>0 && i.discountUntil && i.discountUntil > now)
+    .sort((a,b)=>a.discountUntil-b.discountUntil).slice(0, PERSONAL_ROW_MAX);
+}
+function saleEndText(end){
+  const ms = end - Date.now();
+  if(ms <= 0) return 'Sale ended';
+  if(ms < 72*3600000){
+    const h = Math.floor(ms/3600000), m = Math.floor(ms%3600000/60000), sec = Math.floor(ms%60000/1000), z = n=>String(n).padStart(2,'0');
+    return `${h}:${z(m)}:${z(sec)}`;
+  }
+  return 'Ends ' + new Date(end).toLocaleDateString(undefined, { day:'numeric', month:'short' });
+}
+function saleCountdownHTML(item, cls){
+  if(!(saleOff(item)>0) || !item.discountUntil || item.discountUntil <= Date.now()) return '';
+  return `<span class="sale-cd ${cls||''}" aria-label="Sale ends ${new Date(item.discountUntil).toLocaleString()}">${lineIcon('clock')}<span data-sale-end="${item.discountUntil}">${saleEndText(item.discountUntil)}</span></span>`;
+}
+// The rows on Home, in the order wanted; where = 'top' (after Sponsored) or 'bottom' (after the main grid)
+function personalRowsHTML(where){
+  if((state.homeListingType||'buy_now')!=='buy_now' || state.homeSearch || state.homeCategory!=='All') return '';
+  const rows = where==='top'
+    ? [['deals', 'Deals ending soon', dealsEndingItems()], ['recent', 'Recently viewed', recentlyViewedItems()]]
+    : [['again', 'Buy again', buyAgainItems()], ['follow', 'New from stores you follow', followedNewItems()]];
+  return rows.filter(r=>r[2].length).map(([key, title, list])=>`
+      <div class="section prow prow-${key}">
+        <div class="section-head rail-head"><h2>${key==='deals' ? lineIcon('zap')+' ' : ''}${title}</h2>${key==='recent' && state.authed ? `<button class="link-btn" onclick="clearRecentViews()">Clear</button>` : key==='follow' ? `<button class="link-btn" onclick="openFollowing()">Stores you follow ›</button>` : ''}</div>
+        <div class="rail">${list.map(i=>topSellingCardHTML(i)).join('')}</div>
+      </div>`).join('');
+}
+async function clearRecentViews(){
+  state.recent = []; render();
+  if(sb && state.authed && state.customerId){ const { error } = await sb.from('item_views').delete().eq('user_id', state.customerId); if(error) console.error('clearRecentViews:', error); }
+}
+function openFollowing(){ state.storesFilter = 'following'; go('custStores'); }
 async function loadLikes(){
   if(!sb || !state.authed || !state.customerId) return;
   const { data, error } = await sb.from('item_likes').select('item_id,price_at_like').eq('user_id', state.customerId);
@@ -12794,6 +13065,12 @@ function customerNotifications(){
     if(c.kind==='offer' && (c.offerStatus==='accepted' || c.offerStatus==='declined'))
       notifs.push({ id:'cmt_'+c.id+'_'+c.offerStatus, itemId:c.itemId, icon: c.offerStatus==='accepted' ? '🤝' : '💬', text: c.offerStatus==='accepted' ? `Your offer of ${money(c.offerAmount)} on “${nm}” was accepted. Buy it at that price` : `Your offer on “${nm}” was declined`, ts:c.decidedAt||c.createdAt });
     else if(c.reply) notifs.push({ id:'cmt_'+c.id+'_r', itemId:c.itemId, icon:'💬', text:`The seller answered you on “${nm}”`, ts:c.repliedAt||c.createdAt });
+  });
+  // new items from stores the person follows (added after they followed, last 14 days)
+  const fol = state.follows||{}, since = Date.now() - 14*86400000;
+  DB.items.filter(i=>fol[i.businessId] && isApprovedItem(i) && itemAddedAt(i) > Math.max(fol[i.businessId], since)).forEach(i=>{
+    const biz = DB.businesses.find(b=>b.id===i.businessId);
+    notifs.push({ id:'fol_'+i.id, itemId:i.id, icon:'🏪', text:`New from ${escapeAttr(biz ? biz.name : 'a store you follow')}: “${escapeAttr(i.name)}”`, ts:itemAddedAt(i) });
   });
   return notifs.sort((a,b)=>b.ts-a.ts).slice(0,8);
 }
@@ -13497,7 +13774,7 @@ function featSpotHTML(item){
   const biz = DB.businesses.find(b=>b.id===item.businessId);
   return `
   <div class="feat-spot" role="link" tabindex="0" onclick="openItemDetail('${item.id}')" onkeydown="if(event.key==='Enter')this.click()">
-    <div class="fs-img">${itemThumbHTML(item)}${(item.listingType||'buy_now')==='buy_now' && item.discountPercent>0 ? `<span class="img-disc">-${item.discountPercent}%</span>` : ''}</div>
+    <div class="fs-img">${itemThumbHTML(item)}${(item.listingType||'buy_now')==='buy_now' && saleOff(item)>0 ? `<span class="img-disc">-${saleOff(item)}%</span>` : ''}</div>
     <div class="fs-body">
       ${biz ? `<span class="fs-store">${escapeAttr(biz.name)}</span>` : ''}
       <h3>${escapeAttr(item.name)}</h3>
@@ -13588,7 +13865,7 @@ function topSellingCardHTML(item, showName=true){
       ${oosStickerHTML(item)}
       ${ratingBadgeHTML(item.businessId)}
       ${isFeaturedNow(item)?`<span class="feat-badge">⭐ Sponsored</span>`:''}
-      ${!isAuction && !isRental && item.discountPercent>0?`<span class="img-disc">-${item.discountPercent}%</span>`:''}
+      ${!isAuction && !isRental && saleOff(item)>0?`<span class="img-disc">-${saleOff(item)}%</span>`:''}
       ${isAuction?auctionTimeBadgeHTML(item.id):''}
       ${isRental?`<button class="top-add-btn" ${bookedNow?'disabled style="opacity:.4;"':''} onclick="event.stopPropagation(); ${soon?`openBookRentalItem('${item.id}')`:`openRentItem('${item.id}')`}" title="${soon?'Book this':bookedNow?'Currently booked':'Rent this'}">${soon?'🕒':bookedNow?'🔒':'📅'}</button>`:''}
     </div>
@@ -13596,9 +13873,9 @@ function topSellingCardHTML(item, showName=true){
       ${showName?`<h3>${item.name}</h3>`:''}
       <div class="row between" style="align-items:baseline;">
         <div class="price">${itemPriceLine(item)}</div>
-        ${!isAuction && !isRental && item.discountPercent>0?`<span class="discount-badge">${item.discountPercent}% OFF</span>`:''}
+        ${!isAuction && !isRental && saleOff(item)>0?`<span class="discount-badge">${saleOff(item)}% OFF</span>`:''}
       </div>
-      ${!isAuction && !isRental ? soldLabelHTML(item) : ''}
+      ${!isAuction && !isRental ? soldLabelHTML(item) + saleCountdownHTML(item, 'card') : ''}
       ${soon?`<p class="muted" style="font-size:.72em; margin-top:2px;">From ${fmtDateShort(item.availableFrom)}</p>`
         :bookedNow?`<p class="muted" style="font-size:.72em; margin-top:2px; color:var(--red);">Booked until ${fmtDateShort(isoDateStr(bookedNow.end))}</p>`
         :itemDeliveryNoteHTML(item)}
@@ -13623,7 +13900,7 @@ function storeItemCardHTML(item, qty){
       <h3>${item.name}</h3>
       <div class="row between" style="align-items:baseline;">
         <div class="price">${itemPriceLine(item)}</div>
-        ${item.discountPercent>0?`<span class="discount-badge">${item.discountPercent}% OFF</span>`:''}
+        ${saleOff(item)>0?`<span class="discount-badge">${saleOff(item)}% OFF</span>`:''}
       </div>
       ${itemDeliveryNoteHTML(item)}
       ${qty>0?`
@@ -13639,6 +13916,7 @@ function storeItemCardHTML(item, qty){
 // everything about it" (stock, category, delivery, full auction status) lives.
 function openItemDetail(itemId){
   state.sheet = null; state.sheetData = null;
+  recordView(itemId);
   if(state.screen==='custItem' && state.viewItemId===itemId){ render(); return; }
   if(state.screen==='custItem'){
     // item -> related item: remember this item so Back returns to it
@@ -13665,7 +13943,7 @@ function itemDetailRowsHTML(item){
   Object.entries(itemOptions(item)).forEach(([n,vals])=>add(escapeAttr(n), vals.map(z=>escapeAttr(z)).join(' · ')));
   if(!isAuction && !isRental){
     add('Price', money(item.price));
-    if(item.discountPercent>0){ add('Discount', `${item.discountPercent}% off`); add('You pay', money(effectivePrice(item))); }
+    if(saleOff(item)>0){ add('Discount', `${saleOff(item)}% off`); add('You pay', money(effectivePrice(item))); }
     add('In stock', isOutOfStock(item) ? 'Out of stock' : (item.stock!=null ? `${item.stock} available` : 'Yes'));
   }
   if(isRental){
@@ -13778,8 +14056,9 @@ function renderCustItem(){
           ${reviewSummaryChipHTML(item)}
           <div class="ip-price-row">
             <span class="price ip-price">${itemPriceLine(item)}</span>
-            ${!isAuction && !isRental && item.discountPercent>0 ? `<span class="ip-was">${money(item.price)}</span><span class="discount-badge">${item.discountPercent}% OFF</span>` : ''}
+            ${!isAuction && !isRental && saleOff(item)>0 ? `<span class="ip-was">${money(item.price)}</span><span class="discount-badge">${saleOff(item)}% OFF</span>` : ''}
           </div>
+          ${!isAuction && !isRental && saleCountdownHTML(item) ? `<p class="ip-sale-end">Sale ends in ${saleCountdownHTML(item, 'ip')}</p>` : ''}
           <p class="ip-stock">${isAuction ? '' : isOutOfStock(item) ? '<span class="status-pill bad">Out of stock</span>' : isRental ? '' : `<span class="status-pill ok">In stock${item.stock!=null?` · ${item.stock} left`:''}</span>`}</p>
           <div class="ip-actions">${itemActionsHTML(item)}</div>
           <div class="ip-ship">⛴️ ${!DELIVERY_ON ? (isRental ? `Pick up from ${escapeAttr(biz?biz.name:'the seller')}` : `Pickup or the seller's own delivery. You arrange it with ${escapeAttr(biz?biz.name:'the seller')} after ordering.`) : isRental ? (item.rentalFulfillment==='pickup' ? `Pick up from ${escapeAttr(biz?biz.name:'the store')}` : `Delivered by ${escapeAttr(biz?biz.name:'the store')}`) : (isGreaterMale(bizIsland(biz)) ? `Ships from ${escapeAttr(bizIsland(biz))}. ${item.freeDelivery!==false?'Free delivery in Greater Malé zones; boat and island delivery is set by the store.':'Delivery fee is added at checkout.'}` : `Ships from ${escapeAttr(bizIsland(biz))}. Delivered on ${escapeAttr(bizIsland(biz))}, or by boat to Malé. The store sets the delivery charge when it confirms your order.`)}</div>
@@ -13798,7 +14077,7 @@ function renderCustItem(){
           <div class="ip-seller">
             ${storeLogoHTML(biz, 44)}
             <div style="flex:1; min-width:0;"><strong>${escapeAttr(biz.name)}</strong><p class="muted" style="font-size:.86em;">${escapeAttr(bizIsland(biz))}${isPersonal(biz) ? ' · Personal seller' : biz.category?` · ${escapeAttr(String(biz.category).split(',').slice(0,3).join(', '))}`:''}</p></div>
-            <button class="btn btn-outline btn-sm" onclick="openFeedItem('${item.id}')">${isPersonal(biz) ? 'Their items' : 'Visit store'}</button>
+            <div class="ip-seller-acts">${followBtnHTML(biz, 'sm')}<button class="btn btn-outline btn-sm" onclick="openFeedItem('${item.id}')">${isPersonal(biz) ? 'Their items' : 'Visit store'}</button></div>
           </div>` : ''}
         </section>
         ${itemCommentsHTML(item)}
@@ -13812,6 +14091,11 @@ function renderCustItem(){
       <section class="ip-related">
         <h2>More from ${escapeAttr(biz?biz.name:'this store')}</h2>
         <div class="top-grid ip-grid">${moreFromStore.map(i=>topSellingCardHTML(i)).join('')}</div>
+      </section>` : ''}
+      ${recentlyViewedItems(item.id).length ? `
+      <section class="ip-related">
+        <h2>Recently viewed</h2>
+        <div class="rail">${recentlyViewedItems(item.id).map(i=>topSellingCardHTML(i)).join('')}</div>
       </section>` : ''}
     </div>
   `);
@@ -13890,9 +14174,9 @@ function sheetItemDetail(){
     <h2 style="margin-bottom:6px;">${item.name}</h2>
     <div class="row" style="justify-content:center; gap:8px; align-items:baseline;">
       <div class="price" style="font-size:1.3em;">${itemPriceLine(item)}</div>
-      ${!isAuction && !isRental && item.discountPercent>0?`<span class="discount-badge">${item.discountPercent}% OFF</span>`:''}
+      ${!isAuction && !isRental && saleOff(item)>0?`<span class="discount-badge">${saleOff(item)}% OFF</span>`:''}
     </div>
-    ${!isAuction && !isRental && item.discountPercent>0?`<p class="muted" style="font-size:.8em; text-decoration:line-through; margin-top:2px;">${money(item.price)}</p>`:''}
+    ${!isAuction && !isRental && saleOff(item)>0?`<p class="muted" style="font-size:.8em; text-decoration:line-through; margin-top:2px;">${money(item.price)}</p>`:''}
   </div>
   <div class="glass card tight" style="margin-bottom:14px;">
     <div class="row between"><span class="muted">Category</span><span>${item.category||'General'}</span></div>
@@ -14075,12 +14359,14 @@ function renderCustHome(){
           </div>
           ${featured.length > featPerView() && !featLoops(featured, featPerView()) ? `<div class="dots" id="featuredDots">${Array.from({length:Math.ceil(featured.length/featPerView())},(_,idx)=>`<span class="dot ${idx===0?'active':''}"></span>`).join('')}</div>` : ''}
       </div>` : ''}
+      ${personalRowsHTML('top')}
       <div class="section">
         <h2 style="margin-bottom:12px;">${(state.homeListingType||'buy_now')==='buy_now' && filtered.some(i=>unitsSold(i.id)) ? 'Bestsellers' : 'New arrivals'}</h2>
         <div class="top-grid">
           ${filtered.length? filtered.slice(0, topGridMax()).map(i=>topSellingCardHTML(i)).join('') : `<div class="empty" style="grid-column:1/-1;"><span class="ic">📭</span>No items match</div>`}
         </div>
       </div>
+      ${personalRowsHTML('bottom')}
       ${moreRailsHTML(filtered.slice(topGridMax()))}`}
     </div>
   `);
@@ -14219,7 +14505,7 @@ function renderDeskHome(){
   const allOfType = DB.items.filter(i=>(i.listingType||'buy_now')===(state.homeListingType||'buy_now'));
   const featNow = viewShuffle(featuredItemsNow(state.homeListingType||'buy_now'), 7);
   const featShow = featNow.length;   // all sponsored items: 4 on screen, slide for more
-  const picks = featNow.length ? featNow.slice(0, featShow) : viewShuffle(allOfType.filter(i=>isApprovedItem(i)).filter(i=>i.discountPercent>0), 3).concat(viewShuffle(allOfType.filter(i=>isApprovedItem(i) && !(i.discountPercent>0)), 5)).slice(0, 6);
+  const picks = featNow.length ? featNow.slice(0, featShow) : viewShuffle(allOfType.filter(i=>isApprovedItem(i)).filter(i=>saleOff(i)>0), 3).concat(viewShuffle(allOfType.filter(i=>isApprovedItem(i) && !(saleOff(i)>0)), 5)).slice(0, 6);
   const tiles = viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 13).slice(0, 14);
   const typeLabel = (LISTING_TYPE_META[state.homeListingType]||LISTING_TYPE_META.buy_now).label;
   const gridTitle = state.homeSearch ? `Results for “${escapeAttr(state.homeSearch)}”` : state.homeCategory!=='All' ? state.homeCategory : state.homeListingType==='buy_now' ? 'New arrivals' : typeLabel;
@@ -14235,6 +14521,7 @@ function renderDeskHome(){
         <div class="desk-sec-head"><div><h2${featNow.length?' class="feat-title"':''}>${featNow.length?'Sponsored':'Today’s picks'}</h2><p class="muted">${featNow.length?'Hand-picked items from stores across the Maldives':state.homeListingType==='buy_now'?'From stores across the Maldives':typeLabel+' from stores near you'}</p></div><button class="link-btn" onclick="deskScrollTo('deskGrid')">See all</button></div>
         ${featNow.length && picks.length <= 3 ? `<div class="feat-spots desk-spots" style="--n:${picks.length};">${picks.map(featSpotHTML).join('')}</div>` : featNow.length ? `<div class="desk-row desk-row-feat${featLoops(picks, deskFeatPerView())?' feat-loop':''}" id="deskFeatRow">${featLoopCardsHTML(picks, deskFeatPerView(), i=>topSellingCardHTML(i), 'deskFeatRow')}</div>` : `<div class="desk-row">${picks.map(i=>topSellingCardHTML(i)).join('')}</div>`}
       </section>` : ''}
+      ${personalRowsHTML('top')}${personalRowsHTML('bottom')}
       <section class="desk-promos">
         <div class="desk-promo p-sell${siteImg('promo_sell')?' has-photo':''}" ${siteImg('promo_sell')?`style="--promo-img:url('${escapeAttr(siteImg('promo_sell'))}')"`:''}><div><h3>Sell on Maarukeytu</h3><p>Open a store for free and start selling across the islands. Customers pay you by bank transfer or Swipe.</p><button class="db-cta dark" onclick="enterRole('business')">Open a store</button> <button class="db-cta dark" onclick="startSellItem()">Sell one item</button></div><span class="dp-art">🏪</span></div>
         ${DELIVERY_ON ? `<div class="desk-promo p-ride${siteImg('promo_ride')?' has-photo':''}" ${siteImg('promo_ride')?`style="--promo-img:url('${escapeAttr(siteImg('promo_ride'))}')"`:''}><div><h3>Deliver on your island</h3><p>Pick your island, go online, and get jobs from stores on your island and near you.</p><button class="db-cta dark" onclick="enterRole('delivery')">Become a rider</button></div><span class="dp-art">🛵</span></div>` : ''}
@@ -14366,6 +14653,7 @@ function renderCustStore(){
     ${heroSlides.length ? sfSlidesHTML(biz, heroSlides, false, true) : topbar(`<span class="store-head">${storeLogoHTML(biz, 32)}<span>${escapeAttr(biz.name)}</span></span>`, '', { badge:`<button class="iconbtn" aria-label="Share this store" onclick="openShare('store','${biz.id}')">${ICON_SHARE}</button>` })}
     ${editing ? sfxHeaderBarHTML(biz, heroSlides, sfSlides.length) : ''}
     <div style="padding:4px 0 0;" class="${editing?'sfx-on':''}">
+      ${!editing && followBtnHTML(biz) ? `<div class="store-follow-row"><span class="muted">${followerCount(biz.id) ? `${likeCountText(followerCount(biz.id))} follower${followerCount(biz.id)===1?'':'s'}` : 'Follow to see their new items first'}</span>${followBtnHTML(biz, '', true)}</div>` : ''}
       <div class="tabs">
         <button class="tab ${state.storeTab==='buyNow'?'active':''}" onclick="setStoreTab('buyNow')">Buy Now</button>
         <button class="tab ${state.storeTab==='auction'?'active':''}" onclick="setStoreTab('auction')">Auction</button>
@@ -14455,7 +14743,7 @@ function sfItemsFor(sec, items){
   const src = sec.source || 'all';
   let list;
   if(src==='picked') list = (sec.items||[]).map(id=>items.find(i=>i.id===id)).filter(Boolean);
-  else if(src==='sale') list = sortByAppSales(items.filter(i=>i.discountPercent>0));
+  else if(src==='sale') list = sortByAppSales(items.filter(i=>saleOff(i)>0));
   else if(src.startsWith('cat:')) list = sortByAppSales(items.filter(i=>(i.category||'General')===src.slice(4)));
   else list = sortByAppSales(items);
   const max = sec.type==='grid' ? (Number(sec.limit)||4) : (Number(sec.limit)||12);
@@ -14606,7 +14894,7 @@ function sfTopStripHTML(items, preview){
           ${sold ? `<span class="sf-rank">#${k+1}</span>` : ''}
           <h3>${t(it.name)}</h3>
           <div class="price">${itemPriceLine(it)}</div>
-          ${it.discountPercent>0?`<span class="discount-badge">${it.discountPercent}% OFF</span>`:''}
+          ${saleOff(it)>0?`<span class="discount-badge">${saleOff(it)}% OFF</span>`:''}
           ${soldLabelHTML(it)}
         </div>
       </div>`).join('')}</div></div>`;
@@ -14812,7 +15100,7 @@ async function sfQuickStart(){
   const biz = currentBiz(); const live = sfStoreItems(biz);
   const cats = storeCategoriesForItems(live).sort((a,b)=>live.filter(i=>i.category===b).length - live.filter(i=>i.category===a).length);
   const secs = [];
-  if(live.some(i=>i.discountPercent>0)) secs.push({ id:uid('sf'), type:'row', title:'On sale', source:'sale' });
+  if(live.some(i=>saleOff(i)>0)) secs.push({ id:uid('sf'), type:'row', title:'On sale', source:'sale' });
   cats.slice(0, SF_MAX_SECTIONS - secs.length).forEach(c=>secs.push({ id:uid('sf'), type:'row', title:c, source:'cat:'+c }));
   if(await saveStorefront(biz, secs)) toast('Sections added. Tap one to change it');
 }
@@ -16575,7 +16863,7 @@ async function signOutCustomer(){
   if(fbAuth) await fbAuth.signOut();
   applySession(null);
   _screenHistory = [];
-  state.favourites = {}; _likePrice = {}; _cmt.clear(); _myCmtSig = '';
+  state.favourites = {}; _likePrice = {}; _cmt.clear(); _myCmtSig = ''; state.recent = []; state.follows = {};
   state.role='customer'; state.activeBizId=null; state.activeDelId=null; state.drawerOpen=false;
   go('custHome');
   toast('Signed out');

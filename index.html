@@ -4755,7 +4755,11 @@ function contactHTML(phone, who){
 // transfer. Swipe's 1% charge is taken by Swipe from the store's payment, so
 // the store bears all of it. Keep in sync with swipe-order-webhook and
 // approve_order_payment (2026-12-04_platform_fee_1pct.sql).
-const PLATFORM_FEE_RATE = 0.01;
+// Switched off for now (2026-12-05, the owner's ask: "Remove the swipe part and
+// 1% charge to the app per transaction part for now"). true brings each back.
+const SWIPE_ON = false;     // Swipe payments, Connect Swipe, the admin switch
+const APP_FEE_ON = false;   // Maarukeytu's 1% on Buy now and rental orders (auction wins keep 5%)
+const PLATFORM_FEE_RATE = APP_FEE_ON ? 0.01 : 0;
 // Auction wins pay 5% (2026-12-05, the owner's ask); Buy now and rentals 1%.
 // Keep in sync with platform_fee_rate() (2026-12-05_auction_fee_5pct.sql) and swipe-order-webhook.
 const AUCTION_FEE_RATE = 0.05;
@@ -4790,7 +4794,7 @@ function buyNowNeedsPayment(o){ return swipeOrderNeedsPayment(o) || (o && o.paym
 function bizHasBankAccount(biz){ return !!(biz && String(biz.accountNumber||'').trim()); }
 // Swipe is offered only once the admin has switched it on (Admin -> Settings,
 // after the Swipe server keys are added) and the store has connected it.
-function swipeLive(){ return SWIPE_PREVIEW || !!(DB.settings && DB.settings.swipeEnabled); }
+function swipeLive(){ return SWIPE_ON && (SWIPE_PREVIEW || !!(DB.settings && DB.settings.swipeEnabled)); }
 function bizTakesSwipe(biz){ return !!(biz && biz.swipeConnected && swipeLive()); }
 function bizCanTakeOrders(biz){ return !!(biz && (bizTakesSwipe(biz) || bizHasBankAccount(biz))); }
 let _ckPay = {};                  // checkout: chosen payment per store id
@@ -4867,6 +4871,7 @@ function orderApprovalHTML(o){
 function transferFeeRowsHTML(o){
   const total = Number(o.total)||0;
   const due = o.platformFeeDue!=null ? o.platformFeeDue : platformFeeFor(total, 0, feeRateFor(o));
+  if(!(due>0) && !(o.platformFee>0)) return '';
   return `
   <div class="glass card tight fee-card" style="margin-top:10px;">
     <div class="row between"><span class="muted">Customer paid ${o.paymentMethod==='cash_on_pickup' ? 'in cash' : 'by transfer'}</span><span>${money(total)}</span></div>
@@ -6333,7 +6338,7 @@ function adminHomeTab(){
       <h2 id="admMonthH">This month</h2>
       <div class="adm-kpis">
         ${kpi(money(sales),'Sales through the app',`${paidMonth.length} paid order${paidMonth.length===1?'':'s'}`,'orders')}
-        ${kpi(money(feesMonth),'Maarukeytu fees earned','1% of orders, 5% of auction wins','fees')}
+        ${kpi(money(feesMonth),'Maarukeytu fees earned',APP_FEE_ON ? '1% of orders, 5% of auction wins' : '5% of auction wins','fees')}
         ${kpi(money(feesOwed),'Fees not yet received',feesOwed>0?'Owed by stores':'Nothing owed','fees')}
         ${kpi(ordersMonth,'Orders placed',`${buyers} buyer${buyers===1?'':'s'} in total`,'orders')}
         ${kpi(stores,'Stores',`${sellers} personal seller${sellers===1?'':'s'}`,'businesses')}
@@ -6719,7 +6724,7 @@ function billDocHTML(b){
     </tfoot></table>
     <div class="bd-pay">${b.status==='paid' ? `<strong>Paid${b.paidAt?' on '+new Date(b.paidAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}. Thank you.</strong>` :
       String(st.bankAccountNumber||'').trim() ? `<span>Pay by bank transfer to</span><strong>${t(st.bankAccountName||'Maarukeytu')} · ${t(st.bankAccountNumber)}</strong><span>Use <b>${t(b.number)}</b> as the reference.</span>` : `<span>Ask Live support how to pay this bill.</span>`}</div>
-    <p class="bd-note">Customers paid your store directly by Swipe or bank transfer. Maarukeytu's fee is 1% of each paid order and 5% of each auction win; Swipe's own 1% charge was taken by Swipe.</p>
+    <p class="bd-note">${APP_FEE_ON ? `Customers paid your store directly${SWIPE_ON?' by Swipe or bank transfer':''}. Maarukeytu's fee is 1% of each paid order and 5% of each auction win${SWIPE_ON?'; Swipe\u2019s own 1% charge was taken by Swipe':''}.` : `Customers paid your store directly. Maarukeytu's fee is 5% of each auction win.`}</p>
   </div>`;
 }
 function sheetStoreBill(){
@@ -6955,7 +6960,7 @@ function sheetFeatureItem(){
   <p class="muted" style="font-size:.86em; margin:12px 0;">Pay Maarukeytu, then we check the payment and put your item on the Featured list. It starts when approved.</p>
   <div class="stack">
     <div class="pay-option selected" aria-label="Bank transfer"><div class="ic">🏦</div><div class="txt"><h3>Bank transfer to Maarukeytu</h3><small>Upload your slip. We check it and approve</small></div></div>
-    <div class="pay-option" style="opacity:.55;" aria-disabled="true"><div class="ic swipe-ic">S</div><div class="txt"><h3>Swipe</h3><small>Coming soon: Maarukeytu's Swipe payments aren't set up yet</small></div></div>
+    ${SWIPE_ON ? `<div class="pay-option" style="opacity:.55;" aria-disabled="true"><div class="ic swipe-ic">S</div><div class="txt"><h3>Swipe</h3><small>Coming soon: Maarukeytu's Swipe payments aren't set up yet</small></div></div>` : ''}
   </div>
   ${hasBank ? `
   <div class="acct-box" style="margin-top:12px;"><div class="lbl">Transfer ${money(st.featuredPrice)} to</div><div class="val">${acctValHTML(st.bankAccountName, st.bankAccountNumber)}</div></div>
@@ -7041,7 +7046,7 @@ async function adminSaveSettings(){
   if(!(slots>=1 && slots<=200)){ toast('Featured spots must be 1 to 200','bad'); return; }
   if(!(price>=0)){ toast('Enter a featured price','bad'); return; }
   if(!(days>=1 && days<=60)){ toast('Featured days must be 1 to 60','bad'); return; }
-  const row = { swipe_enabled: !!(document.getElementById('set_swipe')||{}).checked, featured_slots:slots, featured_price:price, featured_days:days, bank_account_name: val('set_bank_name').trim()||null, bank_account_number: val('set_bank_no').replace(/\s+/g,'')||null, updated_at:new Date().toISOString() };
+  const row = { swipe_enabled: document.getElementById('set_swipe') ? document.getElementById('set_swipe').checked : !!st.swipeEnabled, featured_slots:slots, featured_price:price, featured_days:days, bank_account_name: val('set_bank_name').trim()||null, bank_account_number: val('set_bank_no').replace(/\s+/g,'')||null, updated_at:new Date().toISOString() };
   const adLink = val('set_ad_link').trim();
   if(adLink && !/^https?:\/\//i.test(adLink)){ toast('The ad link must start with https://','bad'); return; }
   const adOn = !!(document.getElementById('set_ad_on')||{}).checked;
@@ -7151,9 +7156,9 @@ function adminSettingsTab(){
       <div class="field" style="flex:1; min-width:140px;"><label for="set_price">Price (MVR)</label><input id="set_price" type="number" min="0" step="0.01" value="${st.featuredPrice}"></div>
       <div class="field" style="flex:1; min-width:140px;"><label for="set_days">Days featured</label><input id="set_days" type="number" min="1" max="60" value="${st.featuredDays}"></div>
     </div>
-    <h3 style="margin-top:8px;">Swipe payments</h3>
+    ${SWIPE_ON ? `    <h3 style="margin-top:8px;">Swipe payments</h3>
     <label class="chk-row" style="margin:8px 0 6px;"><input type="checkbox" id="set_swipe" ${st.swipeEnabled?'checked':''}><span class="chk-circle">${'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6l3 3 5-6"/></svg>'}</span><span>Swipe is set up. Offer Swipe at checkout for stores that connected it</span></label>
-    <p class="muted" style="font-size:.84em; margin-bottom:12px;">Turn this on only after the Swipe server keys (SWIPE_TOKEN_URL and SWIPE_API_BASE_URL) are added in Supabase. While it's off, customers pay by bank transfer.</p>
+    <p class="muted" style="font-size:.84em; margin-bottom:12px;">Turn this on only after the Swipe server keys (SWIPE_TOKEN_URL and SWIPE_API_BASE_URL) are added in Supabase. While it's off, customers pay by bank transfer.</p>` : ''}
     <h3 style="margin-top:8px;">Maarukeytu bank account</h3>
     <p class="muted" style="font-size:.86em; margin:4px 0 10px;">Shown to stores paying Maarukeytu by bank transfer (item extensions, featured items, monthly bills).</p>
     <div class="field"><label for="set_bank_name">Account name</label><input id="set_bank_name" value="${escapeAttr(st.bankAccountName||'')}" placeholder="e.g. Maarukeytu Pvt Ltd"></div>
@@ -8699,9 +8704,9 @@ function renderBizHome(biz,t){
 
       <div class="dash-2">
       <div class="section">
-        ${biz.swipeConnected && !swipeLive() ? `<div class="card tight notice-info" style="margin-bottom:10px;"><p style="font-size:.86em;">Your Swipe account is saved. Customers will see Swipe once Maarukeytu switches Swipe payments on; until then they pay you by bank transfer.</p></div>` : ''}
-        <div class="section-head"><h2>Payments</h2>${biz.swipeConnected?`<button class="link-btn" onclick="openSheet('connectSwipe')">Update</button>`:''}</div>
-        ${biz.swipeConnected ? `
+        ${SWIPE_ON && biz.swipeConnected && !swipeLive() ? `<div class="card tight notice-info" style="margin-bottom:10px;"><p style="font-size:.86em;">Your Swipe account is saved. Customers will see Swipe once Maarukeytu switches Swipe payments on; until then they pay you by bank transfer.</p></div>` : ''}
+        <div class="section-head"><h2>Payments</h2>${SWIPE_ON && biz.swipeConnected?`<button class="link-btn" onclick="openSheet('connectSwipe')">Update</button>`:''}</div>
+        ${SWIPE_ON && biz.swipeConnected ? `
         <div class="glass card">
           <div class="row between"><span class="muted">Status</span><span class="status-pill ok">Connected</span></div>
           <div class="divider"></div>
@@ -8711,12 +8716,12 @@ function renderBizHome(biz,t){
         <div class="card ${bizHasBankAccount(biz)?'notice-info':'notice-warn'}">
           <h3>${bizHasBankAccount(biz) ? 'Taking orders by bank transfer' : 'Add your bank account to take orders'}</h3>
           <p style="font-size:.88em; margin-top:4px;">${bizHasBankAccount(biz)
-            ? 'Customers transfer to your account below and upload the slip; you check it and approve. Maarukeytu keeps 1% of each paid order (5% on auction wins), billed once a month. Connect Swipe too if you want customers to be able to pay in the Swipe app.'
-            : 'Customers can order once you add a bank account (Settings) or connect Swipe.'}</p>
+            ? `Customers transfer to your account below and upload the slip; you check it and approve. ${APP_FEE_ON ? 'Maarukeytu keeps 1% of each paid order (5% on auction wins), billed once a month.' : 'Maarukeytu takes no fee on your sales. Auction wins pay a 5% fee, billed once a month.'}${SWIPE_ON ? ' Connect Swipe too if you want customers to be able to pay in the Swipe app.' : ''}`
+            : `Customers can order once you add a bank account (Settings)${SWIPE_ON ? ' or connect Swipe' : ''}.`}</p>
           ${feesDue>0 ? `<div class="row between" style="margin-top:10px;"><span class="muted">Fees due to Maarukeytu</span><strong>${money(feesDue)}</strong></div>` : ''}
           <div class="row" style="gap:8px; margin-top:12px; flex-wrap:wrap;">
             ${bizHasBankAccount(biz) ? '' : `<button class="btn btn-primary btn-sm" onclick="openSheet('bizSettings')">Add bank account</button>`}
-            <button class="btn ${bizHasBankAccount(biz)?'btn-outline':'btn-ghost'} btn-sm" onclick="openSheet('connectSwipe')">Connect Swipe (optional)</button>
+            ${SWIPE_ON ? `<button class="btn ${bizHasBankAccount(biz)?'btn-outline':'btn-ghost'} btn-sm" onclick="openSheet('connectSwipe')">Connect Swipe (optional)</button>` : ''}
           </div>
         </div>`}
       </div>
@@ -16255,7 +16260,7 @@ const POLICY_CONTENT = {
     <h3>Auctions</h3>
     <p>When an auction ends, the highest bid becomes an order. You'll choose a delivery zone and payment method to finish placing it, the same as any other order.</p>
     <h3>Item extensions</h3>
-    <p>Maarukeytu's fee is 1% of every paid Buy now or rental order and 5% of every auction win, however the customer pays: Swipe, bank transfer or cash. A personal seller can list 1 auction a month, and can't list new items while the fee on an auction win is unpaid. Swipe's own 1% charge is separate and taken by Swipe. The fees are billed to the store once a month.</p>
+    <p>${APP_FEE_ON ? `Maarukeytu's fee is 1% of every paid Buy now or rental order and 5% of every auction win, however the customer pays.` : `Maarukeytu takes no fee on Buy now or rental orders. Auction wins pay a 5% fee, however the customer pays.`} A personal seller can list 1 auction a month, and can't list new items while the fee on an auction win is unpaid.${SWIPE_ON ? ` Swipe's own 1% charge is separate and taken by Swipe.` : ''} The fees are billed to the store once a month.</p>
     <p>Every store can list up to 50 items for free. Personal sellers (selling without a store) can list up to 5 items. A store can raise its limit with an item extension for 1, 2 or 3 months, paid once, up front, to Maarukeytu by bank transfer: up to 100 items for MVR 100 a month, up to 150 items for MVR 150 a month, or up to 200 items for MVR 200 a month. Ask for one through Live support; it starts once the payment is confirmed. When it ends, you can't add items until you renew. If it isn't renewed within 15 days, only the first 50 items you added stay listed; the rest are put on hold and hidden from customers, and one month later items still on hold are deleted permanently. Renewing before then brings them back. The same applies to a monthly bill for Maarukeytu's fee that is still unpaid 15 days after its due date: only the first 50 items stay listed, the rest are put on hold and deleted a month later, and paying the bill brings them back. This fee covers platform access and is refundable only as described in our Return &amp; Refund Policy.</p>
     <h3>Payment disputes</h3>
     <p>If a payment looks wrong, contact the store first. If it isn't resolved, contact Maarukeytu support (see Contact us below).</p>

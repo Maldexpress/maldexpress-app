@@ -1245,16 +1245,16 @@
   .featured-scroll .rv.rv-in, .desk-row-feat .rv.rv-in{transform:none;}
   /* side-scrolling rows only ever move sideways */
   .rail, .featured-scroll, .feat-grid, .desk-row-feat, .gal-track, .gal-thumbs{overflow-y:hidden !important; overscroll-behavior-y:auto; touch-action:pan-x pan-y;}
-  .feat-loop{scroll-snap-type:none !important; scroll-behavior:auto !important;}
-  .feat-loop .top-card{scroll-snap-align:none !important;}
+  .feat-loop{scroll-snap-type:x mandatory !important;}
+  .feat-loop > *{scroll-snap-align:start !important;}
   .store-more{display:flex; justify-content:center; margin:18px 0 8px;}
   .ip-back svg, .back-btn svg{display:block;}
   .topbar .back-btn + .iconbtn{margin-left:-2px;}
   .store-more .btn{width:auto; min-width:220px; padding:0 28px; border-radius:999px;}
-  .feat-loop > .top-card{transform:translate3d(var(--fx, 0px), 0, 0); will-change:transform;}
+  
   .feat-loop{padding-top:8px !important; margin-top:-8px !important;}   /* room for the gold outline and the hover lift */
   /* the nonstop row fades out at both ends instead of chopping cards off */
-  .feat-loop{-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%); mask-image:linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);}
+  
   /* Sponsored cards keep their gold edge when hovered, and the lift has room */
   .feat-panel .desk-row-feat{padding-top:8px; margin-top:-8px;}
   .feat-panel .top-card:hover .img-wrap{box-shadow:0 0 0 2px #F3C94F, 0 14px 30px rgba(160,110,10,.22) !important;}
@@ -2868,6 +2868,18 @@
   .feat-few .top-card h3{font-size:.84em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
   .feat-few .feat-badge, .feat-few .sold-tag, .feat-few .deliv-note, .feat-few .discount-badge{display:none;}
   @media (min-width:640px){ .feat-spots{display:grid; grid-template-columns:repeat(2, minmax(0,1fr));} .feat-spot .fs-img{flex-basis:120px; width:120px; height:120px;} }
+  /* Sponsored rows that step every 5 s: part of the next card always shows */
+  .feat-spot-row{display:flex; gap:10px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; margin:0 -20px; padding:4px 20px 10px; scroll-padding:0 20px; touch-action:pan-x pan-y;}
+  .feat-spot-row::-webkit-scrollbar{display:none;}
+  .feat-spot-row > .feat-spot{flex:0 0 84%; min-width:0;}
+  @media (max-width:1023px){ .feat-panel .featured-scroll.feat-grid.feat-loop{grid-auto-columns:calc((100% - 3*8px) / 3.4);} }
+  @media (min-width:640px) and (max-width:1023px){ .feat-panel .featured-scroll.feat-grid.feat-loop{grid-auto-columns:calc((100% - 6*8px) / 6.4);} }
+  @media (min-width:1024px){
+    .feat-panel .desk-row-feat.feat-loop{grid-auto-columns:calc((100% - 6*18px) / 6.35);}
+  }
+  @media (min-width:1024px) and (max-width:1279px){ .feat-panel .desk-row-feat.feat-loop{grid-auto-columns:calc((100% - 5*18px) / 5.35);} }
+  @media (min-width:1600px){ .feat-panel .desk-row-feat.feat-loop{grid-auto-columns:calc((100% - 7*18px) / 7.35);} }
+
 </style>
 </head>
 <body>
@@ -13482,7 +13494,8 @@ function featFewHTML(featured){
   return `
   <div class="section feat-panel feat-few-panel${sponsoredBgClass()}" ${sponsoredBgStyle()}>
     <h2 class="feat-title">Sponsored</h2>
-    ${n <= 2 ? `<div class="feat-spots">${featured.map(featSpotHTML).join('')}</div>`
+    ${n >= 2 && window.innerWidth < 640 && featLoops(featured, 1) ? `<div class="feat-spot-row feat-loop" id="featSpotRow">${featLoopCardsHTML(featured, 1, featSpotHTML)}</div>`
+      : n <= 2 ? `<div class="feat-spots">${featured.map(featSpotHTML).join('')}</div>`
       : `<div class="feat-few" style="--n:${n};">${featured.map(i=>topSellingCardHTML(i, true)).join('')}</div>`}
   </div>`;
 }
@@ -13898,8 +13911,7 @@ function topGridCols(){ const w = window.innerWidth; return w >= 860 ? 5 : w >= 
 // set's width as it reaches the copy, so the first item follows the last with
 // no gap and no stop. A mouse over the row, a finger on it or the scroll wheel
 // pauses it (it carries on ~2.5 s after a touch). Off with reduced motion.
-const FEAT_LOOP_SPEED = 30;   // px per second
-const _featLoop = { raf:0, last:0, pos:{}, el:{}, pauseUntil:{} };
+const _featLoop = { timer:0, st:{}, el:{} };
 function featLoopMotionOK(){ try{ return !matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return true; } }
 function featLoops(list, perView){ return featLoopMotionOK() && list.length > perView; }
 function featLoopCardsHTML(list, perView, cardFn){
@@ -13908,38 +13920,71 @@ function featLoopCardsHTML(list, perView, cardFn){
   return cards.join('') + cards.map(h=>h.replace(/^(\s*<[a-zA-Z]+)/, '$1 data-copy="1" aria-hidden="true"')).join('');
 }
 function deskFeatPerView(){ const w = window.innerWidth; return w >= 1600 ? 7 : w >= 1280 ? 6 : 5; }
+// Sponsored rows step on by one card every FEAT_STEP_MS (the owner's ask,
+// 2026-12-05). A swipe, the wheel or a drag stops the stepping and the row
+// stays where the person leaves it, in the same order; once the first item is
+// back at the front (scrolled back, or round through the copies) it steps
+// again. A mouse over the row only holds it. The cards are drawn twice
+// (featLoopCardsHTML), so stepping past the last one lands on the copy of the
+// first and jumps back without a visible change.
+const FEAT_STEP_MS = 5000;
+function featCardLefts(el){
+  const kids = [...el.children]; if(!kids.length) return [];
+  const x0 = kids[0].offsetLeft; return kids.map(k=>k.offsetLeft - x0);
+}
+function featSetCount(el){ const c = el.querySelector('[data-copy]'); return c ? [...el.children].indexOf(c) : 0; }
+function featJump(el, left){ el.style.scrollBehavior = 'auto'; el.scrollLeft = left; el.style.scrollBehavior = ''; }
 function featLoopBind(el){
-  const id = el.id, hold = on=>{ el._featHold = on; if(!on) _featLoop.pauseUntil[id] = performance.now() + 2500; };
+  const id = el.id, st = _featLoop.st[id];
+  const byHand = ()=>{ st.auto = false; st.busy = false; };
   el.addEventListener('pointerenter', e=>{ if(e.pointerType==='mouse') el._featHold = true; });
-  el.addEventListener('pointerleave', e=>{ if(e.pointerType==='mouse') el._featHold = false; });
-  el.addEventListener('touchstart', ()=>hold(true), { passive:true });
-  el.addEventListener('touchend', ()=>hold(false), { passive:true });
-  el.addEventListener('touchcancel', ()=>hold(false), { passive:true });
-  el.addEventListener('wheel', ()=>{ _featLoop.pauseUntil[id] = performance.now() + 2500; }, { passive:true });
+  el.addEventListener('pointerleave', e=>{ if(e.pointerType==='mouse'){ el._featHold = false; } });
+  el.addEventListener('touchstart', byHand, { passive:true });
+  el.addEventListener('wheel', e=>{ if(Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) byHand(); }, { passive:true });
+  el.addEventListener('mousedown', byHand);
+  el.addEventListener('keydown', byHand);
+  el.addEventListener('scroll', ()=>{
+    clearTimeout(el._featEnd);
+    el._featEnd = setTimeout(()=>{
+      const lefts = featCardLefts(el), n = featSetCount(el); if(!n) return;
+      let i = 0, best = Infinity; lefts.forEach((l, k)=>{ const d = Math.abs(l - el.scrollLeft); if(d < best){ best = d; i = k; } });
+      if(st.busy){   // the step has landed
+        st.busy = false;
+        if(i >= n){ i -= n; featJump(el, lefts[i]); }
+        st.idx = i; return;
+      }
+      if(i >= n){ i -= n; featJump(el, lefts[i]); }   // swiped round into the copies: same cards, first set
+      st.idx = i;
+      if(!st.auto && i === 0){ st.auto = true; st.due = performance.now() + FEAT_STEP_MS; }   // the first item is back at the front
+    }, 160);
+  }, { passive:true });
 }
-function featLoopTick(t){
+function featLoopTick(){
   const els = document.querySelectorAll('.feat-loop');
-  if(!els.length){ _featLoop.raf = 0; _featLoop.last = 0; return; }
-  const dt = _featLoop.last ? Math.min(64, t - _featLoop.last) : 16; _featLoop.last = t;
+  if(!els.length){ clearInterval(_featLoop.timer); _featLoop.timer = 0; return; }
+  const now = performance.now();
   els.forEach(el=>{
-    const id = el.id, copy = el.querySelector('[data-copy]'), first = el.firstElementChild;
-    if(!id || !copy || !first) return;
-    const span = copy.getBoundingClientRect().left - first.getBoundingClientRect().left; if(span <= 0) return;
-    let pos = _featLoop.pos[id] || 0;
-    if(_featLoop.el[id] !== el){ _featLoop.el[id] = el; featLoopBind(el); el.scrollLeft = Math.floor(pos); }   // a fresh render: carry on from the same spot
-    else if(Math.abs(el.scrollLeft - Math.floor(pos)) > 2){ pos = el.scrollLeft; el.style.setProperty('--fx', '0px'); }   // moved by hand
-    const moving = !el._featHold && t >= (_featLoop.pauseUntil[id] || 0) && !document.hidden;
-    if(moving) pos += FEAT_LOOP_SPEED * dt / 1000;
-    const wrapped = pos >= span ? (pos -= span, true) : pos < 1 && !moving && el.scrollLeft < 1 ? (pos += span, true) : false;
-    _featLoop.pos[id] = pos;
-    // Whole pixels go to scrollLeft (screens snap it to pixels, which made the
-    // glide step), the fraction to a transform on the cards, so it moves smoothly.
-    if(moving || wrapped){ const whole = Math.floor(pos); el.scrollLeft = whole; el.style.setProperty('--fx', (whole - pos).toFixed(3) + 'px'); }
+    const id = el.id; if(!id || !featSetCount(el)) return;
+    let st = _featLoop.st[id];
+    if(!st) st = _featLoop.st[id] = { idx:0, auto:true, due:now + FEAT_STEP_MS, busy:false };
+    if(_featLoop.el[id] !== el){   // a fresh render: show the same card as before
+      _featLoop.el[id] = el; featLoopBind(el);
+      const lefts = featCardLefts(el); featJump(el, lefts[st.idx] || 0); st.busy = false;
+      return;
+    }
+    if(!st.auto || st.busy || el._featHold || document.hidden){ if(el._featHold || document.hidden) st.due = Math.max(st.due, now + 1500); return; }
+    if(now < st.due) return;
+    const lefts = featCardLefts(el), next = st.idx + 1;
+    st.due = now + FEAT_STEP_MS;
+    if(lefts[next] == null) return;
+    st.busy = true; el.scrollTo({ left:lefts[next], behavior:'smooth' });
   });
-  _featLoop.raf = requestAnimationFrame(featLoopTick);
 }
-function ensureFeatLoop(){ if(!_featLoop.raf && document.querySelector('.feat-loop')) _featLoop.raf = requestAnimationFrame(featLoopTick); }
-function featPerView(){ return window.innerWidth >= 640 && window.innerWidth < 1024 ? 6 : 4; }
+function ensureFeatLoop(){
+  if(_featLoop.timer || !document.querySelector('.feat-loop')) return;
+  featLoopTick(); _featLoop.timer = setInterval(featLoopTick, 250);
+}
+function featPerView(){ return window.innerWidth >= 640 && window.innerWidth < 1024 ? 6 : 3; }
 function topGridMax(){ return TOP_GRID_ROWS * topGridCols(); }   // matches .top-grid's columns
 // Each swipe row shows its first RAIL_MAX items and a See all card: with
 // hundreds of items per category, building every card made Home slow.
@@ -13981,7 +14026,7 @@ function renderCustHome(){
         ${state.homeCategory!=='All' ? `<button class="cat-chip" onclick="setHomeCategory('All')" aria-label="Clear ${escapeAttr(state.homeCategory)} filter">${categoryIcon(state.homeCategory)} ${escapeAttr(state.homeCategory)}${state.homeSubcat?` · ${escapeAttr(state.homeSubcat)}`:''} <span aria-hidden="true">✕</span></button>` : ''}
       </div>
       ${state.homeListingType==='rental' ? rentalSectionsHTML(filtered) : `
-      ${featured.length && featured.length < featPerView() ? featFewHTML(featured) : featured.length ? `
+      ${featured.length && featured.length <= featPerView() ? featFewHTML(featured) : featured.length ? `
       <div class="section feat-panel${sponsoredBgClass()}" ${sponsoredBgStyle()}>
         <h2 class="feat-title">Sponsored</h2>
           <div class="featured-scroll feat-grid${featLoops(featured, featPerView())?' feat-loop':''}" id="featuredScroll" onscroll="syncFeaturedDots()">

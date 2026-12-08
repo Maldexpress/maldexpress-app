@@ -1138,7 +1138,7 @@
   /* Manage listings, photos, option chips */
   .items-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
   .items-head .tabs{flex:1; min-width:0;}
-  .sel-bar{position:sticky; top:70px; z-index:20; background:var(--surface); border:1px solid var(--edge); border-radius:16px; padding:12px; margin-bottom:12px; box-shadow:var(--shadow-lift);}
+  .sel-bar{position:sticky; top:var(--tb-h, 70px); z-index:20; background:var(--surface); border:1px solid var(--edge); border-radius:16px; padding:12px; margin-bottom:12px; box-shadow:var(--shadow-lift);}
   .sel-all{display:inline-flex; align-items:center; gap:8px; background:none; border:none; padding:4px 0; font-weight:700; color:var(--ink);}
   .sel-acts{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px;}
   @media (min-width:700px){ .sel-acts{grid-template-columns:repeat(4,1fr);} }
@@ -6154,7 +6154,7 @@ function render(){
   if(_scrKey !== render._last && !REDUCED_MOTION){ const first = app.querySelector('.shell, .admin, .landing, .wrap') || app.firstElementChild; if(first){ first.classList.remove('screen-in'); void first.offsetWidth; first.classList.add('screen-in'); } }
   render._last = _scrKey;
   try{ iconizeEmoji(); }catch(e){ console.error(e); }   // line icons instead of emoji
-  requestAnimationFrame(()=>{ restoreGalleries(); applyReveal(); ensureFeatLoop(); storeMoreObserve(); fitHeroPhoto(); applyHomeAccent(); layoutAuthScene(); fitCatDrop(); if(document.querySelector('.desk-banner')) ensureDeskBannerTimer(); });
+  requestAnimationFrame(()=>{ restoreGalleries(); syncSelBarTop(); applyReveal(); ensureFeatLoop(); storeMoreObserve(); fitHeroPhoto(); applyHomeAccent(); layoutAuthScene(); fitCatDrop(); if(document.querySelector('.desk-banner')) ensureDeskBannerTimer(); });
   if(SB_LIB_MISSING || FB_LIB_MISSING) app.insertAdjacentHTML('afterbegin', `<div class="offline-banner" role="status">Can't reach the Maarukeytu server, so you're seeing sample stores and nothing you do will be saved. Check your connection, then <button class="link-btn" style="padding:0; font-size:1em; color:inherit;" onclick="location.reload()">reload</button>.</div>`);
 }
 
@@ -6169,6 +6169,15 @@ const REVEAL_SEL = '.pf-card, .pf-stats, .top-card, .ip-card, .glass.card, .item
 let _rvIO = null, _rvSideIO = null, _rvScreen = '', _rvSeen = new Set();
 function rvKey(el){ return (el.className.split(' ')[0]||'') + '|' + (el.getAttribute('onclick') || (el.textContent||'').trim().slice(0,48)); }
 const _shownImgs = new Set();   // photo URLs already on screen once (they don't fade in again)
+// The select bar on My items sticks right under the screen's header, whatever
+// its height (iPhone notch, bigger title): it used to slide under it (2026-12-08).
+function syncSelBarTop(){
+  const tb = document.querySelector('#app .topbar'); if(!tb) return;
+  const pos = getComputedStyle(tb).position;
+  const h = (pos==='sticky' || pos==='fixed') ? Math.round(tb.getBoundingClientRect().height) : 0;
+  document.documentElement.style.setProperty('--tb-h', (h + 8) + 'px');
+}
+window.addEventListener('resize', ()=>syncSelBarTop());
 function applyReveal(){
   if(REDUCED_MOTION || !('IntersectionObserver' in window)) return;
   if(!_rvIO){

@@ -2817,6 +2817,9 @@
   .notif-dropdown .notif-row.fresh .notif-ic::after{content:""; position:absolute; top:0; right:0; width:10px; height:10px; border-radius:50%; background:#C9962E; box-shadow:0 0 0 2px #FFFDF8;}
   .notif-dropdown .notif-row:not(.fresh) .notif-ic{background:#F3EFE6; color:var(--ink-600);}
   .notif-dropdown .notif-txt{flex:1; min-width:0; font-size:.92em; line-height:1.4; color:var(--ink-900);}
+  .notif-dropdown .nd-tag{display:block; font-size:.74em; font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin-bottom:1px; color:var(--lagoon-700);}
+  .notif-dropdown .nd-tag.t-auction{color:#9A2F2B;}
+  .notif-dropdown .nd-tag.t-rental{color:#1A5BC4;}
   .notif-dropdown .notif-row:not(.fresh) .notif-txt{color:var(--ink-600);}
   .nd-chev{flex:0 0 auto; color:#B08A3A; font-size:1.3em; line-height:1;}
   .nd-empty{display:flex; align-items:center; gap:12px; padding:14px 10px;}
@@ -13101,17 +13104,25 @@ function openFeedItem(itemId){
   const tab = item.listingType==='auction' ? 'auction' : item.listingType==='rental' ? 'rental' : 'buyNow';
   go('custStore', {browseBizId:item.businessId, storeTab: tab});
 }
+// Bell: every order notification says which kind of order it is (2026-12-08, the owner's ask).
+function notifOrderKind(o){
+  if(o.rentalItemId) return { key:'rental', tag:'Rental order', icon:lineIcon('repeat') };
+  if(isAuctionOrder(o) || o.paymentStatus==='awaiting_completion') return { key:'auction', tag:'Auction order', icon:lineIcon('gavel') };
+  return { key:'buy', tag:'Buy now order', icon:lineIcon('bag') };
+}
 function customerNotifications(){
   if(!sb || !state.customerId) return [];
   const mine = DB.orders.filter(o=>o.customerId===state.customerId);
   const notifs = [];
   mine.forEach(o=>{
     const idTag = '#'+o.id.slice(-5).toUpperCase();
-    if(o.paymentStatus==='awaiting_completion') notifs.push({ id:o.id, icon:'🔨', text:`Order ${idTag} won at auction — needs delivery & payment details`, ts:o.createdAt });
-    else if(o.paymentStatus==='pending_transfer') notifs.push({ id:o.id, icon:'🏦', text:`Order ${idTag} awaiting your bank transfer`, ts:o.createdAt });
-    else if(o.paymentStatus==='slip_uploaded') notifs.push({ id:o.id, icon:'⏳', text:`Order ${idTag} slip sent — waiting on store to confirm`, ts:o.createdAt });
-    else if(o.status==='delivered') notifs.push({ id:o.id, icon:'✅', text:`Order ${idTag} delivered`, ts:o.createdAt });
-    else if(o.paymentStatus==='paid'||o.paymentStatus==='settled') notifs.push({ id:o.id, icon:'💳', text:`Order ${idTag} payment confirmed`, ts:o.createdAt });
+    const k = notifOrderKind(o);
+    const add = (text)=>notifs.push({ id:o.id, icon:k.icon, kind:k.key, tag:k.tag, text:`${idTag} · ${text}`, ts:o.createdAt });
+    if(o.paymentStatus==='awaiting_completion') add('You won. Add your payment details');
+    else if(o.paymentStatus==='pending_transfer') add('Waiting for your bank transfer');
+    else if(o.paymentStatus==='slip_uploaded') add('Slip sent. Waiting for the store to confirm');
+    else if(o.status==='delivered') add(k.key==='rental' ? 'Handed over to you' : DELIVERY_ON ? 'Delivered' : 'Handed over');
+    else if(o.paymentStatus==='paid'||o.paymentStatus==='settled') add('Payment confirmed');
   });
   Object.keys(state.favourites||{}).forEach(id=>{
     const d = likeDrop(id); const it = d && DB.items.find(i=>i.id===id); if(!it || !isApprovedItem(it)) return;
@@ -13154,7 +13165,7 @@ function notifRowHTML(n, fresh){
   return `
   <div class="notif-row${fresh?' fresh':''}" role="button" tabindex="0" onclick="openNotif('${n.id}'${n.itemId ? `, '${n.itemId}'` : ''})" onkeydown="if(event.key==='Enter')this.click()">
     <span class="notif-ic">${n.icon}</span>
-    <span class="notif-txt">${n.text}</span>
+    <span class="notif-txt">${n.tag ? `<span class="nd-tag t-${n.kind}">${n.tag}</span>` : ''}${n.text}</span>
     <span class="nd-chev" aria-hidden="true">›</span>
   </div>`;
 }

@@ -808,7 +808,9 @@
   .admin-stat.needs{background:#fff; border-color:#fff; color:var(--sunset-dk);}
   .admin-stat.needs span{color:var(--ink);}
   .admin-panel-h{font-size:1.35em; margin-bottom:14px;}
-  .admin-grid{display:grid; grid-template-columns:1fr; gap:12px;}
+  .admin-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:12px;}
+  .admin-grid > *{min-width:0;} .admin-main, .admin-panel{min-width:0;}
+  .admin-grid .adm-desc, .admin-grid .muted{overflow-wrap:anywhere;}
   .admin-grid > .glass.card{margin-bottom:0 !important;}
   .admin-grid > .field, .admin-grid > .empty{grid-column:1/-1; margin-bottom:0 !important;}
   .tab-count{display:inline-flex; min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:var(--sunset); color:var(--on-gold); font-size:.78em; align-items:center; justify-content:center; margin-left:auto;}

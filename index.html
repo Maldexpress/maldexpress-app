@@ -2934,6 +2934,12 @@ body.site-desk .prow .rail{gap:14px;}
 .photo-viewer img{max-width:100%; max-height:100%; object-fit:contain; border-radius:12px;}
 .photo-viewer button{position:absolute; top:calc(14px + env(safe-area-inset-top)); right:14px; width:40px; height:40px; border-radius:50%; border:0; background:rgba(255,255,255,.18); color:#fff; font-size:18px; cursor:pointer;}
 
+/* ---------- Auction end time (2026-12-08) ---------- */
+.auc-quick{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+.auc-quick .chip{font:inherit; font-size:.84em; font-weight:600; padding:6px 13px; border-radius:999px; border:1.5px solid var(--lagoon-500); background:var(--surface, #fff); color:var(--lagoon-700); cursor:pointer; min-height:32px;}
+.auc-quick .chip:active{background:var(--lagoon-700); color:#fff;}
+.hint.bad-txt{color:#B42318; font-weight:600;}
+
 </style>
 </head>
 <body>
@@ -9562,13 +9568,10 @@ function sheetAddItem(){
     ${personal ? `<p class="muted" style="font-size:.82em; margin-bottom:10px;">You can list ${PERSONAL_AUCTIONS_PER_MONTH} auction a month. Maarukeytu takes 5% of the winning price; until it's paid you can't list new items.</p>` : ''}
     <div class="field"><label>Starting price (MVR)</label><input id="i_start_price" type="number" placeholder="0.00"></div>
     <div class="field"><label>Bid increment (MVR)</label><input id="i_bid_increment" type="number" placeholder="5.00"></div>
-    <div class="field"><label for="i_duration">Duration</label>
-      <select id="i_duration">
-        <option value="1">1 day</option>
-        <option value="2">2 days</option>
-        <option value="3">3 days</option>
-        <option value="5" selected>5 days (max)</option>
-      </select>
+    <div class="field"><label for="i_auc_end">Auction ends</label>
+      <input id="i_auc_end" type="datetime-local" required oninput="aucEndHint()" min="${saleEndInputValue(Date.now()+AUCTION_MIN_MS)}" max="${saleEndInputValue(Date.now()+AUCTION_MAX_MS)}">
+      <div class="auc-quick" role="group" aria-label="Quick end times">${AUCTION_QUICK.map(([h,l])=>`<button type="button" class="chip" onclick="setAucEnd(${h})">${l}</button>`).join('')}</div>
+      <p class="muted hint" id="aucEndHint">Pick when bidding closes: at least 6 hours and at most 10 days from now.</p>
     </div>
   </div>
   <div id="rentalFields" class="hidden">
@@ -9676,14 +9679,13 @@ async function submitAddItem(){
   const listingType = val('i_listing_type') || 'buy_now';
   const offersEl = document.getElementById('i_offers');
   const offersOn = listingType==='buy_now' && !!(offersEl && offersEl.checked);
-  let price, stock, startingPrice, bidIncrement, days, discountPercent=0, rentalDeposit=0, rentalRatePeriod='day', rentalFulfillment='pickup', pickupLocation='', rentalAvailability='now', availableFrom='';
+  let price, stock, startingPrice, bidIncrement, aucEnd, discountPercent=0, rentalDeposit=0, rentalRatePeriod='day', rentalFulfillment='pickup', pickupLocation='', rentalAvailability='now', availableFrom='';
   if(listingType==='auction'){
     startingPrice = Number(val('i_start_price'));
     bidIncrement = Number(val('i_bid_increment'));
-    days = Number(val('i_duration'));
     if(!startingPrice || startingPrice<=0){ toast('Enter a starting price','bad'); return; }
     if(!bidIncrement || bidIncrement<=0){ toast('Enter a bid increment','bad'); return; }
-    if(!days || days<1 || days>5){ toast('Choose a duration up to 5 days','bad'); return; }
+    aucEnd = readAuctionEnd('i_auc_end'); if(aucEnd === false) return;
     price = startingPrice; stock = 1;
   } else if(listingType==='rental'){
     price = Number(val('i_rent_rate')); stock = Number(val('i_rent_stock')||0);
@@ -9736,7 +9738,7 @@ async function submitAddItem(){
   if(listingType==='auction'){
     const now = Date.now();
     if(isPersonal(biz)) biz.lastAuctionAt = now;
-    const auction = { id: uid('auc'), itemId:item.id, businessId:biz.id, startingPrice, bidIncrement, startTime:now, endTime: now + days*86400000, currentHighestBid:null, currentHighestBidder:null, status:'active', orderId:null };
+    const auction = { id: uid('auc'), itemId:item.id, businessId:biz.id, startingPrice, bidIncrement, startTime:now, endTime: Math.max(aucEnd, now + AUCTION_MIN_MS), currentHighestBid:null, currentHighestBidder:null, status:'active', orderId:null };
     DB.auctions.push(auction);
     if(sb){
       const { error } = await sb.from('auction_listings').insert(toDbRow('auctions', auction));
@@ -9763,7 +9765,7 @@ const BULK_COLUMNS = [
   ['free_delivery','yes or no (default yes). Not used for rentals'],
   ['extra_fee','Extra MVR charged on top for bulky items (optional)'],
   ['bid_increment','Auction only (required for auctions)'],
-  ['auction_days','Auction only: 1 to 5 (default 5)'],
+  ['auction_ends','Auction only (required): when bidding ends, YYYY-MM-DD HH:MM, 6 hours to 10 days from now'],
   ['rent_period','Rental only: day or month (month only for Home & Living)'],
   ['deposit','Rental only: refundable deposit (optional)'],
   ['pickup_location','Rental only: where renters pick it up (required for rentals)'],
@@ -9775,9 +9777,11 @@ let _bulk = null;   // { fileName, rows:[{line, data, item, auction, errors:[], 
 function csvCell(v){ v = v==null ? '' : String(v); return /[",\n\r]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
 function downloadBulkTemplate(){
   const head = BULK_COLUMNS.map(c=>c[0]);
+  const inThreeDays = new Date(Date.now() + 3*86400000), z = n=>String(n).padStart(2,'0');
+  const aucEndEx = `${inThreeDays.getFullYear()}-${z(inThreeDays.getMonth()+1)}-${z(inThreeDays.getDate())} 20:00`;
   const examples = [
     ['buy_now','Fresh Rice 5kg','Basmati, 5kg bag','Grocery','145','20','10','yes','0','','','','','','','','rice.jpg'],
-    ['auction','Vintage dhoni model','Hand-carved, 60cm','Collectibles','500','','','yes','0','25','5','','','','','',''],
+    ['auction','Vintage dhoni model','Hand-carved, 60cm','Collectibles','500','','','yes','0','25',aucEndEx,'','','','','',''],
     ['rental','Snorkel set','Mask, snorkel and fins','Sports & Outdoors','50','4','','','0','','','day','200','Majeedhee Magu, Malé','','',''],
     ['buy_now','Linen shirt','Breathable linen, relaxed fit','Fashion','350','12','','yes','0','','','','','','','Size: S, M, L, XL; Colour: White, Navy','shirt.jpg'],
   ];
@@ -9834,12 +9838,15 @@ function bulkBuildRow(data, line, bizId){
     rentalDeposit:0, rentalRatePeriod:'day', rentalFulfillment:'pickup', pickupLocation:'', rentalAvailability:'now', availableFrom:'', description:g('details') };
   let auction = null;
   if(listingType==='auction'){
-    const inc = bulkNum(g('bid_increment')); const days = bulkNum(g('auction_days')) ?? 5;
+    const inc = bulkNum(g('bid_increment')); const ends = bulkAuctionEnd(g('auction_ends'));
     if(price==null || isNaN(price) || price<=0) errors.push('Auction needs a starting price above 0');
     if(inc==null || isNaN(inc) || inc<=0) errors.push('Auction needs a bid increment above 0');
-    if(isNaN(days) || days<1 || days>5 || Math.round(days)!==days) errors.push('Auction days must be 1 to 5');
+    if(ends==null) errors.push('Auction needs an end time (auction_ends, e.g. 2026-12-20 20:00)');
+    else if(isNaN(ends)) errors.push('Auction end time should look like 2026-12-20 20:00');
+    else if(ends - Date.now() < AUCTION_MIN_MS) errors.push('Auction must end at least 6 hours from now');
+    else if(ends - Date.now() > AUCTION_MAX_MS) errors.push('Auction can end at most 10 days from now');
     item.price = price; item.stock = 1;
-    auction = { startingPrice:price, bidIncrement:inc, days };
+    auction = { startingPrice:price, bidIncrement:inc, ends };
   } else if(listingType==='rental'){
     item.price = price; item.stock = stockN;
     const dep = bulkNum(g('deposit')); if(dep!=null && (isNaN(dep)||dep<0)) errors.push('Deposit must be a number, 0 or more'); else item.rentalDeposit = dep||0;
@@ -10136,8 +10143,18 @@ function bulkProgressRedraw(){
   el.querySelector('.bp-text').textContent = p.phase==='photos' ? `Uploading photos… ${p.done} of ${p.total}` : `Saving items… ${p.done} of ${p.total}`;
   el.querySelector('.bp-bar span').style.width = pct + '%';
 }
+// "2026-12-20 20:00", "2026-12-20T20:00", "20/12/2026 20:00" or just a date (ends 20:00)
+function bulkAuctionEnd(v){
+  v = String(v||'').trim(); if(!v) return null;
+  let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2})[:.](\d{2}))?$/), y, mo, d;
+  if(m){ [y, mo, d] = [m[1], m[2], m[3]]; }
+  else { m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})(?:[ T](\d{1,2})[:.](\d{2}))?$/); if(!m) return NaN; [d, mo, y] = [m[1], m[2], m[3]]; }
+  const t = new Date(+y, +mo-1, +d, m[4]!=null ? +m[4] : 20, m[5]!=null ? +m[5] : 0).getTime();
+  return isNaN(t) ? NaN : t;
+}
 function itemSaveErrText(msg){
   msg = String(msg||'');
+  if(/auction_length/.test(msg)) return 'An auction must end 6 hours to 10 days from now';
   if(/photo_in_use/.test(msg)) return `Its photo file is already used for “${(msg.split('photo_in_use:')[1]||'another item').trim()}”`;
   if(/item_limit_reached/.test(msg)) return `Your store has reached its ${storeItemLimit(currentBiz())}-item limit`;
   if(/store_bank_required/.test(msg)) return 'Add your store bank account in Settings first';
@@ -10228,7 +10245,7 @@ async function submitBulkItems(){
     }
     // 4. Auctions and category requests for the rows that were saved.
     const now = Date.now();
-    const auctions = savedRows.filter(r=>r.auction && !r.replaceId).map(r=>({ id:uid('auc'), itemId:r.item.id, businessId:biz.id, startingPrice:r.auction.startingPrice, bidIncrement:r.auction.bidIncrement, startTime:now, endTime:now + r.auction.days*86400000, currentHighestBid:null, currentHighestBidder:null, status:'active', orderId:null }));
+    const auctions = savedRows.filter(r=>r.auction && !r.replaceId).map(r=>({ id:uid('auc'), itemId:r.item.id, businessId:biz.id, startingPrice:r.auction.startingPrice, bidIncrement:r.auction.bidIncrement, startTime:now, endTime:Math.min(Math.max(r.auction.ends, now + AUCTION_MIN_MS), now + AUCTION_MAX_MS), currentHighestBid:null, currentHighestBidder:null, status:'active', orderId:null }));
     if(auctions.length){
       DB.auctions.push(...auctions);
       if(sb){ const { error } = await sb.from('auction_listings').insert(auctions.map(a=>toDbRow('auctions', a))); if(error) toast('Items saved but auction setup failed: '+error.message,'bad'); }
@@ -12716,6 +12733,40 @@ function saleEndInputValue(ms){
   if(!ms) return '';
   const d = new Date(ms), z = n=>String(n).padStart(2,'0');
   return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+// Auctions: the seller must pick when bidding ends, 6 hours to 10 days from
+// now (auction_listings_time_guard checks the same on the server).
+const AUCTION_MIN_MS = 6*3600000, AUCTION_MAX_MS = 10*86400000;
+const AUCTION_QUICK = [[6,'6 hours'],[24,'1 day'],[72,'3 days'],[168,'7 days'],[240,'10 days']];
+function aucLengthText(ms){
+  const h = Math.round(ms/3600000); if(h < 48) return `${h} hour${h===1?'':'s'}`;
+  const d = Math.floor(h/24), r = h%24; return `${d} day${d===1?'':'s'}${r?` ${r} h`:''}`;
+}
+function setAucEnd(hours){
+  const el = document.getElementById('i_auc_end'); if(!el) return;
+  // 6 hours exactly would fall under the minimum by the time the form is sent
+  const ms = Date.now() + hours*3600000 + (hours*3600000 <= AUCTION_MIN_MS ? 5*60000 : 0);
+  el.value = saleEndInputValue(Math.min(ms, Date.now() + AUCTION_MAX_MS - 60000));
+  aucEndHint();
+}
+function aucEndHint(){
+  const el = document.getElementById('i_auc_end'), h = document.getElementById('aucEndHint'); if(!el || !h) return;
+  const t = el.value ? new Date(el.value).getTime() : NaN;
+  if(isNaN(t)){ h.textContent = 'Pick when bidding closes: at least 6 hours and at most 10 days from now.'; h.classList.remove('bad-txt'); return; }
+  const ms = t - Date.now();
+  const bad = ms < AUCTION_MIN_MS || ms > AUCTION_MAX_MS;
+  h.textContent = bad ? (ms < AUCTION_MIN_MS ? 'Too soon. An auction runs at least 6 hours.' : 'Too far. An auction runs at most 10 days.') : `Runs for ${aucLengthText(ms)}. Ends ${new Date(t).toLocaleString([], { weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit' })}.`;
+  h.classList.toggle('bad-txt', bad);
+}
+function readAuctionEnd(id){
+  const raw = val(id);
+  if(!raw){ toast('Pick when the auction ends','bad'); return false; }
+  const t = new Date(raw).getTime();
+  if(isNaN(t)){ toast('Pick a valid end date and time','bad'); return false; }
+  const ms = t - Date.now();
+  if(ms < AUCTION_MIN_MS){ toast('An auction must run at least 6 hours','bad'); return false; }
+  if(ms > AUCTION_MAX_MS){ toast('An auction can run at most 10 days','bad'); return false; }
+  return t;
 }
 function readSaleEnd(id, pct){
   const v = (document.getElementById(id)||{}).value || '';

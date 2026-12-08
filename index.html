@@ -2949,6 +2949,14 @@ body.site-desk .prow .rail{gap:14px;}
 .auc-quick .chip:active{background:var(--lagoon-700); color:#fff;}
 .hint.bad-txt{color:#B42318; font-weight:600;}
 
+/* My items: listing type row (2026-12-08) */
+.biz-types{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; margin:4px 0 12px; padding:4px; border-radius:16px; background:rgba(255,255,255,.55); box-shadow:inset 0 0 0 1px rgba(138,101,18,.14);}
+.biz-types .bt{display:flex; align-items:center; justify-content:center; gap:5px; min-height:40px; padding:6px 4px; border:0; border-radius:12px; background:transparent; color:var(--ink-600); font:600 .86em/1.1 var(--body, inherit); cursor:pointer; white-space:nowrap;}
+.biz-types .bt svg.li{width:15px; height:15px; flex-shrink:0;}
+.biz-types .bt b{font-weight:700; font-size:.86em; color:var(--ink-400); font-variant-numeric:tabular-nums;}
+.biz-types .bt.on{background:linear-gradient(180deg,#E9C46A,#D8A93F); color:var(--on-gold, #2A1F0A); box-shadow:0 2px 8px rgba(138,101,18,.22);}
+.biz-types .bt.on b{color:var(--on-gold, #2A1F0A);}
+@media (max-width:370px){ .biz-types .bt svg.li{display:none;} }
 </style>
 </head>
 <body>
@@ -8997,23 +9005,38 @@ function paymentStatusPill(o){
   return `<span class="status-pill wait">Awaiting payment</span>`;
 }
 
+// My items: Buy now / Auction / Rental above the category chips (2026-12-08, the owner's ask).
+function bizTypeList(biz){
+  const t = [{key:'all', label:'All'}, {key:'buy_now', label:'Buy now', icon:lineIcon('bag')}, {key:'auction', label:'Auction', icon:lineIcon('gavel')}];
+  const hasRental = DB.items.some(i=>i.businessId===biz.id && i.listingType==='rental');
+  if(!isPersonal(biz) || hasRental) t.push({key:'rental', label:'Rental', icon:lineIcon('repeat')});
+  return t;
+}
+function bizTypeMatch(i){ const k = state.bizType||'all'; return k==='all' || (i.listingType||'buy_now')===k; }
+function setBizType(k){ state.bizType = k; state.filterCat = 'All'; state.bizSel = {}; render(); }
 function renderBizItems(biz,t){
   const myItems = DB.items.filter(i=>i.businessId===biz.id);
   settleExpiredAuctions(myItems);
-  const cats = ['All', ...new Set(myItems.map(i=>i.category||'General'))];
+  const types = bizTypeList(biz);
+  if(!types.some(t=>t.key===(state.bizType||'all'))) state.bizType = 'all';
+  const ofType = myItems.filter(i=>bizTypeMatch(i));
+  const cats = ['All', ...new Set(ofType.map(i=>i.category||'General'))];
+  if(!cats.includes(state.filterCat)) state.filterCat = 'All';
   const canAdd = myItems.length < t.limit && !personalListingBlocked(biz);
   document.getElementById('app').innerHTML = wrapShell('business','bizItems', `
     ${topbar('My items', `${myItems.length} listed`)}
     <div style="padding:4px 0 0;">
       ${canAdd ? `<div class="bulk-cta"><div><strong>Adding lots of items?</strong><p class="muted">Fill in our template in Excel or Google Sheets and upload it to add them all at once.</p></div><button class="btn btn-outline btn-sm" onclick="if(personalListingBlocked(currentBiz())){ openSheet('auctionFee'); } else if(requireStoreBank()){ _bulk=null; _bulkPhotos={}; openSheet('bulkItems'); }">Upload a list</button></div>` : ''}
       ${personalListingBlocked(biz) ? auctionFeeNoticeHTML(biz) : !canAdd ? `<div class="card notice-warn limit-note"><p style="font-size:.88em;">${isPersonal(biz) ? `You've listed ${t.limit} items, the most for a personal seller. Register a store to list up to ${STORE_ITEM_LIMIT}.` : `You've reached your ${t.limit}-item limit. To list more, get an item extension or contact Live support.`}</p><button class="btn btn-outline btn-sm" onclick="openSheet('${isPersonal(biz) ? 'upgradeStore' : 'itemLimit'}')">${isPersonal(biz) ? 'Register a store' : 'See extensions'}</button></div>` : ''}
+      <div class="biz-types" role="tablist" aria-label="Listing type">${types.map(t=>{ const n = t.key==='all' ? myItems.length : myItems.filter(i=>(i.listingType||'buy_now')===t.key).length; const on=(state.bizType||'all')===t.key;
+        return `<button class="bt ${on?'on':''}" role="tab" aria-selected="${on}" onclick="setBizType('${t.key}')">${t.icon||''}<span>${t.label}</span><b>${n}</b></button>`; }).join('')}</div>
       <div class="items-head">
         <div class="tabs" style="margin-bottom:0;">${cats.map(c=>`<button class="tab ${state.filterCat===c?'active':''}" onclick="state.filterCat='${c}';render()">${c}</button>`).join('')}</div>
         ${myItems.length ? `<button class="btn btn-ghost btn-sm sel-toggle" onclick="toggleBizSelect()">${state.bizSelect?'Done':'☑ Select'}</button>` : ''}
       </div>
-      ${state.bizSelect ? bizSelectBarHTML(myItems.filter(i=> state.filterCat==='All' || (i.category||'General')===state.filterCat)) : ''}
-      ${(()=>{ const all=myItems.filter(i=> state.filterCat==='All' || (i.category||'General')===state.filterCat);
-        const key=[biz.id, state.filterCat].join('|'); if(key!==_bizGridKey){ _bizGridKey=key; _bizShown=BIZ_GRID_STEP; }
+      ${state.bizSelect ? bizSelectBarHTML(ofType.filter(i=> state.filterCat==='All' || (i.category||'General')===state.filterCat)) : ''}
+      ${(()=>{ const all=ofType.filter(i=> state.filterCat==='All' || (i.category||'General')===state.filterCat);
+        const key=[biz.id, state.bizType||'all', state.filterCat].join('|'); if(key!==_bizGridKey){ _bizGridKey=key; _bizShown=BIZ_GRID_STEP; }
         const more = all.length > _bizShown ? `<div class="store-more" id="listMore"><button class="btn btn-ghost" onclick="listShowMore()">Show more <span class="muted">(${all.length-_bizShown} more)</span></button></div>` : '';
         const h=all.slice(0,_bizShown).map(i=>bizItemCard(i)).join('') ; if(h) return `<div class="card-list items-list">${h}</div>${more}`; return `<div class="empty"><span class="ic">📦</span>No items yet. Tap + to add your first item.</div>`; })()}
     </div>
@@ -9037,7 +9060,7 @@ function bizItemTap(id){
   startEditItem(id);
 }
 function selectedBizIds(){ return Object.keys(state.bizSel||{}).filter(id=>DB.items.some(i=>i.id===id)); }
-function bizVisibleItems(){ const biz = currentBiz(); return DB.items.filter(i=>biz && i.businessId===biz.id && (state.filterCat==='All' || (i.category||'General')===state.filterCat)); }
+function bizVisibleItems(){ const biz = currentBiz(); return DB.items.filter(i=>biz && i.businessId===biz.id && bizTypeMatch(i) && (state.filterCat==='All' || (i.category||'General')===state.filterCat)); }
 function bizSelectAll(){ const ids = bizVisibleItems().map(i=>i.id); const all = ids.length && ids.every(id=>(state.bizSel||{})[id]); state.bizSel = all ? {} : Object.fromEntries(ids.map(id=>[id,true])); render(); }
 function bizSelectBarHTML(list){
   const n = selectedBizIds().length, all = list.length && list.every(i=>(state.bizSel||{})[i.id]);

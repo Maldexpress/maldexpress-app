@@ -2957,6 +2957,10 @@ body.site-desk .prow .rail{gap:14px;}
 .biz-types .bt.on{background:linear-gradient(180deg,#E9C46A,#D8A93F); color:var(--on-gold, #2A1F0A); box-shadow:0 2px 8px rgba(138,101,18,.22);}
 .biz-types .bt.on b{color:var(--on-gold, #2A1F0A);}
 @media (max-width:370px){ .biz-types .bt svg.li{display:none;} }
+/* Store page uses the same row on top of .tabs (kept for swiping between tabs) */
+.tabs.biz-types{display:grid; width:auto; max-width:none; overflow:visible; border-radius:16px; padding:4px; gap:6px; margin:4px 0 12px; background:rgba(255,255,255,.55);}
+.tabs.biz-types .tab.bt{border-radius:12px; padding:6px 4px; color:var(--ink-600); font-size:.86em; font-weight:600; box-shadow:none;}
+.tabs.biz-types .tab.bt.active{color:var(--on-gold); box-shadow:0 2px 8px rgba(138,101,18,.22);}
 </style>
 </head>
 <body>
@@ -14755,11 +14759,8 @@ function renderCustStore(){
     ${editing ? sfxHeaderBarHTML(biz, heroSlides, sfSlides.length) : ''}
     <div style="padding:4px 0 0;" class="${editing?'sfx-on':''}">
       ${!editing && followBtnHTML(biz) ? `<div class="store-follow-row"><span class="muted">${followerCount(biz.id) ? `${likeCountText(followerCount(biz.id))} follower${followerCount(biz.id)===1?'':'s'}` : 'Follow to see their new items first'}</span>${followBtnHTML(biz, '', true)}</div>` : ''}
-      <div class="tabs">
-        <button class="tab ${state.storeTab==='buyNow'?'active':''}" onclick="setStoreTab('buyNow')">Buy Now</button>
-        <button class="tab ${state.storeTab==='auction'?'active':''}" onclick="setStoreTab('auction')">Auction</button>
-        <button class="tab ${state.storeTab==='rental'?'active':''}" onclick="setStoreTab('rental')">Rental</button>
-      </div>
+      <div class="tabs biz-types" role="tablist" aria-label="Listing type">${[['buyNow','Buy now','bag',buyNowItems],['auction','Auction','gavel',auctionItems],['rental','Rental','repeat',rentalItems]].map(([k,l,ic,list])=>{ const on = state.storeTab===k;
+        return `<button class="tab bt ${on?'active on':''}" role="tab" aria-selected="${on}" onclick="setStoreTab('${k}')">${lineIcon(ic)}<span>${l}</span><b>${list.length}</b></button>`; }).join('')}</div>
       ${sfBody ? sfBody + `<div class="section-head" id="storeAll" style="margin-top:8px;"><h2>All items</h2></div>` : '<div id="storeAll"></div>'}
       ${storeCategoryChipsHTML(categoriesForTab, catFilter, activeItems)}
       <div class="${catFilter!=='All'?'store-grid-expanded':''}">

@@ -2903,6 +2903,12 @@
 .sale-cd{display:inline-flex; align-items:center; gap:4px; font-size:.74em; font-weight:700; color:#B42318; background:#FDECEA; border-radius:999px; padding:2px 8px 2px 6px; margin-top:4px; font-variant-numeric:tabular-nums; white-space:nowrap;}
 .sale-cd svg.li{width:11px; height:11px;}
 .sale-cd.ip{font-size:1em; padding:3px 10px 3px 8px; margin:0 0 0 4px;}
+.ip-auc-end{display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:.9em; color:var(--ink-600); margin:6px 0 2px;}
+.ip-auc-end svg.li{width:15px; height:15px; color:var(--lagoon-500);}
+.ip-auc-end b{color:var(--ink-900); font-weight:700;}
+.ip-auc-end .auc-cd{font-weight:700; color:#B42318; background:#FDECEA; border-radius:999px; padding:2px 10px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.ip-auc-end.ended{color:#B42318; font-weight:600;}
+.ip-auc-end.ended svg.li{color:#B42318;}
 .ip-sale-end{font-size:.86em; font-weight:600; color:var(--ink-600); margin:6px 0 2px; display:flex; align-items:center;}
 .follow-btn{display:inline-flex; align-items:center; gap:5px; border:1.5px solid var(--lagoon-500); color:var(--lagoon-700); background:var(--surface, #fff); border-radius:999px; padding:6px 14px; font:inherit; font-weight:700; font-size:.9em; cursor:pointer; white-space:nowrap; min-height:34px;}
 .follow-btn svg.li{width:14px; height:14px;}
@@ -14109,6 +14115,7 @@ function renderCustItem(){
             <span class="price ip-price">${itemPriceLine(item)}</span>
             ${!isAuction && !isRental && saleOff(item)>0 ? `<span class="ip-was">${money(item.price)}</span><span class="discount-badge">${saleOff(item)}% OFF</span>` : ''}
           </div>
+          ${isAuction ? auctionEndLineHTML(item) : ''}
           ${!isAuction && !isRental && saleCountdownHTML(item) ? `<p class="ip-sale-end">Sale ends in ${saleCountdownHTML(item, 'ip')}</p>` : ''}
           <p class="ip-stock">${isAuction ? '' : isOutOfStock(item) ? '<span class="status-pill bad">Out of stock</span>' : isRental ? '' : `<span class="status-pill ok">In stock${item.stock!=null?` · ${item.stock} left`:''}</span>`}</p>
           <div class="ip-actions">${itemActionsHTML(item)}</div>
@@ -14153,6 +14160,15 @@ function renderCustItem(){
   ensureCountdownTimer();
 }
 // Buy / rent / bid buttons for an item, shared by the item page and popup.
+// Item page: when an auction ends, right under the price (2026-12-08).
+function auctionEndLineHTML(item){
+  const a = auctionForItem(item.id);
+  if(!a || !a.endTime) return '';
+  const when = new Date(a.endTime).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+  const ended = a.status!=='active' || Date.now()>=a.endTime;
+  if(ended) return `<p class="ip-auc-end ended">${lineIcon('clock')}<span>Auction ended ${escapeAttr(when)}</span></p>`;
+  return `<p class="ip-auc-end">${lineIcon('clock')}<span>Ends <b>${escapeAttr(when)}</b></span><span class="auc-cd" data-auction-end="${a.endTime}" data-auction-id="${a.id}">${fmtCountdown(a.endTime-Date.now())}</span></p>`;
+}
 function itemActionsHTML(item){
   const biz = DB.businesses.find(b=>b.id===item.businessId);
   const isAuction = item.listingType==='auction';

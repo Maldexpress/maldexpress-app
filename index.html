@@ -2961,6 +2961,12 @@ body.site-desk .prow .rail{gap:14px;}
 .tabs.biz-types{display:grid; width:auto; max-width:none; overflow:visible; border-radius:16px; padding:4px; gap:6px; margin:4px 0 12px; background:rgba(255,255,255,.55);}
 .tabs.biz-types .tab.bt{border-radius:12px; padding:6px 4px; color:var(--ink-600); font-size:.86em; font-weight:600; box-shadow:none;}
 .tabs.biz-types .tab.bt.active{color:var(--on-gold); box-shadow:0 2px 8px rgba(138,101,18,.22);}
+.logo-ask{display:flex; align-items:center; gap:12px; margin:0 0 12px;}
+.logo-ask > div{flex:1; min-width:0;}
+.logo-ask strong{display:block; font-size:.95em;}
+.logo-ask p{font-size:.8em; margin-top:2px;}
+.logo-ask .btn{flex-shrink:0; width:auto;}
+.share-card img.share-logo{object-fit:contain; background:#fff; border-radius:14px;}
 </style>
 </head>
 <body>
@@ -8462,7 +8468,7 @@ function shareData(kind, id){
   }
   const b = DB.businesses.find(x=>x.id===id); if(!b) return null;
   const n = DB.items.filter(i=>i.businessId===b.id && isApprovedItem(i)).length;
-  return { title: b.name, text: `Shop ${b.name} on Maarukeytu${n?` · ${n} item${n===1?'':'s'}`:''}${b.island?` · ${bizIsland(b)}`:''}`, url: shareLink('store', id), image: '' };
+  return { title: b.name, text: `Shop ${b.name} on Maarukeytu${n?` · ${n} item${n===1?'':'s'}`:''}${b.island?` · ${bizIsland(b)}`:''}`, url: shareLink('store', id), image: b.logoUrl || '', logo: true };
 }
 let _shareTarget = null;
 function openShare(kind, id){ _shareTarget = { kind, id }; openSheet('share'); }
@@ -8480,7 +8486,7 @@ function sheetShare(){
     ['Email','#0E7C86',`mailto:?subject=${encodeURIComponent(d.title)}&body=${both}`,ICON_MAIL],
   ];
   return `<h2>Share ${_shareTarget.kind==='item'?'this item':'this store'}</h2>
-  <div class="share-card">${d.image ? `<img src="${escapeAttr(d.image)}" alt="">` : `<span class="share-ic">${_shareTarget.kind==='item'?'🛍️':'🏪'}</span>`}<div style="min-width:0;"><strong>${escapeAttr(d.title)}</strong><p class="muted">${escapeAttr(d.text)}</p></div></div>
+  <div class="share-card">${d.image ? `<img src="${escapeAttr(d.image)}" alt=""${d.logo?' class="share-logo"':''}>` : `<span class="share-ic">${_shareTarget.kind==='item'?'🛍️':'🏪'}</span>`}<div style="min-width:0;"><strong>${escapeAttr(d.title)}</strong><p class="muted">${escapeAttr(d.text)}</p></div></div>
   ${navigator.share ? `<button class="btn btn-primary" style="margin-bottom:12px;" onclick="nativeShare()">📤 Share to any app (Instagram, Snapchat, …)</button>` : ''}
   <div class="share-grid">${opts.map(([n,c,href,ic])=>`<a class="share-opt" href="${escapeAttr(href)}" target="_blank" rel="noopener" onclick="setTimeout(closeSheet, 300)"><span class="share-dot" style="background:${c};">${ic}</span><span>${n}</span></a>`).join('')}
     <button class="share-opt" onclick="copyShareLink()"><span class="share-dot" style="background:#5B6B70;">${ICON_LINK}</span><span>Copy link</span></button></div>
@@ -8896,6 +8902,12 @@ function renderBusiness(){
   if(state.screen==='bizStorefront') return renderBizStorefront(biz);
 }
 
+// Store home: ask for a logo until there is one (2026-12-08, the owner's ask: every store
+// shows its logo, also on shared links).
+function logoNeededCardHTML(biz){
+  if(!biz || biz.logoUrl) return '';
+  return `<div class="card logo-ask"><span class="la-tile">${storeLogoHTML(biz, 44)}</span><div><strong>Add your ${isPersonal(biz)?'seller':'store'} logo</strong><p class="muted">Buyers see it on your ${isPersonal(biz)?'items':'store page and items'}, and on every link you share.</p></div><button class="btn btn-outline btn-sm" onclick="openSheet('bizSettings')">Add logo</button></div>`;
+}
 function renderBizHome(biz,t){
   const myOrders = DB.orders.filter(o=>o.businessId===biz.id);
   const pendingApproval = myOrders.filter(o=>o.paymentStatus==='slip_uploaded' || (o.paymentStatus==='awaiting_approval' && o.status!=='declined')).length;
@@ -8915,6 +8927,7 @@ function renderBizHome(biz,t){
     <div style="padding:4px 0 0;">
       ${bizHasBank(biz) ? '' : bankNeededCardHTML('store')}
       ${billNoticeHTML(biz)}
+      ${bizHasBank(biz) ? logoNeededCardHTML(biz) : ''}
       ${extensionNoticeHTML(biz)}
       ${trialBanner}
       <div class="biz-quick">

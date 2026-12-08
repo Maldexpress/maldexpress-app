@@ -94,6 +94,6 @@ for (const b of stores) {
   const slide = b.storefront && Array.isArray(b.storefront.slides) && b.storefront.slides.find(s => s && s.image);
   const img = b.logo_url || (slide && slide.image) || FALLBACK_IMG;
   const n = items.filter(i => i.business_id === b.id && !i.paused).length;
-  storePages.set(b.id, page({ title: b.name, desc: `${n} item${n === 1 ? '' : 's'} on Maarukeytu. Shop and get it delivered across the Maldives.`, img, url: `${SITE}s/${b.id}/`, target: `../../?store=${encodeURIComponent(b.id)}`, type: 'website' }));
+  storePages.set(b.id, page({ title: b.name, desc: `${n} item${n === 1 ? '' : 's'} on Maarukeytu.app, the market of every island.`, img, url: `${SITE}s/${b.id}/`, target: `../../?store=${encodeURIComponent(b.id)}`, type: 'website' }));
 }
 console.log('items', JSON.stringify(syncDir('i', itemPages)), 'stores', JSON.stringify(syncDir('s', storePages)));

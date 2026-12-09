@@ -2911,6 +2911,14 @@
 
 /* ---------- Buy again, Recently viewed, Deals ending soon, Follow (2026-12-05) ---------- */
 .prow .rail-head h2{display:flex; align-items:center; gap:6px;}
+/* Home: All items, 10 at a time (2026-12-09) */
+.home-all .section-head, .home-all .desk-sec-head{margin-bottom:12px;}
+.home-all-sub{font-size:.8em; margin-top:2px;}
+.home-more{display:flex; align-items:center; justify-content:center; gap:10px; padding:22px 0 10px; color:var(--ink-dim); font-size:.85em; font-weight:600;}
+.hm-spin{width:18px; height:18px; border-radius:50%; border:2.5px solid rgba(138,101,18,.22); border-top-color:var(--lagoon-500); animation:hmSpin .8s linear infinite;}
+@keyframes hmSpin{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion: reduce){ .hm-spin{animation:none;} }
+.home-end{text-align:center; color:var(--ink-dim); font-size:.8em; padding:18px 0 6px;}
 .prow-deals .rail-head h2 svg.li{width:1em; height:1em; color:var(--lagoon-500);}
 .sale-cd{display:inline-flex; align-items:center; gap:4px; font-size:.74em; font-weight:700; color:#B42318; background:#FDECEA; border-radius:999px; padding:2px 8px 2px 6px; margin-top:4px; font-variant-numeric:tabular-nums; white-space:nowrap;}
 .sale-cd svg.li{width:11px; height:11px;}
@@ -6336,7 +6344,7 @@ function render(){
   { const vk = state.adminMode ? 'admin' : [state.role, state.screen, state.screen==='custHome' ? [state.homeListingType, state.homeCategory, state.homeSubcat||'', state.homeSearch].join('|') : ''].join(':');
     // A new Home view = new listing type / category / search. Coming back to the
     // same Home (Back, the logo, closing an item) keeps its order and scroll.
-    if(vk !== _lastViewKey){ if(state.role==='customer' && state.screen==='custHome' && !state.adminMode){ const hk = vk; if(hk !== _lastHomeKey){ _homeSeed = (Math.random()*4294967296)>>>0; _lastHomeKey = hk; _deskShown = DESK_GRID_STEP; _homeScrollY = 0; } } _lastViewKey = vk; }
+    if(vk !== _lastViewKey){ if(state.role==='customer' && state.screen==='custHome' && !state.adminMode){ const hk = vk; if(hk !== _lastHomeKey){ _homeSeed = (Math.random()*4294967296)>>>0; _lastHomeKey = hk; _deskShown = DESK_GRID_STEP; _homeShown = 0; _homeOrder = null; _homeScrollY = 0; } } _lastViewKey = vk; }
     if(_itemsPartial && _homeLead && _homeLeadSeed === null && storageReady) _homeLeadSeed = _homeSeed; }
   if(!storageReady){ if(!app.querySelector('.splash')) app.innerHTML = _SPLASH_HTML; return; }
   // The welcome screen bursts open from the centre to show the app: a copy of
@@ -14677,6 +14685,99 @@ function moreRailsHTML(rest){
         <div class="rail">${list.slice(0, RAIL_MAX).map(i=>topSellingCardHTML(i)).join('')}${list.length > RAIL_MAX && cat && state.homeCategory==='All' ? `<button class="rail-more" onclick="setHomeCategory('${escapeAttr(cat)}')">See all ${list.length}<span aria-hidden="true">›</span></button>` : ''}</div>
       </div>`).join('');
 }
+// ===== Home: Sponsored, Bestsellers, For you, then All items (2026-12-09) =====
+// The owner's ask: under Sponsored / Bestsellers / For you, every item in the
+// app, the ones related to what this person looked at first, 10 at a time,
+// more loading by themselves at the bottom (homeMore, storeMoreObserve()).
+const HOME_STEP = 10, HOME_ROW_MAX = 16;
+let _homeShown = 0, _homeOrder = null;
+const FY_STOP = new Set('the and for with from set new pcs pc piece pieces pack size free inch mm cm kg ml ltr one two this that box item items'.split(' '));
+function fyWords(name){ return [...new Set(String(name||'').toLowerCase().split(/[^a-z0-9ހ-޿]+/).filter(t=>t.length>=3 && !FY_STOP.has(t) && !/^\d+$/.test(t)))]; }
+// What this person looked at, liked, put in the cart, bought or follows,
+// as weights per category, store and name word. null = nothing to go on.
+function forYouProfile(){
+  const by = itemsById(), p = { cat:{}, biz:{}, words:{}, seen:new Set() }; let n = 0;
+  const add = (it, w)=>{ if(!it) return; n++;
+    const c = it.category||'Other'; p.cat[c] = (p.cat[c]||0) + w;
+    p.biz[it.businessId] = (p.biz[it.businessId]||0) + w;
+    fyWords(it.name).forEach(t=>{ p.words[t] = (p.words[t]||0) + w; }); };
+  (state.recent||[]).slice(0, 30).forEach((id, k)=>{ p.seen.add(id); add(by.get(id), 1/(1 + k*0.15)); });
+  Object.keys(state.favourites||{}).forEach(id=>add(by.get(id), 1.2));
+  Object.keys(state.cart||{}).forEach(k=>add(by.get(String(k).split('::')[0]), 1.5));
+  buyAgainIds().forEach(id=>add(by.get(id), 1));
+  Object.keys(state.follows||{}).forEach(b=>{ n++; p.biz[b] = (p.biz[b]||0) + 2; });
+  if(!n) return null;
+  const mx = o=>Math.max(1e-9, ...Object.values(o), 0);
+  p.mc = mx(p.cat); p.mb = mx(p.biz); p.mw = mx(p.words);
+  return p;
+}
+function forYouScore(p, it){
+  if(!p) return 0;
+  let w = 0; fyWords(it.name).forEach(t=>{ w += p.words[t]||0; });
+  const s = 2*(p.cat[it.category||'Other']||0)/p.mc + 1.2*(p.biz[it.businessId]||0)/p.mb + 3*Math.min(1, w/p.mw);
+  return p.seen.has(it.id) ? s*0.6 : s;   // something already seen ranks a little lower than its look-alikes
+}
+// All items in order: related first (by score), the rest as Home already
+// orders them. Once the person has scrolled or loaded more, the items already
+// shown keep their places, so a top-up (whole catalogue, live refresh) only
+// adds below them.
+function homeAllOrder(list, prof){
+  const score = new Map(list.map(it=>[it.id, forYouScore(prof, it)]));
+  const sorted = prof ? list.map((it,i)=>[it,i]).sort((a,b)=>(score.get(b[0].id)-score.get(a[0].id)) || (a[1]-b[1])).map(x=>x[0]) : list;
+  const key = _lastHomeKey + '|' + _homeSeed;
+  if(_homeOrder && _homeOrder.key === key && (_homeShown || pageScrollY() > 300)){
+    const by = new Map(list.map(it=>[it.id, it]));
+    const keep = _homeOrder.ids.map(id=>by.get(id)).filter(Boolean), kept = new Set(keep.map(it=>it.id));
+    return keep.concat(sorted.filter(it=>!kept.has(it.id)));
+  }
+  return sorted;
+}
+function homeGridCols(){
+  const g = document.getElementById('homeGrid');
+  if(g){ const n = getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length; if(n) return n; }
+  return isDesktop() ? Math.max(4, Math.floor((Math.min(innerWidth, 1480) - 60) / 220)) : topGridCols();
+}
+function homeStep(){ const c = homeGridCols(); return Math.ceil(HOME_STEP / c) * c; }   // whole rows of about 10
+function homeShownCount(){ return _homeShown || homeStep(); }
+function homeShowMore(){
+  const list = (_homeOrder && _homeOrder.len) || 0, shown = homeShownCount();
+  if(shown >= list){ if(_itemsPartial) needAllItems(); return; }
+  keepScroll(()=>{ _homeShown = shown + homeStep(); });
+}
+function homeRailHTML(key, title, list, link){
+  if(list.length < 2) return '';
+  return `<div class="section prow prow-${key}">
+        <div class="section-head rail-head"><h2>${title}</h2>${link||''}</div>
+        <div class="rail">${list.slice(0, HOME_ROW_MAX).map(i=>topSellingCardHTML(i)).join('')}</div>
+      </div>`;
+}
+// Bestsellers (sold through the app) and For you, only on the plain Home view.
+function homeRowsHTML(list, prof){
+  if(state.homeSearch || state.homeCategory!=='All') return '';
+  const type = state.homeListingType||'buy_now';
+  const best = type==='buy_now' ? list.filter(i=>unitsSold(i.id)>0).sort((a,b)=>unitsSold(b.id)-unitsSold(a.id)) : [];
+  const fy = prof ? list.filter(i=>!prof.seen.has(i.id) && !(state.cart||{})[i.id]).map(it=>[it, forYouScore(prof, it)]).filter(x=>x[1] > 0.4).sort((a,b)=>b[1]-a[1]).map(x=>x[0]) : [];
+  return homeRailHTML('best', 'Bestsellers', best) + homeRailHTML('foryou', 'For you', fy);
+}
+function homeAllHTML(list, prof, desk){
+  _homeOrder = { key: _lastHomeKey + '|' + _homeSeed, len: list.length, ids: list.slice(0, homeShownCount()).map(it=>it.id) };
+  const shown = homeShownCount(), type = state.homeListingType||'buy_now';
+  const plain = !state.homeSearch && state.homeCategory==='All';
+  const title = state.homeSearch ? `Results for “${escapeAttr(state.homeSearch)}”`
+    : state.homeCategory!=='All' ? escapeAttr(state.homeCategory) + (state.homeSubcat ? ' · ' + escapeAttr(state.homeSubcat) : '')
+    : type==='auction' ? 'All auctions' : 'All items';
+  const sub = plain && prof ? `<p class="muted home-all-sub">Picked for you first</p>` : '';
+  const more = list.length > shown || (_itemsPartial && sb);
+  const empty = desk ? 'Nothing here yet. Try another category or clear the search.' : 'No items match';
+  return `<${desk?'section':'div'} class="${desk?'desk-sec':'section'} home-all" id="${desk?'deskGrid':'homeAll'}">
+        <div class="${desk?'desk-sec-head':'section-head'}"><div><h2>${title}</h2>${sub}</div>${desk && !plain ? `<button class="link-btn" onclick="state.homeSearch=''; deskPickCategory('All')">Clear filter</button>` : ''}</div>
+        <div class="top-grid${desk?' desk-grid':''}" id="homeGrid">
+          ${list.length ? list.slice(0, shown).map(i=>topSellingCardHTML(i)).join('') : `<div class="empty" style="grid-column:1/-1;"><span class="ic">📭</span>${empty}</div>`}
+        </div>
+        ${more ? `<div class="home-more" id="homeMore" role="status"><span class="hm-spin" aria-hidden="true"></span>Loading more items</div>`
+          : list.length > homeStep() ? `<p class="home-end">You've seen everything here</p>` : ''}
+      </${desk?'section':'div'}>`;
+}
 function renderCustHome(){
   settleExpiredAuctions(DB.items);
   if(isDesktop()) return renderDeskHome();
@@ -14684,6 +14785,7 @@ function renderCustHome(){
   const mixed0 = viewShuffle(filtered0);   // new order every visit; anything that has sold stays first, by sales
   const filtered = (state.homeListingType||'buy_now')==='buy_now' ? sortByAppSales(mixed0) : mixed0;
   const featured = viewShuffle(featuredItemsNow(state.homeListingType||'buy_now').filter(i=>filtered.includes(i)), 7);
+  const prof = forYouProfile();
   // Fixed master list (see MARKETPLACE_CATEGORIES) rather than only categories that
   // already have an item in them - so a shopper can browse into a category before
   // any business has listed anything there yet, same as a real marketplace app.
@@ -14710,15 +14812,8 @@ function renderCustHome(){
           </div>
           ${featured.length > featPerView() && !featLoops(featured, featPerView()) ? `<div class="dots" id="featuredDots">${Array.from({length:Math.ceil(featured.length/featPerView())},(_,idx)=>`<span class="dot ${idx===0?'active':''}"></span>`).join('')}</div>` : ''}
       </div>` : ''}
-      ${personalRowsHTML('top')}
-      <div class="section">
-        <h2 style="margin-bottom:12px;">${(state.homeListingType||'buy_now')==='buy_now' && filtered.some(i=>unitsSold(i.id)) ? 'Bestsellers' : 'New arrivals'}</h2>
-        <div class="top-grid">
-          ${filtered.length? filtered.slice(0, topGridMax()).map(i=>topSellingCardHTML(i)).join('') : `<div class="empty" style="grid-column:1/-1;"><span class="ic">📭</span>No items match</div>`}
-        </div>
-      </div>
-      ${personalRowsHTML('bottom')}
-      ${moreRailsHTML(filtered.slice(topGridMax()))}`}
+      ${homeRowsHTML(filtered, prof)}
+      ${homeAllHTML(homeAllOrder(filtered, prof), prof, false)}`}
     </div>
   `);
   ensureCountdownTimer();
@@ -14853,14 +14948,13 @@ function deskBannerHTML(){
 const DESK_TILE_TINTS = ['#DDF5F2','#FFE6DE','#E2ECFF','#E3F4E7','#FFF1D9','#F0E6FF','#E4F1FA','#FCE7F0'];
 function renderDeskHome(){
   const filtered = (state.homeListingType||'buy_now')==='buy_now' ? sortByAppSales(viewShuffle(homeFilteredItems())) : viewShuffle(homeFilteredItems());
+  const prof = forYouProfile();
   const allOfType = DB.items.filter(i=>(i.listingType||'buy_now')===(state.homeListingType||'buy_now'));
   const featNow = viewShuffle(featuredItemsNow(state.homeListingType||'buy_now'), 7);
   const featShow = featNow.length;   // all sponsored items: 4 on screen, slide for more
   const picks = featNow.length ? featNow.slice(0, featShow) : viewShuffle(allOfType.filter(i=>isApprovedItem(i)).filter(i=>saleOff(i)>0), 3).concat(viewShuffle(allOfType.filter(i=>isApprovedItem(i) && !(saleOff(i)>0)), 5)).slice(0, 6);
   const tiles = viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 13).slice(0, 14);
   const typeLabel = (LISTING_TYPE_META[state.homeListingType]||LISTING_TYPE_META.buy_now).label;
-  const gridTitle = state.homeSearch ? `Results for “${escapeAttr(state.homeSearch)}”` : state.homeCategory!=='All' ? state.homeCategory : state.homeListingType==='buy_now' ? 'New arrivals' : typeLabel;
-  const gridTitleFull = state.homeSubcat && state.homeCategory!=='All' && !state.homeSearch ? `${escapeAttr(state.homeCategory)} · ${escapeAttr(state.homeSubcat)}` : gridTitle;
   document.getElementById('app').innerHTML = wrapShell('customer','custHome', `
     <div class="desk-home">
       ${state.homeSearch || state.homeCategory!=='All' ? '' : deskBannerHTML()}
@@ -14872,18 +14966,10 @@ function renderDeskHome(){
         <div class="desk-sec-head"><div><h2${featNow.length?' class="feat-title"':''}>${featNow.length?'Sponsored':'Today’s picks'}</h2><p class="muted">${featNow.length?'Hand-picked items from stores across the Maldives':state.homeListingType==='buy_now'?'From stores across the Maldives':typeLabel+' from stores near you'}</p></div><button class="link-btn" onclick="deskScrollTo('deskGrid')">See all</button></div>
         ${featNow.length && picks.length <= 3 ? `<div class="feat-spots desk-spots" style="--n:${picks.length};">${picks.map(featSpotHTML).join('')}</div>` : featNow.length ? `<div class="desk-row desk-row-feat${featLoops(picks, deskFeatPerView())?' feat-loop':''}" id="deskFeatRow">${featLoopCardsHTML(picks, deskFeatPerView(), i=>topSellingCardHTML(i), 'deskFeatRow')}</div>` : `<div class="desk-row">${picks.map(i=>topSellingCardHTML(i)).join('')}</div>`}
       </section>` : ''}
-      ${personalRowsHTML('top')}${personalRowsHTML('bottom')}
+      ${homeRowsHTML(filtered, prof)}
       <section class="desk-promos">
         <div class="desk-promo p-sell${siteImg('promo_sell')?' has-photo':''}" ${siteImg('promo_sell')?`style="--promo-img:url('${escapeAttr(siteImg('promo_sell'))}')"`:''}><div><h3>Sell on Maarukeytu</h3><p>Open a store for free and start selling across the islands. Customers pay you by bank transfer or Swipe.</p><button class="db-cta dark" onclick="enterRole('business')">Open a store</button> <button class="db-cta dark" onclick="startSellItem()">Sell one item</button></div><span class="dp-art">🏪</span></div>
         ${DELIVERY_ON ? `<div class="desk-promo p-ride${siteImg('promo_ride')?' has-photo':''}" ${siteImg('promo_ride')?`style="--promo-img:url('${escapeAttr(siteImg('promo_ride'))}')"`:''}><div><h3>Deliver on your island</h3><p>Pick your island, go online, and get jobs from stores on your island and near you.</p><button class="db-cta dark" onclick="enterRole('delivery')">Become a rider</button></div><span class="dp-art">🛵</span></div>` : ''}
-      </section>`}
-      ${state.homeListingType==='rental' && !state.homeSearch && state.homeCategory==='All' ? `<section class="desk-sec" id="deskGrid">${rentalSectionsHTML(filtered)}</section>` : `
-      <section class="desk-sec" id="deskGrid">
-        <div class="desk-sec-head"><h2>${gridTitleFull}</h2>${state.homeCategory!=='All'||state.homeSearch?`<button class="link-btn" onclick="state.homeSearch=''; deskPickCategory('All')">Clear filter</button>`:''}</div>
-        <div class="top-grid desk-grid">
-          ${filtered.length ? filtered.slice(0, _deskShown).map(i=>topSellingCardHTML(i)).join('') : `<div class="empty" style="grid-column:1/-1;"><span class="ic">📭</span>Nothing here yet. Try another category or clear the search.</div>`}
-        </div>
-        ${filtered.length > _deskShown ? `<div class="desk-more"><button class="btn btn-ghost" onclick="deskShowMore()">Show more <span class="muted">(${filtered.length - _deskShown} more)</span></button></div>` : ''}
       </section>`}
       ${state.homeSearch || state.homeCategory!=='All' ? '' : `      <section class="desk-sec">
         <h2>Shop by category</h2>
@@ -14891,6 +14977,7 @@ function renderDeskHome(){
           ${tiles.map((c,i)=>`<button class="desk-tile" onclick="deskPickCategory('${escapeAttr(c)}')"><span class="dt-art" style="background:${DESK_TILE_TINTS[i%DESK_TILE_TINTS.length]};">${categoryIcon(c)}</span><span class="dt-label">${c}</span></button>`).join('')}
         </div>
       </section>`}
+      ${state.homeListingType==='rental' && !state.homeSearch && state.homeCategory==='All' ? `<section class="desk-sec" id="deskGrid">${rentalSectionsHTML(filtered)}</section>` : homeAllHTML(homeAllOrder(filtered, prof), prof, true)}
     </div>
   `);
   ensureCountdownTimer();
@@ -14952,12 +15039,12 @@ function listShowMore(){ keepScroll(()=>{ _bizShown += BIZ_GRID_STEP; }); }   //
 // Loads the next batch on its own when Show more comes within ~800px
 // (the store page's All items and the owner's My items).
 function storeMoreObserve(){
-  const el = document.getElementById('storeMore') || document.getElementById('listMore');
+  const el = document.getElementById('storeMore') || document.getElementById('listMore') || document.getElementById('homeMore');
   if(!el || !('IntersectionObserver' in window)) return;
   if(!_storeMoreIO) _storeMoreIO = new IntersectionObserver(en=>{
     if(!en.some(e=>e.isIntersecting) || state.sheet) return;
     _storeMoreIO.disconnect();
-    if(state.screen==='custStore') storeShowMore(); else if(state.screen==='bizItems') listShowMore();
+    if(state.screen==='custStore') storeShowMore(); else if(state.screen==='bizItems') listShowMore(); else if(state.screen==='custHome') homeShowMore();
   }, { rootMargin:'0px 0px 800px 0px' });
   _storeMoreIO.disconnect(); _storeMoreIO.observe(el);
 }

@@ -13291,8 +13291,9 @@ function cardDeliveryFee(item){
 function itemPriceLine(item){
   if(item.listingType==='auction'){
     const auction = auctionForItem(item.id);
-    const bid = auction ? (auction.currentHighestBid!=null?auction.currentHighestBid:auction.startingPrice) : item.price;
-    return `Highest bid ${money(bid)}`;
+    // No bids yet: show the starting price, not a "highest bid" nobody made.
+    if(!auction || auction.currentHighestBid==null) return `Starting price ${money(auction ? auction.startingPrice : item.price)}`;
+    return `Highest bid ${money(auction.currentHighestBid)}`;
   }
   if(item.listingType==='rental'){
     return `${money(item.price)}/${rentalRateSuffix(item)}`;

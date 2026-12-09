@@ -172,6 +172,7 @@
   }
 
   /* ---------- App shell ---------- */
+  html{touch-action:manipulation;}   /* no double-tap zoom (tapping chips twice zoomed iPhones in); pinch-zoom still works */
   #app{max-width:560px; margin:0 auto; min-height:100vh; position:relative; z-index:1; padding-bottom:100px;}
 
   /* Landing (store / delivery profile pickers) */
@@ -2969,6 +2970,31 @@ body.site-desk .prow .rail{gap:14px;}
 .logo-ask p{font-size:.8em; margin-top:2px;}
 .logo-ask .btn{flex-shrink:0; width:auto;}
 .share-card img.share-logo{object-fit:contain; background:#fff; border-radius:14px;}
+  /* Bid confirm (2026-12-09) */
+  .bid-conf{margin-top:10px; padding:14px; border-radius:16px; background:var(--sand-2, rgba(255,255,255,.6)); display:grid; gap:8px;}
+  .bid-conf .bc-item{display:flex; align-items:center; gap:10px; min-width:0;}
+  .bid-conf .bc-item strong{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .bid-conf .bc-thumb{width:44px; height:44px; border-radius:10px; overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+  .bid-conf .bc-thumb img{width:100%; height:100%; object-fit:cover;}
+  .bid-conf .bc-amt{display:flex; justify-content:space-between; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--edge);}
+  .bid-conf .bc-amt strong{font-family:var(--display); font-size:1.5em; color:var(--ink-900);}
+  .bid-conf .bc-row{display:flex; justify-content:space-between; gap:12px; font-size:.92em;}
+  /* Auction pay time (2026-12-09) */
+  .auc-ask h3{margin-bottom:6px;}
+  .auc-ask-row{display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:0; border-top:1px solid var(--edge); padding:10px 0; color:inherit; font:inherit; cursor:pointer;}
+  .auc-ask-row:first-of-type{border-top:0;}
+  .auc-ask-row[disabled]{cursor:default; opacity:1;}
+  .auc-ask-row .aar-ic{width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--sand-2, #F4ECDA); color:var(--lagoon-700); flex-shrink:0;}
+  .auc-ask-row.act .aar-ic{background:#FBE3E1; color:#9A2F2B;}
+  .auc-ask-row .aar-t{display:flex; flex-direction:column; min-width:0; flex:1;}
+  .auc-ask-row .aar-t strong{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .auc-ask-row .aar-t span{font-size:.86em; color:var(--ink-600);}
+  .auc-ask-row .aar-go{color:var(--lagoon-700); font-weight:700; font-size:.9em; flex-shrink:0;}
+  .auc-opt{padding:14px; border-radius:16px; background:var(--sand-2, rgba(255,255,255,.6)); margin-bottom:10px; display:grid; gap:8px;}
+  .auc-opt p{font-size:.88em;}
+  .auc-opt .chip.on{background:var(--lagoon-700); color:#fff; border-color:transparent;}
+  .auc-payby{display:flex; align-items:center; gap:6px; padding:10px 12px; border-radius:12px; background:#FBE3E1; color:#7A2420; font-size:.9em; margin:6px 0 10px;}
+  .auc-payby svg{width:16px; height:16px; flex-shrink:0;}
 </style>
 </head>
 <body>
@@ -4693,7 +4719,7 @@ function toDbRow(part, o){
   if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}), ...(o.condition!==undefined ? { condition: o.condition||null } : {}), ...(o.offersEnabled!==undefined ? { offers_enabled: !!o.offersEnabled } : {}), ...(o.discountUntil!==undefined ? { discount_until: o.discountUntil ? new Date(o.discountUntil).toISOString() : null } : {}) };
   if(part==='delivery') return { id:o.id, user_id:o.userId, name:o.name, phone:o.phone, island:o.island||null, online:!!o.online, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, location_updated_at:o.locationUpdatedAt?new Date(o.locationUpdatedAt).toISOString():null };
   if(part==='orders') return { id:o.id, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone, items:o.items, items_total:o.itemsTotal, delivery_fee:o.deliveryFee, extra_delivery_fee:o.extraDeliveryFee||0, total:o.total, zone:o.zone, delivery_person_id:o.deliveryPersonId, delivery_person_name:o.deliveryPersonName, payment_method:o.paymentMethod, payment_status:o.paymentStatus, status:o.status, slip_url:o.slipDataUrl, created_at:new Date(o.createdAt).toISOString(), delivery_type:o.deliveryType||'zone', delivery_partner_payout:o.deliveryPartnerPayout!=null?o.deliveryPartnerPayout:null, payout_status:o.payoutStatus||null, delivery_target_type:o.deliveryTargetType||'person', receiver_name:o.receiverName||null, receiver_phone:o.receiverPhone||null, receiver_address:o.receiverAddress||null, boat_departure_at:o.boatDepartureAt?new Date(o.boatDepartureAt).toISOString():null, rental_item_id:o.rentalItemId||null, rental_days:o.rentalDays||null, rental_fulfillment:o.rentalFulfillment||null, pickup_location:o.pickupLocation||null, needs_delivery_partner:!!o.needsDeliveryPartner, rental_payout_timing:o.rentalPayoutTiming||null, rental_fee_amount:o.rentalFeeAmount||null, rental_fee_timing:o.rentalFeeTiming||null, rental_returned_at:o.rentalReturnedAt?new Date(o.rentalReturnedAt).toISOString():null, rental_return_fee_status:o.rentalReturnFeeStatus||null, origin_island:o.originIsland||null, dest_island:o.destIsland||null, route:o.route||null };
-  if(part==='auctions') return { id:o.id, item_id:o.itemId, business_id:o.businessId, starting_price:o.startingPrice, bid_increment:o.bidIncrement, start_time:new Date(o.startTime).toISOString(), end_time:new Date(o.endTime).toISOString(), current_highest_bid:o.currentHighestBid, current_highest_bidder:o.currentHighestBidder, bid_count:o.bidCount||0, status:o.status, order_id:o.orderId||null };
+  if(part==='auctions') return { id:o.id, item_id:o.itemId, business_id:o.businessId, starting_price:o.startingPrice, bid_increment:o.bidIncrement, start_time:new Date(o.startTime).toISOString(), end_time:new Date(o.endTime).toISOString(), current_highest_bid:o.currentHighestBid, current_highest_bidder:o.currentHighestBidder, bid_count:o.bidCount||0, status:o.status, order_id:o.orderId||null, ...(o.payHours ? { pay_hours:o.payHours } : {}) };
   if(part==='bookings') return { id:o.id, item_id:o.itemId, item_name:o.itemName, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone||'', requested_date:o.requestedDate, days:o.days||1, note:o.note||null, status:o.status||'pending', booking_charge:o.bookingCharge!=null?o.bookingCharge:null, charge_status:o.chargeStatus||null, created_at:new Date(o.createdAt).toISOString(), decided_at:o.decidedAt?new Date(o.decidedAt).toISOString():null };
   if(part==='bids') return { id:o.id, auction_id:o.auctionId, bidder_id:o.bidderId, bid_amount:o.bidAmount, created_at:new Date(o.createdAt).toISOString() };
   if(part==='categoryRequests') return { id:o.id, business_id:o.businessId, business_name:o.businessName, category_name:o.categoryName, status:o.status, created_at:new Date(o.createdAt).toISOString(), resolved_at:o.resolvedAt?new Date(o.resolvedAt).toISOString():null, resolved_by:o.resolvedBy||null };
@@ -4708,7 +4734,7 @@ function fromDbRow(part, r){
     swipeFee:r.swipe_fee!=null?Number(r.swipe_fee):null, platformFee:r.platform_fee!=null?Number(r.platform_fee):null,
     platformFeeDue:r.platform_fee_due!=null?Number(r.platform_fee_due):null, feeSettledAt:r.fee_settled_at?new Date(r.fee_settled_at).getTime():null,
     originIsland:r.origin_island||null, destIsland:r.dest_island||null, route:r.route||null , billId:r.bill_id||null, cancelledAt: r.cancelled_at ? new Date(r.cancelled_at).getTime() : null, expiredAt: r.expired_at ? new Date(r.expired_at).getTime() : null, refundDueAt: r.refund_due_at ? new Date(r.refund_due_at).getTime() : null, refundedAt: r.refunded_at ? new Date(r.refunded_at).getTime() : null };
-  if(part==='auctions') return { id:r.id, itemId:r.item_id, businessId:r.business_id, startingPrice:Number(r.starting_price), bidIncrement:Number(r.bid_increment), startTime:new Date(r.start_time).getTime(), endTime:new Date(r.end_time).getTime(), currentHighestBid:r.current_highest_bid!=null?Number(r.current_highest_bid):null, currentHighestBidder:r.current_highest_bidder, bidCount:Number(r.bid_count||0), status:r.status, orderId:r.order_id };
+  if(part==='auctions') return { id:r.id, itemId:r.item_id, businessId:r.business_id, startingPrice:Number(r.starting_price), bidIncrement:Number(r.bid_increment), startTime:new Date(r.start_time).getTime(), endTime:new Date(r.end_time).getTime(), currentHighestBid:r.current_highest_bid!=null?Number(r.current_highest_bid):null, currentHighestBidder:r.current_highest_bidder, bidCount:Number(r.bid_count||0), status:r.status, orderId:r.order_id, payHours:Number(r.pay_hours||48), offerRound:Number(r.offer_round||0), offerStartedAt:r.offer_started_at?new Date(r.offer_started_at).getTime():null, passedBidders:r.passed_bidders||[] };
   if(part==='bookings') return { id:r.id, itemId:r.item_id, itemName:r.item_name, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone||'', requestedDate:r.requested_date, days:Number(r.days||1), note:r.note||'', status:r.status||'pending', bookingCharge:r.booking_charge!=null?Number(r.booking_charge):null, chargeStatus:r.charge_status||null, slipDataUrl:r.slip_url||null, slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null, createdAt:new Date(r.created_at).getTime(), decidedAt:r.decided_at?new Date(r.decided_at).getTime():null };
   if(part==='bids') return { id:r.id, auctionId:r.auction_id, bidderId:r.bidder_id, bidAmount:Number(r.bid_amount), createdAt:new Date(r.created_at).getTime() };
   if(part==='categoryRequests') return { id:r.id, businessId:r.business_id, businessName:r.business_name, categoryName:r.category_name, status:r.status, createdAt:new Date(r.created_at).getTime(), resolvedAt:r.resolved_at?new Date(r.resolved_at).getTime():null, resolvedBy:r.resolved_by };
@@ -5596,7 +5622,7 @@ async function checkAndSettleAuction(auctionId){
   // Only the winning bidder's own session can create their winning order (orders
   // RLS requires customer_id = auth.uid()), so this only fires anything when the
   // person currently viewing is the auction's winner.
-  if(a.status==='ended' && a.currentHighestBidder && state.authed && state.customerId===a.currentHighestBidder){
+  if(a.status==='ended' && a.currentHighestBidder && state.authed && state.customerId===a.currentHighestBidder && !(a.offerRound > 0)){
     await settleAuctionWin(a);
   }
   render();
@@ -5657,6 +5683,7 @@ function sheetCompleteAuctionOrder(){
   const extraFee = DELIVERY_ON ? (o.extraDeliveryFee||0) : 0;
   return `
   <h2>Complete your order</h2>
+  ${(()=>{ const au = (DB.auctions||[]).find(a=>a.orderId===o.id); return au ? `<p class="auc-payby">${lineIcon('clock')} Pay by <strong>${fmtDateTime(auctionPayDeadline(au))}</strong>. After that the seller can offer it to the next bidder.</p>` : ''; })()}
   <p class="muted" style="margin-bottom:14px;">You won this auction for ${money(o.itemsTotal)}. ${DELIVERY_ON ? 'Choose your delivery zone and how you\'ll pay to finish placing the order.' : 'Choose how you\'ll pay to finish placing the order.'}</p>
   ${DELIVERY_ON ? `<div class="field">
     <label id="cao_zone_lbl">Destination</label>
@@ -5717,14 +5744,164 @@ async function submitCompleteAuctionOrder(orderId){
   toast('Order confirmed!');
   render();
 }
-async function placeBid(auctionId){
+// The bid box comes filled with the next bid that would be accepted (highest
+// bid + increment, or the starting price). A higher amount the person typed
+// is kept across redraws (_bidDraft) unless someone outbids it.
+const _bidDraft = {};
+// Auction winners must pay in time (2026-12-09, the owner's ask). The seller
+// picks the time (payHours); it runs from the end of the auction, or from when
+// the item was offered to the next bidder (offerStartedAt). After it, an unpaid
+// win lets the seller offer the item to the next bidder at their own highest
+// bid, or auction it again (auction_lapse_winner). One unpaid win blocks
+// bidding for 30 days (bid_blocked).
+const AUCTION_PAY_HOURS = [12, 24, 48, 72];
+function auctionPayLabel(h){ return h < 48 ? `${h} hours` : `${h/24} days`; }
+function auctionPayDeadline(a){ return (a.offerStartedAt || a.endTime) + (a.payHours || 48) * 3600000; }
+function auctionBuyerPaid(a){
+  const o = a.orderId && DB.orders.find(x=>x.id===a.orderId);
+  return !!o && (['paid','settled','slip_uploaded'].includes(o.paymentStatus) || o.status==='delivered');
+}
+// What the seller sees for an ended auction: null (nothing to do), 'waiting' (buyer still has time),
+// 'unpaid' (time is up), 'declined' (the next bidder said no) or 'nobids'.
+function auctionSellerState(a){
+  if(!a || a.status==='active' || Date.now() < a.endTime) return null;
+  if(!a.currentHighestBidder) return a.offerRound > 0 ? 'declined' : 'nobids';
+  if(auctionBuyerPaid(a)) return null;
+  return Date.now() >= auctionPayDeadline(a) ? 'unpaid' : 'waiting';
+}
+function auctionSellerNoticeHTML(biz){
+  const list = (DB.auctions||[]).filter(a=>a.businessId===biz.id).map(a=>({a, st:auctionSellerState(a), it:DB.items.find(i=>i.id===a.itemId)}))
+    .filter(x=>x.st && x.it && (x.st!=='nobids' || Date.now() - x.a.endTime < 30*86400000));
+  if(!list.length) return '';
+  const line = ({a, st, it})=>{
+    const msg = st==='waiting' ? `${a.offerRound>0?'Next bidder':'Winner'} has until ${fmtDateTime(auctionPayDeadline(a))} to pay ${money(a.currentHighestBid)}`
+      : st==='unpaid' ? `${a.offerRound>0?'The next bidder':'The winner'} didn't pay ${money(a.currentHighestBid)} in time`
+      : st==='declined' ? 'The next bidder said no' : 'Ended with no bids';
+    return `<button class="auc-ask-row ${st==='waiting'?'':'act'}" ${st==='waiting'?'disabled':`onclick="openSheet('auctionLapse','${a.id}')"`}>
+      <span class="aar-ic">${lineIcon('gavel')}</span><span class="aar-t"><strong>${escapeAttr(it.name)}</strong><span>${msg}</span></span>${st==='waiting'?'':'<span class="aar-go">Choose ›</span>'}</button>`;
+  };
+  return `<div class="glass card auc-ask"><h3>Auctions</h3>${list.map(line).join('')}</div>`;
+}
+let _aucNext = {};   // auction id -> {amount} | null, from auction_next_bidder()
+async function loadAuctionNext(id){
+  if(!sb){ _aucNext[id] = null; return; }
+  const { data } = await sb.rpc('auction_next_bidder', { p_auction_id: id });
+  _aucNext[id] = data && data[0] ? { amount:Number(data[0].amount) } : null;
+  if(state.sheet==='auctionLapse') render();
+}
+let _relistHours = 72;
+function sheetAuctionLapse(){
+  const a = DB.auctions.find(x=>x.id===state.sheetData); const st = auctionSellerState(a);
+  if(!a || !st || st==='waiting') return `<h2>Nothing to do</h2><p class="muted">This auction doesn't need anything from you right now.</p>`;
+  const it = DB.items.find(i=>i.id===a.itemId);
+  if(!(a.id in _aucNext)){ _aucNext[a.id] = undefined; loadAuctionNext(a.id); }
+  const nx = _aucNext[a.id];
+  const why = st==='unpaid' ? `${a.offerRound>0?'The next bidder':'The winner'} didn't pay ${money(a.currentHighestBid)} by ${fmtDateTime(auctionPayDeadline(a))}. Their win is cancelled when you choose.`
+    : st==='declined' ? 'The next bidder said no.' : 'Nobody bid on it.';
+  return `<h2>${escapeAttr(it ? it.name : 'Auction')}</h2>
+  <p class="muted" style="margin:6px 0 14px;">${why}</p>
+  ${st!=='nobids' ? `<div class="auc-opt">
+    <strong>Offer it to the next bidder</strong>
+    <p class="muted">${nx===undefined ? 'Looking for the next bidder…' : nx ? `They bid ${money(nx.amount)}. They get ${auctionPayLabel(a.payHours||48)} to buy it or say no.` : 'There is no other bidder.'}</p>
+    <button class="btn btn-primary" ${nx?'':'disabled'} onclick="auctionLapse('${a.id}','next')">Offer for ${nx?money(nx.amount):'—'}</button>
+  </div>` : ''}
+  <div class="auc-opt">
+    <strong>Auction it again</strong>
+    <p class="muted">Bidding starts fresh and ends in:</p>
+    <div class="auc-quick">${[[24,'1 day'],[72,'3 days'],[168,'7 days'],[240,'10 days']].map(([h,l])=>`<button type="button" class="chip ${_relistHours===h?'on':''}" onclick="_relistHours=${h}; render();">${l}</button>`).join('')}</div>
+    <button class="btn btn-outline" onclick="auctionLapse('${a.id}','relist')">Auction it again</button>
+  </div>`;
+}
+async function auctionLapse(id, action){
+  const a = DB.auctions.find(x=>x.id===id); if(!a) return;
+  const end = Date.now() + _relistHours*3600000;
+  if(sb){
+    const { data, error } = await sb.rpc('auction_lapse_winner', { p_auction_id:id, p_action:action, p_end_time: action==='relist' ? new Date(end).toISOString() : null });
+    if(error || !data || !data.length){
+      const m = (error && error.message) || '';
+      toast(/buyer_paid/.test(m) ? 'The buyer has paid, so the win stands' : /pay_time_not_over/.test(m) ? 'The buyer still has time to pay' : /no_next_bidder/.test(m) ? 'There is no other bidder' : "Couldn't do that. Try again", 'bad');
+      return;
+    }
+    if(a.orderId){ const o = DB.orders.find(x=>x.id===a.orderId); if(o) o.status = 'declined'; }
+    Object.assign(a, fromDbRow('auctions', data[0]));
+  }
+  delete _aucNext[id];
+  closeSheet();
+  toast(action==='next' ? 'Offered to the next bidder' : 'Your auction is running again');
+  render();
+}
+// Second-chance offers to the signed-in person (they were the next bidder).
+function myAuctionOffers(){
+  if(!state.customerId) return [];
+  return (DB.auctions||[]).filter(a=>a.offerRound>0 && a.status!=='active' && !a.orderId && a.currentHighestBidder===state.customerId);
+}
+function sheetSecondChance(){
+  const a = DB.auctions.find(x=>x.id===state.sheetData);
+  if(!a || !myAuctionOffers().includes(a)) return `<h2>Offer closed</h2><p class="muted">This offer isn't open any more.</p>`;
+  const it = DB.items.find(i=>i.id===a.itemId);
+  return `<h2>Second chance</h2>
+  <p class="muted" style="margin:6px 0 12px;">The winner didn't pay, so the seller is offering you “${escapeAttr(it ? it.name : 'this item')}” for your highest bid.</p>
+  <div class="bid-conf"><div class="bc-amt"><span class="muted">Your price</span><strong>${money(a.currentHighestBid)}</strong></div>
+    <div class="bc-row"><span class="muted">Answer and pay by</span><span>${fmtDateTime(auctionPayDeadline(a))}</span></div></div>
+  <div class="row" style="gap:8px; margin-top:16px;">
+    <button class="btn btn-ghost" style="flex:1;" onclick="declineAuctionOffer('${a.id}')">No thanks</button>
+    <button class="btn btn-primary" style="flex:1;" onclick="acceptAuctionOffer('${a.id}')">Buy it</button>
+  </div>`;
+}
+async function acceptAuctionOffer(id){ const a = DB.auctions.find(x=>x.id===id); if(!a) return; closeSheet(); await settleAuctionWin(a); render(); }
+async function declineAuctionOffer(id){
+  const a = DB.auctions.find(x=>x.id===id); if(!a) return;
+  if(sb){
+    const { data, error } = await sb.rpc('auction_decline_offer', { p_auction_id:id });
+    if(error || !data || !data.length){ toast("Couldn't send that. Try again",'bad'); return; }
+    Object.assign(a, fromDbRow('auctions', data[0]));
+  } else { a.currentHighestBidder = null; }
+  closeSheet(); toast('Thanks, the seller will be told'); render();
+}
+function bidInputHTML(auction){
+  const min = auctionMinNextBid(auction), d = _bidDraft[auction.id];
+  const val = d && d >= min ? d : min;
+  return `<div class="field" style="margin:0; flex:1;"><input type="number" inputmode="decimal" id="bidInput_${auction.id}" min="${min}" step="any" value="${val}" aria-label="Your bid (at least ${money(min)})" placeholder="Min ${money(min)}" oninput="_bidDraft['${auction.id}']=Number(this.value)||0"></div>`;
+}
+// Bid button: check the amount, then ask before placing it (bidConfirm sheet).
+function askBid(auctionId){
+  if(sb && !state.authed){ openSheet('signIn'); return; }
+  const auction = DB.auctions.find(a=>a.id===auctionId); if(!auction) return;
+  const biz = DB.businesses.find(b=>b.id===auction.businessId);
+  if(biz && biz.ownerId===state.customerId){ toast("You can't bid on your own store's auction",'bad'); return; }
+  if(Date.now()>=auction.endTime || auction.status!=='active'){ toast('This auction has already ended','bad'); return; }
+  const el = document.getElementById(`bidInput_${auctionId}`);
+  const amount = Number(el ? el.value : NaN), min = auctionMinNextBid(auction);
+  if(!amount || amount < min){ toast(`Bid must be at least ${money(min)}`,'bad'); if(el) el.value = min; _bidDraft[auctionId] = min; return; }
+  _bidDraft[auctionId] = amount;
+  openSheet('bidConfirm', { auctionId, amount });
+}
+function sheetBidConfirm(){
+  const d = state.sheetData || {}; const auction = DB.auctions.find(a=>a.id===d.auctionId);
+  if(!auction) return `<p class="muted">Auction not found.</p>`;
+  const item = DB.items.find(i=>i.id===auction.itemId);
+  const hi = auction.currentHighestBid;
+  return `<h2>Confirm your bid</h2>
+  <div class="bid-conf">
+    ${item?`<div class="bc-item"><span class="bc-thumb">${itemThumbHTML(item)}</span><strong>${escapeAttr(item.name)}</strong></div>`:''}
+    <div class="bc-amt"><span class="muted">Your bid</span><strong>${money(d.amount)}</strong></div>
+    <div class="bc-row"><span class="muted">${hi!=null?'Highest bid now':'Starting price'}</span><span>${money(hi!=null?hi:auction.startingPrice)}</span></div>
+    <div class="bc-row"><span class="muted">Ends</span><span>${fmtDateTime(auction.endTime)}</span></div>
+  </div>
+  <p class="muted" style="font-size:.86em; margin:10px 0 16px;">A bid can't be taken back. If you win, you pay ${money(d.amount)} to the seller.</p>
+  <div class="row" style="gap:8px;">
+    <button class="btn btn-ghost" style="flex:1;" onclick="closeSheet()">Cancel</button>
+    <button class="btn btn-primary" style="flex:1;" onclick="const a='${auction.id}', v=${Number(d.amount)}; closeSheet(); placeBid(a, v);">Place bid</button>
+  </div>`;
+}
+async function placeBid(auctionId, confirmedAmount){
   if(sb && !state.authed){ openSheet('signIn'); return; }
   const auction = DB.auctions.find(a=>a.id===auctionId);
   if(!auction) return;
   const biz = DB.businesses.find(b=>b.id===auction.businessId);
   if(biz && biz.ownerId===state.customerId){ toast("You can't bid on your own store's auction",'bad'); return; }
   const inputEl = document.getElementById(`bidInput_${auctionId}`);
-  const amount = Number(inputEl ? inputEl.value : NaN);
+  const amount = confirmedAmount != null ? Number(confirmedAmount) : Number(inputEl ? inputEl.value : NaN);
   if(sb){
     // Refresh from the server first purely so the client-side checks below (and
     // their error messages) are accurate - e.g. telling the user the auction
@@ -5748,7 +5925,7 @@ async function placeBid(auctionId){
     // against the same row, so an empty result here means someone else's bid
     // genuinely landed first, not a bug.
     const { data, error } = await sb.rpc('place_bid', { p_auction_id: auctionId, p_bid_amount: amount });
-    if(error){ console.error('place_bid failed:', error); toast('Could not place your bid — try again','bad'); return; }
+    if(error){ console.error('place_bid failed:', error); const m = /bid_blocked:(\d{4}-\d{2}-\d{2})/.exec(error.message||''); toast(m ? `You can't bid until ${fmtDateShort(m[1])}: an auction you won wasn't paid in time` : 'Could not place your bid — try again','bad'); return; }
     const updatedRow = Array.isArray(data) ? data[0] : data;
     if(!updatedRow){
       toast('Someone else just placed a higher bid — check the current price and try again','bad');
@@ -5759,6 +5936,7 @@ async function placeBid(auctionId){
   } else {
     auction.currentHighestBid = amount; auction.currentHighestBidder = state.customerId;
   }
+  delete _bidDraft[auctionId];
   toast('Bid placed!');
   render();
 }
@@ -7818,6 +7996,9 @@ function sheetHTML(){
   else if(state.sheet==='bulkEdit') body = sheetBulkEdit();
   else if(state.sheet==='uploadSlip') body = sheetUploadSlip();
   else if(state.sheet==='cancelOrder') body = sheetCancelOrder();
+  else if(state.sheet==='bidConfirm') body = sheetBidConfirm();
+  else if(state.sheet==='auctionLapse') body = sheetAuctionLapse();
+  else if(state.sheet==='secondChance') body = sheetSecondChance();
   else if(state.sheet==='custEditAddress') body = sheetCustEditAddress();
   else if(state.sheet==='storeBill') body = sheetStoreBill();
   else if(state.sheet==='itemLimit') body = sheetItemLimit();
@@ -8938,6 +9119,7 @@ function renderBizHome(biz,t){
     <div style="padding:4px 0 0;">
       ${bizHasBank(biz) ? '' : bankNeededCardHTML('store')}
       ${billNoticeHTML(biz)}
+      ${auctionSellerNoticeHTML(biz)}
       ${bizHasBank(biz) ? logoNeededCardHTML(biz) : ''}
       ${extensionNoticeHTML(biz)}
       ${trialBanner}
@@ -9633,6 +9815,10 @@ function sheetAddItem(){
       <div class="auc-quick" role="group" aria-label="Quick end times">${AUCTION_QUICK.map(([h,l])=>`<button type="button" class="chip" onclick="setAucEnd(${h})">${l}</button>`).join('')}</div>
       <p class="muted hint" id="aucEndHint">Pick when bidding closes: at least 6 hours and at most 10 days from now.</p>
     </div>
+    <div class="field"><label for="i_pay_hours">Winner must pay within</label>
+      <select id="i_pay_hours">${AUCTION_PAY_HOURS.map(h=>`<option value="${h}" ${h===48?'selected':''}>${auctionPayLabel(h)}</option>`).join('')}</select>
+      <p class="muted hint">Counted from the end of the auction. If the winner hasn't paid by then, you can offer it to the next bidder or auction it again.</p>
+    </div>
   </div>
   <div id="rentalFields" class="hidden">
     <div class="field">
@@ -9739,13 +9925,14 @@ async function submitAddItem(){
   const listingType = val('i_listing_type') || 'buy_now';
   const offersEl = document.getElementById('i_offers');
   const offersOn = listingType==='buy_now' && !!(offersEl && offersEl.checked);
-  let price, stock, startingPrice, bidIncrement, aucEnd, discountPercent=0, rentalDeposit=0, rentalRatePeriod='day', rentalFulfillment='pickup', pickupLocation='', rentalAvailability='now', availableFrom='';
+  let price, stock, startingPrice, bidIncrement, aucEnd, payHours=48, discountPercent=0, rentalDeposit=0, rentalRatePeriod='day', rentalFulfillment='pickup', pickupLocation='', rentalAvailability='now', availableFrom='';
   if(listingType==='auction'){
     startingPrice = Number(val('i_start_price'));
     bidIncrement = Number(val('i_bid_increment'));
     if(!startingPrice || startingPrice<=0){ toast('Enter a starting price','bad'); return; }
     if(!bidIncrement || bidIncrement<=0){ toast('Enter a bid increment','bad'); return; }
     aucEnd = readAuctionEnd('i_auc_end'); if(aucEnd === false) return;
+    payHours = AUCTION_PAY_HOURS.includes(Number(val('i_pay_hours'))) ? Number(val('i_pay_hours')) : 48;
     price = startingPrice; stock = 1;
   } else if(listingType==='rental'){
     price = Number(val('i_rent_rate')); stock = Number(val('i_rent_stock')||0);
@@ -9798,7 +9985,7 @@ async function submitAddItem(){
   if(listingType==='auction'){
     const now = Date.now();
     if(isPersonal(biz)) biz.lastAuctionAt = now;
-    const auction = { id: uid('auc'), itemId:item.id, businessId:biz.id, startingPrice, bidIncrement, startTime:now, endTime: Math.max(aucEnd, now + AUCTION_MIN_MS), currentHighestBid:null, currentHighestBidder:null, status:'active', orderId:null };
+    const auction = { id: uid('auc'), itemId:item.id, businessId:biz.id, startingPrice, bidIncrement, payHours, startTime:now, endTime: Math.max(aucEnd, now + AUCTION_MIN_MS), currentHighestBid:null, currentHighestBidder:null, status:'active', orderId:null };
     DB.auctions.push(auction);
     if(sb){
       const { error } = await sb.from('auction_listings').insert(toDbRow('auctions', auction));
@@ -13169,11 +13356,15 @@ function customerNotifications(){
     const idTag = '#'+o.id.slice(-5).toUpperCase();
     const k = notifOrderKind(o);
     const add = (text)=>notifs.push({ id:o.id, icon:k.icon, kind:k.key, tag:k.tag, text:`${idTag} · ${text}`, ts:o.createdAt });
-    if(o.paymentStatus==='awaiting_completion') add('You won. Add your payment details');
+    if(o.paymentStatus==='awaiting_completion'){ const au = (DB.auctions||[]).find(a=>a.orderId===o.id); add(`You won. Add your payment details${au ? ` by ${fmtDateTime(auctionPayDeadline(au))}` : ''}`); }
     else if(o.paymentStatus==='pending_transfer') add('Waiting for your bank transfer');
     else if(o.paymentStatus==='slip_uploaded') add('Slip sent. Waiting for the store to confirm');
     else if(o.status==='delivered') add(k.key==='rental' ? 'Handed over to you' : DELIVERY_ON ? 'Delivered' : 'Handed over');
     else if(o.paymentStatus==='paid'||o.paymentStatus==='settled') add('Payment confirmed');
+  });
+  myAuctionOffers().forEach(a=>{
+    const it = DB.items.find(i=>i.id===a.itemId);
+    notifs.push({ id:'auc2_'+a.id+'_'+a.offerRound, auctionOffer:a.id, icon:lineIcon('gavel'), kind:'auction', tag:'Auction order', text:`Second chance: buy “${escapeAttr(it ? it.name : 'an item')}” for your bid of ${money(a.currentHighestBid)}. Answer by ${fmtDateTime(auctionPayDeadline(a))}`, ts:a.offerStartedAt||Date.now() });
   });
   Object.keys(state.favourites||{}).forEach(id=>{
     const d = likeDrop(id); const it = d && DB.items.find(i=>i.id===id); if(!it || !isApprovedItem(it)) return;
@@ -13211,7 +13402,7 @@ function toggleNotifDropdown(){
   render();
 }
 function toggleNotifClosedSection(){ state.notifClosedOpen = !state.notifClosedOpen; render(); }
-function openNotif(orderId, itemId){ closeNotifDropdown(); if(itemId && DB.items.some(i=>i.id===itemId)) openItemDetail(itemId); else go('custOrders'); }
+function openNotif(orderId, itemId){ closeNotifDropdown(); const m2 = /^auc2_(.+)_\d+$/.exec(orderId); if(m2){ openSheet('secondChance', m2[1]); return; } if(itemId && DB.items.some(i=>i.id===itemId)) openItemDetail(itemId); else go('custOrders'); }
 function notifRowHTML(n, fresh){
   return `
   <div class="notif-row${fresh?' fresh':''}" role="button" tabindex="0" onclick="openNotif('${n.id}'${n.itemId ? `, '${n.itemId}'` : ''})" onkeydown="if(event.key==='Enter')this.click()">
@@ -14272,8 +14463,8 @@ function itemActionsHTML(item){
       `) : ''}
     ${isAuction && !ended && auction ? `
       <div class="row" style="gap:8px; align-items:center;">
-        <div class="field" style="margin:0; flex:1;"><input type="number" id="bidInput_${auction.id}" placeholder="Min ${money(auctionMinNextBid(auction))}"></div>
-        <button class="btn btn-primary" style="width:auto; flex-shrink:0; padding:0 24px;" onclick="placeBid('${auction.id}')">Bid</button>
+        ${bidInputHTML(auction)}
+        <button class="btn btn-primary" style="width:auto; flex-shrink:0; padding:0 24px;" onclick="askBid('${auction.id}')">Bid</button>
       </div>
       <button class="btn btn-outline" style="margin-top:8px;" onclick="closeSheet(); openFeedItem('${item.id}');">Visit ${biz?biz.name:'store'}</button>
     ` : ''}
@@ -15364,8 +15555,8 @@ function auctionCard(item, auction){
         : `<p class="muted" style="font-size:.85em;">Auction ended with no bids.</p>`
       ) : `
       <div class="row" style="gap:8px; align-items:center;">
-        <div class="field" style="margin:0; flex:1;"><input type="number" id="bidInput_${auction.id}" placeholder="Min ${money(minBid)}"></div>
-        <button class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="placeBid('${auction.id}')">Bid</button>
+        ${bidInputHTML(auction)}
+        <button class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="askBid('${auction.id}')">Bid</button>
       </div>`}
     </div>
   </div>`;

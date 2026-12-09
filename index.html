@@ -2914,6 +2914,14 @@
 /* Home: All items, 10 at a time (2026-12-09) */
 .home-all .section-head, .home-all .desk-sec-head{margin-bottom:12px;}
 .home-all-sub{font-size:.8em; margin-top:2px;}
+.home-all .section-head, .home-all .desk-sec-head{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.home-all-acts{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+.auc-sort{position:relative; display:inline-flex; align-items:center;}
+.auc-sort select{appearance:none; -webkit-appearance:none; font:inherit; font-size:.84em; font-weight:700; color:var(--ink-900); background:rgba(255,255,255,.85); border:1px solid rgba(138,101,18,.28); border-radius:999px; padding:0 30px 0 14px; height:36px; max-width:48vw; cursor:pointer; box-shadow:0 1px 4px rgba(42,31,10,.08);}
+.auc-sort.on select{background:var(--tab-accent, var(--lagoon-700)); border-color:transparent; color:#fff;}
+.auc-sort svg{position:absolute; right:11px; pointer-events:none; color:var(--ink-900);}
+.auc-sort.on svg{color:#fff;}
+.auc-sort select:focus-visible{outline:2px solid var(--lagoon-500); outline-offset:2px;}
 .home-more{display:flex; align-items:center; justify-content:center; gap:10px; padding:22px 0 10px; color:var(--ink-dim); font-size:.85em; font-weight:600;}
 .hm-spin{width:18px; height:18px; border-radius:50%; border:2.5px solid rgba(138,101,18,.22); border-top-color:var(--lagoon-500); animation:hmSpin .8s linear infinite;}
 @keyframes hmSpin{to{transform:rotate(360deg);}}
@@ -14724,13 +14732,43 @@ function forYouScore(p, it){
 function homeAllOrder(list, prof){
   const score = new Map(list.map(it=>[it.id, forYouScore(prof, it)]));
   const sorted = prof ? list.map((it,i)=>[it,i]).sort((a,b)=>(score.get(b[0].id)-score.get(a[0].id)) || (a[1]-b[1])).map(x=>x[0]) : list;
-  const key = _lastHomeKey + '|' + _homeSeed;
+  const key = homeOrderKey();
   if(_homeOrder && _homeOrder.key === key && (_homeShown || pageScrollY() > 300)){
     const by = new Map(list.map(it=>[it.id, it]));
     const keep = _homeOrder.ids.map(id=>by.get(id)).filter(Boolean), kept = new Set(keep.map(it=>it.id));
     return keep.concat(sorted.filter(it=>!kept.has(it.id)));
   }
   return sorted;
+}
+function homeOrderKey(){ return _lastHomeKey + '|' + _homeSeed + '|' + ((state.homeListingType==='auction' && state.aucSort) || ''); }
+// Auctions: a Sort / filter drop-down over All auctions (2026-12-09, the owner's ask).
+const AUC_SORTS = [
+  ['rec', 'Recommended'], ['ending', 'Ending soon'], ['24h', 'Ending in 24 hours'], ['new', 'Newly listed'],
+  ['low', 'Price: low to high'], ['high', 'Price: high to low'], ['bids', 'Most bids'], ['nobids', 'No bids yet'], ['mine', 'Auctions I bid on'],
+];
+function aucPrice(a){ return a.currentHighestBid!=null ? a.currentHighestBid : a.startingPrice; }
+function myBidAuctionIds(){ return new Set((DB.bids||[]).filter(b=>b.bidderId===state.customerId).map(b=>b.auctionId)); }
+// null = Recommended (the For you order); otherwise the list filtered / sorted.
+function aucSortedList(list){
+  const s = state.aucSort || 'rec'; if(s==='rec') return null;
+  const now = Date.now(), mine = s==='mine' ? myBidAuctionIds() : null;
+  const rows = list.map((it, i)=>({ it, i, a: auctionForItem(it.id) })).filter(r=>r.a);
+  const keep = r=> s==='24h' ? r.a.endTime - now <= 864e5 : s==='nobids' ? !(r.a.bidCount>0) : s==='mine' ? mine.has(r.a.id) : true;
+  const by = { ending:(x,y)=>x.a.endTime-y.a.endTime, '24h':(x,y)=>x.a.endTime-y.a.endTime, nobids:(x,y)=>x.a.endTime-y.a.endTime, mine:(x,y)=>x.a.endTime-y.a.endTime,
+    'new':(x,y)=>(y.a.startTime||0)-(x.a.startTime||0), low:(x,y)=>aucPrice(x.a)-aucPrice(y.a), high:(x,y)=>aucPrice(y.a)-aucPrice(x.a), bids:(x,y)=>(y.a.bidCount||0)-(x.a.bidCount||0) }[s];
+  return rows.filter(keep).sort((x,y)=>by(x,y) || (x.i-y.i)).map(r=>r.it);
+}
+function setAucSort(v){
+  state.aucSort = v === 'rec' ? '' : v; _homeShown = 0; _homeOrder = null; render();
+  const g = document.getElementById('homeAll') || document.getElementById('deskGrid');
+  if(g && g.getBoundingClientRect().top < 0) g.scrollIntoView({ block:'start' });
+}
+function aucSortHTML(){
+  const cur = state.aucSort || 'rec';
+  return `<label class="auc-sort${cur!=='rec'?' on':''}"><select aria-label="Sort or filter auctions" onchange="setAucSort(this.value)">${AUC_SORTS.filter(([k])=>k!=='mine' || state.authed || !sb).map(([k,l])=>`<option value="${k}" ${cur===k?'selected':''}>${l}</option>`).join('')}</select>${ICON_CHEVRON_DOWN}</label>`;
+}
+function homeAllList(filtered, prof){
+  return ((state.homeListingType==='auction' && aucSortedList(filtered)) || homeAllOrder(filtered, prof));
 }
 function homeGridCols(){
   const g = document.getElementById('homeGrid');
@@ -14761,17 +14799,19 @@ function homeRowsHTML(list, prof){
   return homeRailHTML('best', 'Bestsellers', best) + homeRailHTML('foryou', 'For you', fy) + homeRailHTML('deals', lineIcon('zap')+' Deals ending soon', deals, '', 1);
 }
 function homeAllHTML(list, prof, desk){
-  _homeOrder = { key: _lastHomeKey + '|' + _homeSeed, len: list.length, ids: list.slice(0, homeShownCount()).map(it=>it.id) };
+  _homeOrder = { key: homeOrderKey(), len: list.length, ids: list.slice(0, homeShownCount()).map(it=>it.id) };
   const shown = homeShownCount(), type = state.homeListingType||'buy_now';
   const plain = !state.homeSearch && state.homeCategory==='All';
   const title = state.homeSearch ? `Results for “${escapeAttr(state.homeSearch)}”`
     : state.homeCategory!=='All' ? escapeAttr(state.homeCategory) + (state.homeSubcat ? ' · ' + escapeAttr(state.homeSubcat) : '')
     : type==='auction' ? 'All auctions' : 'All items';
-  const sub = plain && prof ? `<p class="muted home-all-sub">Picked for you first</p>` : '';
+  const auc = type==='auction', sortOn = auc && !!state.aucSort;
+  const sub = plain && prof && !sortOn ? `<p class="muted home-all-sub">Picked for you first</p>` : '';
   const more = list.length > shown || (_itemsPartial && sb);
-  const empty = desk ? 'Nothing here yet. Try another category or clear the search.' : 'No items match';
+  const empty = sortOn && ['24h','nobids','mine'].includes(state.aucSort) ? ({ '24h':'No auctions end in the next 24 hours', nobids:'Every auction here has bids', mine:"You haven't bid on any of these auctions" })[state.aucSort]
+    : desk ? 'Nothing here yet. Try another category or clear the search.' : 'No items match';
   return `<${desk?'section':'div'} class="${desk?'desk-sec':'section'} home-all" id="${desk?'deskGrid':'homeAll'}">
-        <div class="${desk?'desk-sec-head':'section-head'}"><div><h2>${title}</h2>${sub}</div>${desk && !plain ? `<button class="link-btn" onclick="state.homeSearch=''; deskPickCategory('All')">Clear filter</button>` : ''}</div>
+        <div class="${desk?'desk-sec-head':'section-head'}"><div><h2>${title}</h2>${sub}</div><div class="home-all-acts">${auc ? aucSortHTML() : ''}${desk && !plain ? `<button class="link-btn" onclick="state.homeSearch=''; deskPickCategory('All')">Clear filter</button>` : ''}</div></div>
         <div class="top-grid${desk?' desk-grid':''}" id="homeGrid">
           ${list.length ? list.slice(0, shown).map(i=>topSellingCardHTML(i)).join('') : `<div class="empty" style="grid-column:1/-1;"><span class="ic">📭</span>${empty}</div>`}
         </div>
@@ -14814,7 +14854,7 @@ function renderCustHome(){
           ${featured.length > featPerView() && !featLoops(featured, featPerView()) ? `<div class="dots" id="featuredDots">${Array.from({length:Math.ceil(featured.length/featPerView())},(_,idx)=>`<span class="dot ${idx===0?'active':''}"></span>`).join('')}</div>` : ''}
       </div>` : ''}
       ${homeRowsHTML(filtered, prof)}
-      ${homeAllHTML(homeAllOrder(filtered, prof), prof, false)}`}
+      ${homeAllHTML(homeAllList(filtered, prof), prof, false)}`}
     </div>
   `);
   ensureCountdownTimer();
@@ -14978,7 +15018,7 @@ function renderDeskHome(){
           ${tiles.map((c,i)=>`<button class="desk-tile" onclick="deskPickCategory('${escapeAttr(c)}')"><span class="dt-art" style="background:${DESK_TILE_TINTS[i%DESK_TILE_TINTS.length]};">${categoryIcon(c)}</span><span class="dt-label">${c}</span></button>`).join('')}
         </div>
       </section>`}
-      ${state.homeListingType==='rental' && !state.homeSearch && state.homeCategory==='All' ? `<section class="desk-sec" id="deskGrid">${rentalSectionsHTML(filtered)}</section>` : homeAllHTML(homeAllOrder(filtered, prof), prof, true)}
+      ${state.homeListingType==='rental' && !state.homeSearch && state.homeCategory==='All' ? `<section class="desk-sec" id="deskGrid">${rentalSectionsHTML(filtered)}</section>` : homeAllHTML(homeAllList(filtered, prof), prof, true)}
     </div>
   `);
   ensureCountdownTimer();

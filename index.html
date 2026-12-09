@@ -1393,6 +1393,13 @@
   /* Date / time boxes: same size as other fields, never wider than their column (iPhone) */
   input[type=date], input[type=time], input[type=datetime-local]{display:block; width:100%; min-width:0; max-width:100%; -webkit-appearance:none; appearance:none; text-align:left; height:42px; min-height:42px; line-height:1.2; box-sizing:border-box;}
   input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-and-time-value, input[type=datetime-local]::-webkit-date-and-time-value{text-align:left;}
+  /* Date + time boxes (Sale ends, Auction ends): iPhone can still draw the box wider
+     than the form, which pushed the form off the right edge. The frame is drawn by
+     this wrapper, which clips anything wider; the box inside has no border. */
+  .dt-clip{width:100%; overflow:hidden; border-radius:12px; border:1.5px solid var(--edge); background:var(--surface); transition:border-color .2s ease, box-shadow .2s ease;}
+  .dt-clip:focus-within{border-color:var(--lagoon-500); box-shadow:0 0 0 4px rgba(15,163,163,.14);}
+  .field .dt-clip input{border:0; border-radius:0; background:transparent; box-shadow:none; margin:0;}
+  .field .hint{font-size:.78em; margin:6px 0 0;}
   .dt-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px;}
   .dt-row .field{min-width:0;}
   .dt-wrap{position:relative;}
@@ -9872,14 +9879,14 @@ function sheetAddItem(){
     <div class="field"><label>Price (MVR)</label><input id="i_price" type="number" placeholder="0.00"></div>
     <div class="field"><label>${personal ? 'How many do you have?' : 'Stock quantity'}</label><input id="i_stock" type="number" placeholder="0"${personal?' value="1"':''}></div>
     <div class="field"${personal?' style="display:none;"':''}><label>Discount % (optional)</label><input id="i_discount" type="number" min="0" max="90" placeholder="e.g. 10"></div>
-    <div class="field"${personal?' style="display:none;"':''}><label>Sale ends (optional)</label><input id="i_disc_until" type="datetime-local"><p class="muted hint">Shows a countdown to buyers. Leave empty to keep the sale on.</p></div>
+    <div class="field"${personal?' style="display:none;"':''}><label>Sale ends (optional)</label><div class="dt-clip"><input id="i_disc_until" type="datetime-local"></div><p class="muted hint">Shows a countdown to buyers. Leave empty to keep the sale on.</p></div>
   </div>
   <div id="auctionFields" class="hidden">
     ${personal ? `<p class="muted" style="font-size:.82em; margin-bottom:10px;">You can list ${PERSONAL_AUCTIONS_PER_MONTH} auction a month. Maarukeytu takes 5% of the winning price; until it's paid you can't list new items.</p>` : ''}
     <div class="field"><label>Starting price (MVR)</label><input id="i_start_price" type="number" placeholder="0.00"></div>
     <div class="field"><label>Bid increment (MVR)</label><input id="i_bid_increment" type="number" placeholder="5.00"></div>
     <div class="field"><label for="i_auc_end">Auction ends</label>
-      <input id="i_auc_end" type="datetime-local" required oninput="aucEndHint()" min="${saleEndInputValue(Date.now()+AUCTION_MIN_MS)}" max="${saleEndInputValue(Date.now()+AUCTION_MAX_MS)}">
+      <div class="dt-clip"><input id="i_auc_end" type="datetime-local" required oninput="aucEndHint()" min="${saleEndInputValue(Date.now()+AUCTION_MIN_MS)}" max="${saleEndInputValue(Date.now()+AUCTION_MAX_MS)}"></div>
       <div class="auc-quick" role="group" aria-label="Quick end times">${AUCTION_QUICK.map(([h,l])=>`<button type="button" class="chip" onclick="setAucEnd(${h})">${l}</button>`).join('')}</div>
       <p class="muted hint" id="aucEndHint">Pick when bidding closes: at least 6 hours and at most 10 days from now.</p>
     </div>
@@ -10602,7 +10609,7 @@ function sheetEditItem(){
   <div class="field"><label>Price (MVR)</label><input id="e_price" type="number" value="${item.price}"></div>
   <div class="field"><label>Stock quantity</label><input id="e_stock" type="number" value="${item.stock}"></div>
   <div class="field"><label>Discount % (optional)</label><input id="e_discount" type="number" min="0" max="90" value="${item.discountPercent||0}"></div>
-  <div class="field"><label>Sale ends (optional)</label><input id="e_disc_until" type="datetime-local" value="${saleEndInputValue(item.discountUntil)}"><p class="muted hint">${item.discountUntil && item.discountUntil <= Date.now() && item.discountPercent>0 ? 'This sale has ended: buyers see the full price. Clear or change the date to run it again.' : 'Shows a countdown to buyers. Leave empty to keep the sale on.'}</p></div>` : ''}
+  <div class="field"><label>Sale ends (optional)</label><div class="dt-clip"><input id="e_disc_until" type="datetime-local" value="${saleEndInputValue(item.discountUntil)}"></div><p class="muted hint">${item.discountUntil && item.discountUntil <= Date.now() && item.discountPercent>0 ? 'This sale has ended: buyers see the full price. Clear or change the date to run it again.' : 'Shows a countdown to buyers. Leave empty to keep the sale on.'}</p></div>` : ''}
   ${isRental? `
   <div class="field">
     <label id="e_rent_rate_label">${item.rentalRatePeriod==='month' ? 'Monthly rate (MVR)' : 'Daily rate (MVR)'}</label>

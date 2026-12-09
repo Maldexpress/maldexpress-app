@@ -3011,6 +3011,13 @@ body.site-desk .prow .rail{gap:14px;}
 .biz-types .bt.on{background:linear-gradient(180deg,#E9C46A,#D8A93F); color:var(--on-gold, #2A1F0A); box-shadow:0 2px 8px rgba(138,101,18,.22);}
 .biz-types .bt.on b{color:var(--on-gold, #2A1F0A);}
 .rp-types{margin:0 0 12px;}
+.rp-types .bt{min-width:0;}
+body.site-desk .desk-panel .rp-types{gap:2px; padding:3px;}
+body.site-desk .desk-panel .rp-types .bt{padding:6px 2px; gap:3px; font-size:.86em;}
+body.site-desk .fav-types{width:max-content; max-width:100%; grid-auto-columns:minmax(120px,auto);}
+body.site-desk .fav-types .bt{padding:6px 16px;}
+body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
+.rp-types ~ .section{margin-top:4px;}
 @media (max-width:419px){ .rp-types .bt svg.li{display:none;} .rp-types .bt{font-size:.82em;} }
 .rp-group{display:flex; align-items:center; gap:6px; margin:14px 2px 8px; font-size:.92em; color:var(--ink-700, var(--ink));}
 .rp-group:first-of-type{margin-top:2px;}
@@ -12624,14 +12631,18 @@ function renderCustFavourites(){
   }
   const items = DB.items.filter(i=>isFavourite(i.id));
   const drops = items.filter(i=>likeDrop(i.id) && isApprovedItem(i));
-  const groups = Object.keys(LISTING_TYPE_META).map(key=>({
+  const by = {}; SAVED_TYPES.forEach(k=>by[k] = items.filter(i=>(i.listingType||'buy_now')===k));
+  const present = SAVED_TYPES.filter(k=>by[k].length);
+  let cur = state.savedType||'all'; if(cur!=='all' && !by[cur].length) cur = 'all';
+  const groups = present.filter(k=>cur==='all' || k===cur).map(key=>({
     label: LISTING_TYPE_META[key].label,
-    items: items.filter(i=>(i.listingType||'buy_now')===key)
-  })).filter(g=>g.items.length);
+    items: by[key]
+  }));
   document.getElementById('app').innerHTML = wrapShell('customer','custFavourites', `
     ${topbar('Favourites')}
     <div style="padding:4px 0 0;">
       ${drops.length ? `<div class="glass card drop-card"><h3>Price dropped</h3>${drops.map(i=>{ const d = likeDrop(i.id); return `<button class="drop-row" onclick="openItemDetail('${i.id}')"><strong>${escapeAttr(i.name)}</strong><span><s>${money(d.was)}</s> ${money(d.now)}</span></button>`; }).join('')}</div>` : ''}
+      ${items.length ? savedTypeChipsHTML(items.length, by, present, cur).replace('rp-types','rp-types fav-types') : ''}
       ${groups.length ? groups.map(g=>`
         <div class="section" style="margin-bottom:22px;">
           <h2 style="margin-bottom:12px;">${g.label}</h2>
@@ -12884,6 +12895,12 @@ function savedRowHTML(i){
     <button class="rp-x" aria-label="Remove from saved" onclick="toggleFavourite('${i.id}')">✕</button>
   </div>`;
 }
+function savedTypeChipsHTML(total, by, present, cur){
+  return `<div class="biz-types rp-types" role="tablist" aria-label="Saved items by type">
+    <button class="bt ${cur==='all'?'on':''}" role="tab" aria-selected="${cur==='all'}" onclick="setSavedType('all')">All <b>${total}</b></button>
+    ${present.map(k=>`<button class="bt ${cur===k?'on':''}" role="tab" aria-selected="${cur===k}" onclick="setSavedType('${k}')">${LISTING_TYPE_META[k].icon}<span>${LISTING_TYPE_META[k].label}</span> <b>${by[k].length}</b></button>`).join('')}
+  </div>`;
+}
 function savedPanelBodyHTML(){
   const ids = Object.keys(state.favourites||{}).filter(id=>state.favourites[id]);
   const items = ids.map(id=>DB.items.find(i=>i.id===id)).filter(i=>i && isApprovedItem(i));
@@ -12891,10 +12908,7 @@ function savedPanelBodyHTML(){
   const by = {}; SAVED_TYPES.forEach(k=>by[k] = items.filter(i=>(i.listingType||'buy_now')===k));
   const present = SAVED_TYPES.filter(k=>by[k].length);
   let cur = state.savedType||'all'; if(cur!=='all' && !by[cur].length) cur = 'all';
-  const chips = `<div class="biz-types rp-types" role="tablist" aria-label="Saved items by type">
-    <button class="bt ${cur==='all'?'on':''}" role="tab" aria-selected="${cur==='all'}" onclick="setSavedType('all')">All <b>${items.length}</b></button>
-    ${present.map(k=>`<button class="bt ${cur===k?'on':''}" role="tab" aria-selected="${cur===k}" onclick="setSavedType('${k}')">${LISTING_TYPE_META[k].icon}${LISTING_TYPE_META[k].label} <b>${by[k].length}</b></button>`).join('')}
-  </div>`;
+  const chips = savedTypeChipsHTML(items.length, by, present, cur);
   const list = cur==='all'
     ? present.map(k=>`<h3 class="rp-group">${LISTING_TYPE_META[k].icon}${LISTING_TYPE_META[k].label}</h3><div class="rp-list">${by[k].map(savedRowHTML).join('')}</div>`).join('')
     : `<div class="rp-list">${by[cur].map(savedRowHTML).join('')}</div>`;

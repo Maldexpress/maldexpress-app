@@ -2970,6 +2970,15 @@ body.site-desk .prow .rail{gap:14px;}
 .logo-ask p{font-size:.8em; margin-top:2px;}
 .logo-ask .btn{flex-shrink:0; width:auto;}
 .share-card img.share-logo{object-fit:contain; background:#fff; border-radius:14px;}
+  /* Bid confirm (2026-12-09) */
+  .bid-conf{margin-top:10px; padding:14px; border-radius:16px; background:var(--sand-2, rgba(255,255,255,.6)); display:grid; gap:8px;}
+  .bid-conf .bc-item{display:flex; align-items:center; gap:10px; min-width:0;}
+  .bid-conf .bc-item strong{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .bid-conf .bc-thumb{width:44px; height:44px; border-radius:10px; overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+  .bid-conf .bc-thumb img{width:100%; height:100%; object-fit:cover;}
+  .bid-conf .bc-amt{display:flex; justify-content:space-between; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--edge);}
+  .bid-conf .bc-amt strong{font-family:var(--display); font-size:1.5em; color:var(--ink-900);}
+  .bid-conf .bc-row{display:flex; justify-content:space-between; gap:12px; font-size:.92em;}
 </style>
 </head>
 <body>
@@ -5718,14 +5727,54 @@ async function submitCompleteAuctionOrder(orderId){
   toast('Order confirmed!');
   render();
 }
-async function placeBid(auctionId){
+// The bid box comes filled with the next bid that would be accepted (highest
+// bid + increment, or the starting price). A higher amount the person typed
+// is kept across redraws (_bidDraft) unless someone outbids it.
+const _bidDraft = {};
+function bidInputHTML(auction){
+  const min = auctionMinNextBid(auction), d = _bidDraft[auction.id];
+  const val = d && d >= min ? d : min;
+  return `<div class="field" style="margin:0; flex:1;"><input type="number" inputmode="decimal" id="bidInput_${auction.id}" min="${min}" step="any" value="${val}" aria-label="Your bid (at least ${money(min)})" placeholder="Min ${money(min)}" oninput="_bidDraft['${auction.id}']=Number(this.value)||0"></div>`;
+}
+// Bid button: check the amount, then ask before placing it (bidConfirm sheet).
+function askBid(auctionId){
+  if(sb && !state.authed){ openSheet('signIn'); return; }
+  const auction = DB.auctions.find(a=>a.id===auctionId); if(!auction) return;
+  const biz = DB.businesses.find(b=>b.id===auction.businessId);
+  if(biz && biz.ownerId===state.customerId){ toast("You can't bid on your own store's auction",'bad'); return; }
+  if(Date.now()>=auction.endTime || auction.status!=='active'){ toast('This auction has already ended','bad'); return; }
+  const el = document.getElementById(`bidInput_${auctionId}`);
+  const amount = Number(el ? el.value : NaN), min = auctionMinNextBid(auction);
+  if(!amount || amount < min){ toast(`Bid must be at least ${money(min)}`,'bad'); if(el) el.value = min; _bidDraft[auctionId] = min; return; }
+  _bidDraft[auctionId] = amount;
+  openSheet('bidConfirm', { auctionId, amount });
+}
+function sheetBidConfirm(){
+  const d = state.sheetData || {}; const auction = DB.auctions.find(a=>a.id===d.auctionId);
+  if(!auction) return `<p class="muted">Auction not found.</p>`;
+  const item = DB.items.find(i=>i.id===auction.itemId);
+  const hi = auction.currentHighestBid;
+  return `<h2>Confirm your bid</h2>
+  <div class="bid-conf">
+    ${item?`<div class="bc-item"><span class="bc-thumb">${itemThumbHTML(item)}</span><strong>${escapeAttr(item.name)}</strong></div>`:''}
+    <div class="bc-amt"><span class="muted">Your bid</span><strong>${money(d.amount)}</strong></div>
+    <div class="bc-row"><span class="muted">${hi!=null?'Highest bid now':'Starting price'}</span><span>${money(hi!=null?hi:auction.startingPrice)}</span></div>
+    <div class="bc-row"><span class="muted">Ends</span><span>${fmtDateTime(auction.endTime)}</span></div>
+  </div>
+  <p class="muted" style="font-size:.86em; margin:10px 0 16px;">A bid can't be taken back. If you win, you pay ${money(d.amount)} to the seller.</p>
+  <div class="row" style="gap:8px;">
+    <button class="btn btn-ghost" style="flex:1;" onclick="closeSheet()">Cancel</button>
+    <button class="btn btn-primary" style="flex:1;" onclick="const a='${auction.id}', v=${Number(d.amount)}; closeSheet(); placeBid(a, v);">Place bid</button>
+  </div>`;
+}
+async function placeBid(auctionId, confirmedAmount){
   if(sb && !state.authed){ openSheet('signIn'); return; }
   const auction = DB.auctions.find(a=>a.id===auctionId);
   if(!auction) return;
   const biz = DB.businesses.find(b=>b.id===auction.businessId);
   if(biz && biz.ownerId===state.customerId){ toast("You can't bid on your own store's auction",'bad'); return; }
   const inputEl = document.getElementById(`bidInput_${auctionId}`);
-  const amount = Number(inputEl ? inputEl.value : NaN);
+  const amount = confirmedAmount != null ? Number(confirmedAmount) : Number(inputEl ? inputEl.value : NaN);
   if(sb){
     // Refresh from the server first purely so the client-side checks below (and
     // their error messages) are accurate - e.g. telling the user the auction
@@ -5760,6 +5809,7 @@ async function placeBid(auctionId){
   } else {
     auction.currentHighestBid = amount; auction.currentHighestBidder = state.customerId;
   }
+  delete _bidDraft[auctionId];
   toast('Bid placed!');
   render();
 }
@@ -7819,6 +7869,7 @@ function sheetHTML(){
   else if(state.sheet==='bulkEdit') body = sheetBulkEdit();
   else if(state.sheet==='uploadSlip') body = sheetUploadSlip();
   else if(state.sheet==='cancelOrder') body = sheetCancelOrder();
+  else if(state.sheet==='bidConfirm') body = sheetBidConfirm();
   else if(state.sheet==='custEditAddress') body = sheetCustEditAddress();
   else if(state.sheet==='storeBill') body = sheetStoreBill();
   else if(state.sheet==='itemLimit') body = sheetItemLimit();
@@ -14273,8 +14324,8 @@ function itemActionsHTML(item){
       `) : ''}
     ${isAuction && !ended && auction ? `
       <div class="row" style="gap:8px; align-items:center;">
-        <div class="field" style="margin:0; flex:1;"><input type="number" id="bidInput_${auction.id}" placeholder="Min ${money(auctionMinNextBid(auction))}"></div>
-        <button class="btn btn-primary" style="width:auto; flex-shrink:0; padding:0 24px;" onclick="placeBid('${auction.id}')">Bid</button>
+        ${bidInputHTML(auction)}
+        <button class="btn btn-primary" style="width:auto; flex-shrink:0; padding:0 24px;" onclick="askBid('${auction.id}')">Bid</button>
       </div>
       <button class="btn btn-outline" style="margin-top:8px;" onclick="closeSheet(); openFeedItem('${item.id}');">Visit ${biz?biz.name:'store'}</button>
     ` : ''}
@@ -15365,8 +15416,8 @@ function auctionCard(item, auction){
         : `<p class="muted" style="font-size:.85em;">Auction ended with no bids.</p>`
       ) : `
       <div class="row" style="gap:8px; align-items:center;">
-        <div class="field" style="margin:0; flex:1;"><input type="number" id="bidInput_${auction.id}" placeholder="Min ${money(minBid)}"></div>
-        <button class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="placeBid('${auction.id}')">Bid</button>
+        ${bidInputHTML(auction)}
+        <button class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="askBid('${auction.id}')">Bid</button>
       </div>`}
     </div>
   </div>`;

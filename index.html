@@ -5877,7 +5877,7 @@ function bidInputHTML(auction){
 function bidInfoHTML(auction){
   const min = auctionMinNextBid(auction), inc = Number(auction.bidIncrement)||0;
   const first = auction.currentHighestBid==null;
-  return `<p class="bid-info">${first ? 'First bid' : 'Next bid'} at least <strong>${money(min)}</strong>${inc>0 ? ` · Bids go up by <strong>${money(inc)}</strong>` : ''}</p>`;
+  return `<p class="bid-info">${first ? `First bid at least <strong>${money(min)}</strong> (the starting price)` : `Next bid at least <strong>${money(min)}</strong>${inc>0 ? ` (highest bid + ${money(inc)})` : ''}`}. You can type any higher amount.</p>`;
 }
 // Bid button: check the amount, then ask before placing it (bidConfirm sheet).
 function askBid(auctionId){

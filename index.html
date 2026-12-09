@@ -3011,6 +3011,10 @@ body.site-desk .prow .rail{gap:14px;}
 .biz-types .bt.on{background:linear-gradient(180deg,#E9C46A,#D8A93F); color:var(--on-gold, #2A1F0A); box-shadow:0 2px 8px rgba(138,101,18,.22);}
 .biz-types .bt.on b{color:var(--on-gold, #2A1F0A);}
 .rp-types{margin:0 0 12px;}
+.cart-type-note{font-size:.82em; margin:0 2px 10px;}
+.cart-ord{width:100%; text-align:left; border:0; cursor:pointer; font:inherit; color:inherit;}
+.cart-ord .rp-thumb{flex-shrink:0;}
+.cart-ord .rp-sub{white-space:normal;}
 .rp-types .bt{min-width:0;}
 body.site-desk .desk-panel .rp-types{gap:2px; padding:3px;}
 body.site-desk .desk-panel .rp-types .bt{padding:6px 2px; gap:3px; font-size:.86em;}
@@ -12919,10 +12923,13 @@ function deskPanelHTML(){
   const t = escapeAttr;
   setTimeout(()=>{ const el = document.getElementById('rpBody'); if(el) el.scrollTop = _rpScroll; }, 0);
   let body = '';
-  if(k==='cart'){
+  if(k==='cart' && cartCurType(cartTypeData())!=='buy_now'){
+    const ctd = cartTypeData(), ct = cartCurType(ctd);
+    body = cartTypeChipsHTML(ctd, ct) + cartOtherTypeHTML(ctd, ct);
+  } else if(k==='cart'){
     const lines = cartLinesFromState();
     const total = lines.reduce((a,l)=>a + linePrice(l)*l.qty, 0);
-    body = lines.length ? `<div class="rp-list">${lines.map(l=>`
+    body = cartTypeChipsHTML(cartTypeData(), 'buy_now') + (lines.length ? `<div class="rp-list">${lines.map(l=>`
       <div class="rp-row">
         <button class="rp-thumb" onclick="openItemDetail('${l.it.id}')" aria-label="Open ${t(l.it.name)}">${itemThumbHTML(l.it)}</button>
         <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${l.it.id}')">${t(l.it.name)}</button>
@@ -12933,7 +12940,7 @@ function deskPanelHTML(){
       <div class="rp-foot"><div class="rp-total"><span>Items total</span><strong>${money(total)}</strong></div>
         <button class="btn btn-primary btn-block" onclick="goCheckout()">Checkout</button>
         <button class="link-btn rp-more" onclick="go('custCart')">Open the full cart</button></div>`
-      : `<div class="rp-empty">Your cart is empty</div>`;
+      : `<div class="rp-empty">Your cart is empty</div>`);
   } else if(k==='saved'){
     body = savedPanelBodyHTML();
   } else if(k==='orders'){
@@ -16076,6 +16083,59 @@ function cartGroupTotals(lines){
   return { itemsTotal, fee, feeKnown:true, grandTotal:itemsTotal+fee };
 }
 function setCartActiveStore(bizId){ state.cartActiveStore = bizId; render(); }
+// Cart split by listing type (2026-12-09, the owner's ask: "Cart should also be
+// split by buy now auction rental"). Only Buy now items go in the cart itself;
+// Auctions holds what the person won (or was offered as the next bidder) and
+// still has to pay, Rentals holds their rental orders still to pay. Each opens
+// that order's own payment / detail.
+const CART_TYPES = ['buy_now','auction','rental'];
+function setCartType(k){ state.cartType = k; _rpScroll = 0; render(); }
+function cartTypeData(){
+  const mine = state.customerId ? DB.orders.filter(o=>o.customerId===state.customerId) : [];
+  const toPay = o=>orderStage(o)==='to_pay';
+  return {
+    buy_now: cartLinesFromState(),
+    auction: [...myAuctionOffers().map(a=>({offer:a})), ...mine.filter(o=>!o.rentalItemId && (isAuctionOrder(o) || o.paymentStatus==='awaiting_completion') && toPay(o)).map(o=>({o}))],
+    rental: mine.filter(o=>o.rentalItemId && toPay(o)).map(o=>({o})),
+  };
+}
+function cartTypeCount(d, k){ return k==='buy_now' ? d.buy_now.reduce((n,l)=>n+l.qty,0) : d[k].length; }
+function cartTypeChipsHTML(d, cur){
+  return `<div class="biz-types rp-types cart-types" role="tablist" aria-label="Cart by type">${CART_TYPES.map(k=>`<button class="bt ${cur===k?'on':''}" role="tab" aria-selected="${cur===k}" onclick="setCartType('${k}')">${LISTING_TYPE_META[k].icon}<span>${LISTING_TYPE_META[k].label}</span> <b>${cartTypeCount(d,k)}</b></button>`).join('')}</div>`;
+}
+function cartPayNote(o){
+  const a = (DB.auctions||[]).find(x=>x.orderId===o.id);
+  const by = a && !auctionBuyerPaid(a) ? ` · Pay by ${new Date(auctionPayDeadline(a)).toLocaleString([], {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}` : '';
+  const st = o.paymentStatus;
+  const txt = st==='awaiting_completion' ? 'Complete your order' : st==='awaiting_approval' ? 'Waiting for the store to accept'
+    : st==='pending_transfer' ? 'Send the bank transfer and upload the slip' : st==='awaiting_swipe' ? 'Pay with Swipe'
+    : st==='slip_uploaded' ? 'Slip sent. The store is checking it' : st==='awaiting_delivery_charge' ? 'Waiting for the store' : 'To pay';
+  return txt + by;
+}
+function cartOrderRowHTML(e){
+  const t = escapeAttr;
+  if(e.offer){
+    const a = e.offer, it = DB.items.find(i=>i.id===a.itemId);
+    return `<button class="rp-row rp-order cart-ord" onclick="openSheet('secondChance','${a.id}')">
+      ${it ? `<span class="rp-thumb">${itemThumbHTML(it)}</span>` : ''}
+      <span class="rp-main"><span class="rp-name">${t(it ? it.name : 'Auction item')}</span><span class="rp-sub">Second chance: buy it at your bid</span></span>
+      <span class="rp-price">${money(a.currentHighestBid)}</span></button>`;
+  }
+  const o = e.o, itemId = o.rentalItemId || ((o.items||[])[0]||{}).itemId, it = itemId && DB.items.find(i=>i.id===itemId);
+  const name = it ? it.name : (((o.items||[])[0]||{}).name || 'Order #'+o.id.slice(-5).toUpperCase());
+  const act = o.paymentStatus==='awaiting_completion' ? `openSheet('completeAuctionOrder','${o.id}')` : `openCustOrderDetail('${o.id}')`;
+  return `<button class="rp-row rp-order cart-ord" onclick="${act}">
+    ${it ? `<span class="rp-thumb">${itemThumbHTML(it)}</span>` : ''}
+    <span class="rp-main"><span class="rp-name">${t(name)}</span><span class="rp-sub">#${o.id.slice(-5).toUpperCase()} · ${t(cartPayNote(o))}</span></span>
+    <span class="rp-price">${money(o.total)}</span></button>`;
+}
+// The Auctions / Rentals part of the cart (Buy now is the normal cart).
+function cartOtherTypeHTML(d, k){
+  if(sb && !state.authed) return `<div class="rp-empty">Sign in to see your ${k==='auction'?'auction wins':'rentals'}</div>`;
+  return d[k].length ? `<p class="muted cart-type-note">${k==='auction' ? 'Auctions you won and still have to pay for.' : 'Rentals you ordered and still have to pay for.'}</p><div class="rp-list">${d[k].map(cartOrderRowHTML).join('')}</div>`
+    : `<div class="rp-empty">${k==='auction' ? 'No auction wins to pay for. Items you win show here.' : 'No rentals to pay for. Rentals you order show here.'}</div>`;
+}
+function cartCurType(d){ const k = state.cartType||'buy_now'; return CART_TYPES.includes(k) ? k : 'buy_now'; }
 function renderCustCart(){
   if(sb && !state.authed){
     document.getElementById('app').innerHTML = wrapShell('customer','custCart', `
@@ -16086,6 +16146,14 @@ function renderCustCart(){
   }
   const entries = Object.entries(state.cart);
   const lines = cartLinesFromState();
+  const ctd = cartTypeData(), ctype = cartCurType(ctd);
+  if(ctype!=='buy_now'){
+    document.getElementById('app').innerHTML = wrapShell('customer','custCart', `
+      ${topbar('Cart')}
+      <div style="padding:4px 0 0;">${cartTypeChipsHTML(ctd, ctype)}${cartOtherTypeHTML(ctd, ctype)}</div>
+    `);
+    return;
+  }
   // Grouped by store, most-recently-added-to store first (see
   // sortGroupsByRecency()) - with more than one store in the cart, only one
   // store's items show at a time (via horizontally-scrollable tabs) instead
@@ -16120,6 +16188,7 @@ function renderCustCart(){
   document.getElementById('app').innerHTML = wrapShell('customer','custCart', `
     ${topbar('Cart')}
     <div style="padding:4px 0 ${lines.length?'190px':'0'};">
+      ${cartTypeChipsHTML(ctd, ctype)}
       ${lines.length ? unpaidBlockHTML(unpaidDeliveredOrder()) : ''}
       ${lines.length? `
         ${groups.length>1?`<div class="tabs">${groups.map(g=>`<button class="tab ${g.biz&&g.biz.id===activeId?'active':''}" onclick="setCartActiveStore('${g.biz?g.biz.id:''}')">${g.biz?g.biz.name:'Store'} (${g.lines.length})</button>`).join('')}</div>`:''}

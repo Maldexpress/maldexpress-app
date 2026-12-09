@@ -3003,6 +3003,12 @@ body.site-desk .prow .rail{gap:14px;}
 .biz-types .bt b{font-weight:700; font-size:.86em; color:var(--ink-400); font-variant-numeric:tabular-nums;}
 .biz-types .bt.on{background:linear-gradient(180deg,#E9C46A,#D8A93F); color:var(--on-gold, #2A1F0A); box-shadow:0 2px 8px rgba(138,101,18,.22);}
 .biz-types .bt.on b{color:var(--on-gold, #2A1F0A);}
+.rp-types{margin:0 0 12px;}
+@media (max-width:419px){ .rp-types .bt svg.li{display:none;} .rp-types .bt{font-size:.82em;} }
+.rp-group{display:flex; align-items:center; gap:6px; margin:14px 2px 8px; font-size:.92em; color:var(--ink-700, var(--ink));}
+.rp-group:first-of-type{margin-top:2px;}
+.rp-group svg.li{width:16px; height:16px; color:var(--lagoon-500);}
+.rp-inline{display:inline; margin-left:6px; font-weight:500;}
 @media (max-width:370px){ .biz-types .bt svg.li{display:none;} }
 /* Store page uses the same row on top of .tabs (kept for swiping between tabs) */
 .tabs.biz-types{display:grid; width:auto; max-width:none; overflow:visible; border-radius:16px; padding:4px; gap:6px; margin:4px 0 12px; background:rgba(255,255,255,.55);}
@@ -12852,6 +12858,41 @@ let _sideAnim = { rp:null, cs:null };
 function sideAnimDone(){ setTimeout(()=>{ _sideAnim = { rp:null, cs:null }; }, 0); }
 function toggleDeskPanel(k){ const was = !!state.deskPanel; state.deskPanel = state.deskPanel===k ? null : k; _rpScroll = 0;
   _sideAnim.rp = !was && state.deskPanel ? 'in' : was && !state.deskPanel ? 'out' : null; render(); sideAnimDone(); }
+// Saved, sorted by listing type (2026-12-09, the owner's ask: "Saved must be
+// categorized rental auction or buy now"): All / Buy now / Auctions / Rentals
+// with counts (types with nothing saved are left out), and under All the items
+// are grouped under those headings.
+const SAVED_TYPES = ['buy_now','auction','rental'];
+function setSavedType(k){ state.savedType = k; _rpScroll = 0; render(); }
+function savedRowHTML(i){
+  const t = escapeAttr, type = i.listingType||'buy_now';
+  const a = type==='auction' ? auctionForItem(i.id) : null;
+  const price = type==='auction'
+    ? (a ? `${money(aucPrice(a))}<span class="rp-sub rp-inline">${a.currentHighestBid!=null ? 'highest bid' : 'starting price'}</span>` : money(i.price))
+    : type==='rental' ? `${money(i.price)}<span class="rp-sub rp-inline">/ ${rentalRateSuffix(i)}</span>`
+    : `${money(effectivePrice(i))}${likeDrop(i.id) ? ` <span class="drop-tag">was ${money(likeDrop(i.id).was)}</span>` : ''}`;
+  return `<div class="rp-row">
+    <button class="rp-thumb" onclick="openItemDetail('${i.id}')" aria-label="Open ${t(i.name)}">${itemThumbHTML(i)}</button>
+    <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${i.id}')">${t(i.name)}</button><span class="rp-price">${price}</span>${type==='auction' ? auctionTimeBadgeHTML(i.id,'inline') : ''}</div>
+    <button class="rp-x" aria-label="Remove from saved" onclick="toggleFavourite('${i.id}')">✕</button>
+  </div>`;
+}
+function savedPanelBodyHTML(){
+  const ids = Object.keys(state.favourites||{}).filter(id=>state.favourites[id]);
+  const items = ids.map(id=>DB.items.find(i=>i.id===id)).filter(i=>i && isApprovedItem(i));
+  if(!items.length) return `<div class="rp-empty">Nothing saved yet. Tap the heart on an item to save it.</div>`;
+  const by = {}; SAVED_TYPES.forEach(k=>by[k] = items.filter(i=>(i.listingType||'buy_now')===k));
+  const present = SAVED_TYPES.filter(k=>by[k].length);
+  let cur = state.savedType||'all'; if(cur!=='all' && !by[cur].length) cur = 'all';
+  const chips = `<div class="biz-types rp-types" role="tablist" aria-label="Saved items by type">
+    <button class="bt ${cur==='all'?'on':''}" role="tab" aria-selected="${cur==='all'}" onclick="setSavedType('all')">All <b>${items.length}</b></button>
+    ${present.map(k=>`<button class="bt ${cur===k?'on':''}" role="tab" aria-selected="${cur===k}" onclick="setSavedType('${k}')">${LISTING_TYPE_META[k].icon}${LISTING_TYPE_META[k].label} <b>${by[k].length}</b></button>`).join('')}
+  </div>`;
+  const list = cur==='all'
+    ? present.map(k=>`<h3 class="rp-group">${LISTING_TYPE_META[k].icon}${LISTING_TYPE_META[k].label}</h3><div class="rp-list">${by[k].map(savedRowHTML).join('')}</div>`).join('')
+    : `<div class="rp-list">${by[cur].map(savedRowHTML).join('')}</div>`;
+  return chips + list;
+}
 function deskPanelHTML(){
   const k = state.deskPanel; if(!k) return '';
   const t = escapeAttr;
@@ -12873,14 +12914,7 @@ function deskPanelHTML(){
         <button class="link-btn rp-more" onclick="go('custCart')">Open the full cart</button></div>`
       : `<div class="rp-empty">Your cart is empty</div>`;
   } else if(k==='saved'){
-    const ids = Object.keys(state.favourites||{}).filter(id=>state.favourites[id]);
-    const items = ids.map(id=>DB.items.find(i=>i.id===id)).filter(i=>i && isApprovedItem(i));
-    body = items.length ? `<div class="rp-list">${items.map(i=>`
-      <div class="rp-row">
-        <button class="rp-thumb" onclick="openItemDetail('${i.id}')" aria-label="Open ${t(i.name)}">${itemThumbHTML(i)}</button>
-        <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${i.id}')">${t(i.name)}</button><span class="rp-price">${money(effectivePrice(i))}${likeDrop(i.id) ? ` <span class="drop-tag">was ${money(likeDrop(i.id).was)}</span>` : ''}</span></div>
-        <button class="rp-x" aria-label="Remove from saved" onclick="toggleFavourite('${i.id}')">✕</button>
-      </div>`).join('')}</div>` : `<div class="rp-empty">Nothing saved yet. Tap the heart on an item to save it.</div>`;
+    body = savedPanelBodyHTML();
   } else if(k==='orders'){
     if(sb && !state.authed) body = `<div class="rp-empty">Sign in to see your orders<button class="btn btn-primary" onclick="openSheet('signIn')">Sign in</button></div>`;
     else {

@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
 
     const { data: order } = await admin
       .from("orders")
-      .select("id, total, service_fee, payment_status")
+      .select("id, total, payment_status")
       .eq("swipe_reference", paymentRef)
       .eq("business_id", businessId)
       .maybeSingle();
@@ -112,9 +112,7 @@ Deno.serve(async (req) => {
       .from("auction_listings").select("id").eq("order_id", order.id).limit(1).maybeSingle();
     const feeRate = auctionRow ? AUCTION_FEE_RATE : PLATFORM_FEE_RATE;
     const swipeFee = round2(total * SWIPE_FEE_RATE);
-    // The fee is on what the store keeps: the total without the buyer's service fee (2026-12-09).
-    const base = total - Number(order.service_fee || 0);
-    const platformFee = round2(Math.min(round2(base * feeRate), Math.max(0, total - swipeFee)));
+    const platformFee = round2(Math.min(round2(total * feeRate), Math.max(0, total - swipeFee)));
     const platformFeeDue = platformFee;
 
     const { error: updErr } = await admin

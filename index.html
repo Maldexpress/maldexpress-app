@@ -4718,7 +4718,7 @@ function toDbRow(part, o){
   if(part==='businesses') return { id:o.id, owner_id:o.ownerId, name:o.name, owner_name:o.ownerName, phone:o.phone, account_number:o.accountNumber, account_name:o.accountName, tier:o.tier, join_date:new Date(o.joinDate).toISOString(), paid_at:o.paidAt?new Date(o.paidAt).toISOString():null, category:o.category, category_other_name:o.categoryOtherName||null, rating:o.rating!=null?o.rating:null, address:o.address||null, island:o.island||null, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, ...(o.storefront?{storefront:o.storefront}:{}), ...(o.logoUrl!==undefined?{logo_url:o.logoUrl||null}:{}), ...(o.kind?{kind:o.kind}:{}) };
   if(part==='items') return { id:o.id, business_id:o.businessId, name:o.name, price:o.price, stock:o.stock, category:o.category, category_other_name:o.categoryOtherName||null, image_url:o.imageUrl||null, listing_type:o.listingType||'buy_now', free_delivery:o.freeDelivery!==false, extra_delivery_fee:o.extraDeliveryFee||0, discount_percent:o.discountPercent||0, rental_deposit:o.rentalDeposit||0, rental_fulfillment:o.rentalFulfillment||'deliver', pickup_location:o.pickupLocation||null, rental_availability:o.rentalAvailability||'now', available_from:o.availableFrom||null, description:o.description||null, rental_rate_period:o.rentalRatePeriod||'day' , options: (o.options && Object.keys(o.options).length) ? o.options : null, images: (o.images && o.images.length) ? o.images.slice(0,5) : null, paused: !!o.paused , ...(o.photoPrints === undefined ? {} : { photo_prints: (o.photoPrints && o.photoPrints.some(Boolean)) ? o.photoPrints.map(x=>x||null) : null }), ...(o.photoHashes && o.photoHashes.some(Boolean) ? { photo_hashes: o.photoHashes.map(x=>x||null) } : {}), ...(o.condition!==undefined ? { condition: o.condition||null } : {}), ...(o.offersEnabled!==undefined ? { offers_enabled: !!o.offersEnabled } : {}), ...(o.discountUntil!==undefined ? { discount_until: o.discountUntil ? new Date(o.discountUntil).toISOString() : null } : {}) };
   if(part==='delivery') return { id:o.id, user_id:o.userId, name:o.name, phone:o.phone, island:o.island||null, online:!!o.online, lat:o.lat!=null?o.lat:null, lng:o.lng!=null?o.lng:null, location_updated_at:o.locationUpdatedAt?new Date(o.locationUpdatedAt).toISOString():null };
-  if(part==='orders') return { id:o.id, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone, items:o.items, items_total:o.itemsTotal, delivery_fee:o.deliveryFee, extra_delivery_fee:o.extraDeliveryFee||0, total:o.total, zone:o.zone, delivery_person_id:o.deliveryPersonId, delivery_person_name:o.deliveryPersonName, payment_method:o.paymentMethod, payment_status:o.paymentStatus, status:o.status, slip_url:o.slipDataUrl, created_at:new Date(o.createdAt).toISOString(), delivery_type:o.deliveryType||'zone', delivery_partner_payout:o.deliveryPartnerPayout!=null?o.deliveryPartnerPayout:null, payout_status:o.payoutStatus||null, delivery_target_type:o.deliveryTargetType||'person', receiver_name:o.receiverName||null, receiver_phone:o.receiverPhone||null, receiver_address:o.receiverAddress||null, boat_departure_at:o.boatDepartureAt?new Date(o.boatDepartureAt).toISOString():null, rental_item_id:o.rentalItemId||null, rental_days:o.rentalDays||null, rental_fulfillment:o.rentalFulfillment||null, pickup_location:o.pickupLocation||null, needs_delivery_partner:!!o.needsDeliveryPartner, rental_payout_timing:o.rentalPayoutTiming||null, rental_fee_amount:o.rentalFeeAmount||null, rental_fee_timing:o.rentalFeeTiming||null, rental_returned_at:o.rentalReturnedAt?new Date(o.rentalReturnedAt).toISOString():null, rental_return_fee_status:o.rentalReturnFeeStatus||null, origin_island:o.originIsland||null, dest_island:o.destIsland||null, route:o.route||null, ...(o.serviceFee>0 ? { service_fee:o.serviceFee } : {}) };
+  if(part==='orders') return { id:o.id, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone, items:o.items, items_total:o.itemsTotal, delivery_fee:o.deliveryFee, extra_delivery_fee:o.extraDeliveryFee||0, total:o.total, zone:o.zone, delivery_person_id:o.deliveryPersonId, delivery_person_name:o.deliveryPersonName, payment_method:o.paymentMethod, payment_status:o.paymentStatus, status:o.status, slip_url:o.slipDataUrl, created_at:new Date(o.createdAt).toISOString(), delivery_type:o.deliveryType||'zone', delivery_partner_payout:o.deliveryPartnerPayout!=null?o.deliveryPartnerPayout:null, payout_status:o.payoutStatus||null, delivery_target_type:o.deliveryTargetType||'person', receiver_name:o.receiverName||null, receiver_phone:o.receiverPhone||null, receiver_address:o.receiverAddress||null, boat_departure_at:o.boatDepartureAt?new Date(o.boatDepartureAt).toISOString():null, rental_item_id:o.rentalItemId||null, rental_days:o.rentalDays||null, rental_fulfillment:o.rentalFulfillment||null, pickup_location:o.pickupLocation||null, needs_delivery_partner:!!o.needsDeliveryPartner, rental_payout_timing:o.rentalPayoutTiming||null, rental_fee_amount:o.rentalFeeAmount||null, rental_fee_timing:o.rentalFeeTiming||null, rental_returned_at:o.rentalReturnedAt?new Date(o.rentalReturnedAt).toISOString():null, rental_return_fee_status:o.rentalReturnFeeStatus||null, origin_island:o.originIsland||null, dest_island:o.destIsland||null, route:o.route||null };
   if(part==='auctions') return { id:o.id, item_id:o.itemId, business_id:o.businessId, starting_price:o.startingPrice, bid_increment:o.bidIncrement, start_time:new Date(o.startTime).toISOString(), end_time:new Date(o.endTime).toISOString(), current_highest_bid:o.currentHighestBid, current_highest_bidder:o.currentHighestBidder, bid_count:o.bidCount||0, status:o.status, order_id:o.orderId||null, ...(o.payHours ? { pay_hours:o.payHours } : {}) };
   if(part==='bookings') return { id:o.id, item_id:o.itemId, item_name:o.itemName, business_id:o.businessId, business_name:o.businessName, customer_id:o.customerId||null, customer_email:o.customerEmail||null, customer_name:o.customerName, customer_phone:o.customerPhone||'', requested_date:o.requestedDate, days:o.days||1, note:o.note||null, status:o.status||'pending', booking_charge:o.bookingCharge!=null?o.bookingCharge:null, charge_status:o.chargeStatus||null, created_at:new Date(o.createdAt).toISOString(), decided_at:o.decidedAt?new Date(o.decidedAt).toISOString():null };
   if(part==='bids') return { id:o.id, auction_id:o.auctionId, bidder_id:o.bidderId, bid_amount:o.bidAmount, created_at:new Date(o.createdAt).toISOString() };
@@ -4729,7 +4729,7 @@ function fromDbRow(part, r){
   if(part==='businesses') return { id:r.id, ownerId:r.owner_id, name:r.name, ownerName:r.owner_name, phone:r.phone, accountNumber:r.account_number, accountName:r.account_name, tier:r.tier, joinDate:new Date(r.join_date).getTime(), paidAt:r.paid_at?new Date(r.paid_at).getTime():null, category:r.category, categoryOtherName:r.category_other_name||'', rating:r.rating!=null?Number(r.rating):null, address:r.address||'', island:r.island||null, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, storefront:r.storefront||null, logoUrl:r.logo_url||null, itemLimit:r.item_limit!=null?Number(r.item_limit):null, kind:r.kind||undefined, extensionUntil:r.extension_until?new Date(r.extension_until).getTime():null, itemsHeldAt:r.items_held_at?new Date(r.items_held_at).getTime():null, lastAuctionAt:r.last_auction_at?new Date(r.last_auction_at).getTime():null };
   if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , heldAt: r.held_at ? new Date(r.held_at).getTime() : null, createdAt: r.created_at ? new Date(r.created_at).getTime() : null, photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null), offersEnabled: !('offers_enabled' in r) ? undefined : !!r.offers_enabled, discountUntil: !('discount_until' in r) ? undefined : (r.discount_until ? new Date(r.discount_until).getTime() : null) };
   if(part==='delivery') return { id:r.id, userId:r.user_id, name:r.name, phone:r.phone, island:r.island||null, online:!!r.online, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, locationUpdatedAt:r.location_updated_at?new Date(r.location_updated_at).getTime():null };
-  if(part==='orders') return { id:r.id, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone, items:r.items, itemsTotal:Number(r.items_total), deliveryFee:Number(r.delivery_fee), extraDeliveryFee:Number(r.extra_delivery_fee||0), total:Number(r.total), zone:r.zone, deliveryPersonId:r.delivery_person_id, deliveryPersonName:r.delivery_person_name, paymentMethod:r.payment_method, paymentStatus:r.payment_status, status:r.status, slipDataUrl:r.slip_url, createdAt:new Date(r.created_at).getTime(), deliveryType:r.delivery_type||'zone', deliveryPartnerPayout:r.delivery_partner_payout!=null?Number(r.delivery_partner_payout):Number(r.delivery_fee), payoutStatus:r.payout_status||null, deliveryTargetType:r.delivery_target_type||'person', receiverName:r.receiver_name||null, receiverPhone:r.receiver_phone||null, receiverAddress:r.receiver_address||null, boatDepartureAt:r.boat_departure_at?new Date(r.boat_departure_at).getTime():null, rentalItemId:r.rental_item_id||null, rentalDays:r.rental_days||null, rentalFulfillment:r.rental_fulfillment||null, pickupLocation:r.pickup_location||null, needsDeliveryPartner:!!r.needs_delivery_partner, rentalPayoutTiming:r.rental_payout_timing||null, readyForPickup:!!r.ready_for_pickup, selfDelivery:!!r.self_delivery, handoffPhotoUrl:r.handoff_photo_url||null, rentalFeeAmount:r.rental_fee_amount!=null?Number(r.rental_fee_amount):null, rentalFeeTiming:r.rental_fee_timing||null, rentalReturnedAt:r.rental_returned_at?new Date(r.rental_returned_at).getTime():null, rentalReturnFeeStatus:r.rental_return_fee_status||null, pendingRiderId:r.pending_rider_id||null, discountAmount:Number(r.discount_amount||0), slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null, serviceFee:Number(r.service_fee||0),
+  if(part==='orders') return { id:r.id, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone, items:r.items, itemsTotal:Number(r.items_total), deliveryFee:Number(r.delivery_fee), extraDeliveryFee:Number(r.extra_delivery_fee||0), total:Number(r.total), zone:r.zone, deliveryPersonId:r.delivery_person_id, deliveryPersonName:r.delivery_person_name, paymentMethod:r.payment_method, paymentStatus:r.payment_status, status:r.status, slipDataUrl:r.slip_url, createdAt:new Date(r.created_at).getTime(), deliveryType:r.delivery_type||'zone', deliveryPartnerPayout:r.delivery_partner_payout!=null?Number(r.delivery_partner_payout):Number(r.delivery_fee), payoutStatus:r.payout_status||null, deliveryTargetType:r.delivery_target_type||'person', receiverName:r.receiver_name||null, receiverPhone:r.receiver_phone||null, receiverAddress:r.receiver_address||null, boatDepartureAt:r.boat_departure_at?new Date(r.boat_departure_at).getTime():null, rentalItemId:r.rental_item_id||null, rentalDays:r.rental_days||null, rentalFulfillment:r.rental_fulfillment||null, pickupLocation:r.pickup_location||null, needsDeliveryPartner:!!r.needs_delivery_partner, rentalPayoutTiming:r.rental_payout_timing||null, readyForPickup:!!r.ready_for_pickup, selfDelivery:!!r.self_delivery, handoffPhotoUrl:r.handoff_photo_url||null, rentalFeeAmount:r.rental_fee_amount!=null?Number(r.rental_fee_amount):null, rentalFeeTiming:r.rental_fee_timing||null, rentalReturnedAt:r.rental_returned_at?new Date(r.rental_returned_at).getTime():null, rentalReturnFeeStatus:r.rental_return_fee_status||null, pendingRiderId:r.pending_rider_id||null, discountAmount:Number(r.discount_amount||0), slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null,
     swipeReference:r.swipe_reference||null, swipePaymentLink:r.swipe_payment_link||null, paidAt:r.paid_at?new Date(r.paid_at).getTime():null,
     swipeFee:r.swipe_fee!=null?Number(r.swipe_fee):null, platformFee:r.platform_fee!=null?Number(r.platform_fee):null,
     platformFeeDue:r.platform_fee_due!=null?Number(r.platform_fee_due):null, feeSettledAt:r.fee_settled_at?new Date(r.fee_settled_at).getTime():null,
@@ -4967,23 +4967,6 @@ const PLATFORM_FEE_RATE = APP_FEE_ON ? 0.01 : 0;
 const AUCTION_FEE_RATE = 0.05;
 const SWIPE_FEES = { swipeRate: 0.01 };
 const round2 = n => Math.round(n*100)/100;
-// Buyer pays the fees (2026-12-09, the owner's ask): on Buy now and rental
-// orders the buyer pays a service fee on top of the price that covers
-// Maarukeytu's fee (PLATFORM_FEE_RATE) and, paying by Swipe, Swipe's 1%
-// (grossed up), so the store keeps the full price (items + delivery). Auction
-// wins are unchanged (the seller pays 5%). 0 while APP_FEE_ON / SWIPE_ON are
-// off. Same sum as order_service_fee() in SQL, which checks it on every order.
-function serviceFeeFor(base, method){
-  base = Number(base)||0; if(base<=0) return 0;
-  const app = round2(base*PLATFORM_FEE_RATE);
-  const sw = method==='swipe' ? round2((base+app)*SWIPE_FEES.swipeRate/(1-SWIPE_FEES.swipeRate)) : 0;
-  return round2(app+sw);
-}
-// What the store keeps before fees: the total without the buyer's service fee.
-function orderBase(o){ return round2((Number(o && o.total)||0) - (Number(o && o.serviceFee)||0)); }
-function serviceFeeRowHTML(fee, id, style=''){
-  return `<div class="row between svc-row"${id?` id="${id}"`:''} style="font-size:.85em; margin-top:4px;${fee>0?'':' display:none;'}${style}"><span class="muted">Service fee <small>(so the store gets the full price)</small></span><span${id?` id="${id}_amt"`:''}>${money(fee)}</span></div>`;
-}
 function isAuctionOrder(o){ return !!o && (DB.auctions||[]).some(a=>a.orderId===o.id); }
 function feeRateFor(o){ return isAuctionOrder(o) ? AUCTION_FEE_RATE : PLATFORM_FEE_RATE; }
 // The % shown next to a fee: worked out from what was recorded (older orders
@@ -4997,7 +4980,7 @@ function platformFeeFor(total, swipeFee=0, rate=PLATFORM_FEE_RATE){ return round
 function swipeFeeBreakdown(o){
   const total = Number(o.total)||0;
   const swipeFee = o.swipeFee!=null ? o.swipeFee : round2(total*SWIPE_FEES.swipeRate);
-  const platformFee = o.platformFee!=null ? o.platformFee : platformFeeFor(orderBase(o), swipeFee, feeRateFor(o));
+  const platformFee = o.platformFee!=null ? o.platformFee : platformFeeFor(total, swipeFee, feeRateFor(o));
   const due = o.platformFeeDue!=null ? o.platformFeeDue : platformFee;
   return { total, swipeFee, platformFee, due, keep: round2(total - swipeFee - due) };
 }
@@ -5089,7 +5072,7 @@ function orderApprovalHTML(o){
 }
 function transferFeeRowsHTML(o){
   const total = Number(o.total)||0;
-  const due = o.platformFeeDue!=null ? o.platformFeeDue : platformFeeFor(orderBase(o), 0, feeRateFor(o));
+  const due = o.platformFeeDue!=null ? o.platformFeeDue : platformFeeFor(total, 0, feeRateFor(o));
   if(!(due>0) && !(o.platformFee>0)) return '';
   return `
   <div class="glass card tight fee-card" style="margin-top:10px;">
@@ -11136,7 +11119,6 @@ function orderDetailBizBody(o){
       ${discountLine}
       ${deliveryLine}
       ${rentalFeeLine}
-      ${o.serviceFee>0 ? `<div class="row between" style="margin-top:4px;"><span class="muted">Service fee (paid by the buyer, covers the fees)</span><span>${money(o.serviceFee)}</span></div>` : ''}
       <div class="row between" style="margin-top:6px;"><strong>${o.rentalItemId && o.rentalFeeTiming==='on_return'?'Due now':'Total'}</strong><strong class="price">${money(o.total)}</strong></div>
     </div>
     <div style="margin-top:14px;">${actionArea}</div>
@@ -16004,8 +15986,7 @@ function storeCheckoutCardHTML(g){
   const zoneRoute = route==='male_zone';
   const fee = zoneFee(_selectedZone);
   const shownFee = zoneRoute && buyerPaysFee ? fee : 0;
-  const svc = serviceFeeFor(itemsTotal + shownFee + extraFee, ckPayFor(biz));
-  const total = itemsTotal + shownFee + extraFee + svc;
+  const total = itemsTotal + shownFee + extraFee;
   const routeText = route==='boat_to_island' ? `Sent by boat from Malé to ${dest}` : route==='boat_to_male' ? `Sent by boat from ${from} to Malé` : route==='local' ? `Delivered on ${dest}` : '';
   const blocked = route===null;
   return `
@@ -16016,7 +15997,6 @@ function storeCheckoutCardHTML(g){
     ${routeText ? `<p class="route-note">⛴️ ${routeText}</p>` : ''}
     <div class="row between" style="font-size:.85em;${DELIVERY_ON?'':' display:none;'}"><span class="muted">Delivery</span><span id="ck_fee_${biz.id}">${zoneRoute ? (buyerPaysFee?money(shownFee):'Free') : route ? `Set by ${biz.name}` : '—'}</span></div>
     ${extraFee>0?`<div class="row between" style="margin-top:4px; font-size:.85em;"><span class="muted">Extra delivery fee</span><span id="ck_extra_${biz.id}">${money(extraFee)}</span></div>`:''}
-    ${serviceFeeRowHTML(svc, 'ck_svc_'+biz.id)}
     <div class="row between" style="margin-top:6px;"><strong>Total</strong><strong class="price" id="ck_total_${biz.id}">${money(total)}${zoneRoute||!route||route==='none'?'':' + delivery'}</strong></div>
     ${blocked ? `<div class="card tight notice-warn" style="margin-top:12px;"><p style="font-size:.88em;">${biz.name} is on ${from}. It can deliver on ${from} or send to Malé by boat, but not to ${dest}.</p></div>`
       : route===undefined ? `<div class="card tight notice-info" style="margin-top:12px;"><p style="font-size:.88em;">Pick your atoll and island above.</p></div>`
@@ -16308,9 +16288,7 @@ function refreshCheckoutTotals(){
     const buyerPaysFee = cartBuyerPaysFee(g.lines);
     const extraFee = cartExtraFee(g.lines);
     const shownFee = buyerPaysFee ? zoneFee(_selectedZone) : 0;
-    const svc = serviceFeeFor(itemsTotal+shownFee+extraFee, ckPayFor(g.biz));
-    const total = itemsTotal+shownFee+extraFee+svc;
-    const svcEl = document.getElementById('ck_svc_'+g.biz.id); if(svcEl){ svcEl.style.display = svc>0 ? '' : 'none'; const a = document.getElementById('ck_svc_'+g.biz.id+'_amt'); if(a) a.textContent = money(svc); }
+    const total = itemsTotal+shownFee+extraFee;
     const feeEl = document.getElementById('ck_fee_'+g.biz.id); if(feeEl) feeEl.textContent = buyerPaysFee ? money(shownFee) : 'Free';
     const extraEl = document.getElementById('ck_extra_'+g.biz.id); if(extraEl) extraEl.textContent = money(extraFee);
     const totalEl = document.getElementById('ck_total_'+g.biz.id); if(totalEl) totalEl.textContent = money(total);
@@ -16432,13 +16410,12 @@ function sheetRentItem(){
     <div class="row between"><span class="muted">Rental (<span id="rent_days_label">${_rentDays}</span> day${_rentDays>1?'s':''})</span><span id="rent_days_cost">${money(rentCost)}</span></div>
     ${deposit?`<div class="row between" style="margin-top:6px;"><span class="muted">${item.category==='Home & Living'?'Deposit / advance payment':'Refundable deposit'}</span><span>${money(deposit)}</span></div>`:''}
     ${extraFee>0?`<div class="row between" style="margin-top:6px;"><span class="muted">Extra fee</span><span>${money(extraFee)}</span></div>`:''}
-    ${serviceFeeRowHTML(rentSvcFee(item, isDeferred ? deposit+extraFee : rentCost+deposit+extraFee), 'rent_svc', ' font-size:1em; margin-top:6px;')}
     <div class="divider"></div>
     ${isDeferred ? `
-    <div class="row between"><span class="muted">Due now</span><span id="rent_total">${money(deposit+extraFee+rentSvcFee(item, deposit+extraFee))}</span></div>
+    <div class="row between"><span class="muted">Due now</span><span id="rent_total">${money(deposit+extraFee)}</span></div>
     <div class="row between" style="margin-top:6px;"><span class="muted">Due when you return it</span><span id="rent_due_later">${money(rentCost)}</span></div>
     ` : `
-    <div class="row between"><strong>Total</strong><strong class="price" id="rent_total">${money(rentCost+deposit+extraFee+rentSvcFee(item, rentCost+deposit+extraFee))}</strong></div>
+    <div class="row between"><strong>Total</strong><strong class="price" id="rent_total">${money(rentCost+deposit+extraFee)}</strong></div>
     `}
   </div>
   ${payChoiceHTML(biz, {title:'Cash to the store', sub:`${fulfillment==='pickup'?'Pay when you pick it up':'Pay the store'}. The store marks it received`}, `How will you pay${isDeferred?' the advance':''}?`)}
@@ -16452,12 +16429,6 @@ function sheetRentItem(){
     </div>
   </div>` : ''}`;
 }
-// The rental's service fee for the payment method picked in the sheet.
-function rentSvcFee(item, base){
-  const biz = DB.businesses.find(b=>b.id===item.businessId);
-  const m = _selectedPay==='swipe' && biz && bizTakesSwipe(biz) ? 'swipe' : _selectedPay==='transfer' ? 'transfer' : 'cash_on_pickup';
-  return serviceFeeFor(base, m);
-}
 function refreshRentTotals(){
   const item = DB.items.find(i=>i.id===state.sheetData);
   if(!item) return;
@@ -16469,10 +16440,7 @@ function refreshRentTotals(){
   const rentCost = dailyRate*_rentDays;
   const isDeferred = deposit>0 && _rentFeeTiming==='on_return';
   document.getElementById('rent_days_cost').textContent = money(rentCost);
-  const base = isDeferred ? deposit+extraFee : rentCost+deposit+extraFee;
-  const svc = rentSvcFee(item, base);
-  document.getElementById('rent_total').textContent = money(base+svc);
-  const sv = document.getElementById('rent_svc'); if(sv){ sv.style.display = svc>0 ? '' : 'none'; const a = document.getElementById('rent_svc_amt'); if(a) a.textContent = money(svc); }
+  document.getElementById('rent_total').textContent = isDeferred ? money(deposit+extraFee) : money(rentCost+deposit+extraFee);
   const later = document.getElementById('rent_due_later'); if(later) later.textContent = money(rentCost);
 }
 // Rentals are paid entirely to the renter (the store) - there's no zone fee,
@@ -16516,16 +16484,14 @@ async function submitRentItem(itemId){
   // _rentFeeTiming happens to still be set to from a previous item.
   const isDeferred = deposit>0 && _rentFeeTiming==='on_return';
   const itemsTotal = isDeferred ? deposit : rentCost + deposit;
-  const rentMethod = _selectedPay==='swipe' && bizTakesSwipe(biz) ? 'swipe' : _selectedPay==='transfer' ? 'transfer' : 'cash_on_pickup';
-  const serviceFee = serviceFeeFor(itemsTotal + extraFee, rentMethod);
-  const total = itemsTotal + extraFee + serviceFee;
+  const total = itemsTotal + extraFee;
   const order = {
     id: uid('ord'), businessId: biz.id, businessName: biz.name,
     customerId: state.customerId, customerEmail: state.customerEmail,
     customerName: state.customerName, customerPhone: state.customerPhone||'',
     deliveryTargetType, receiverName, receiverPhone, receiverAddress, boatDepartureAt, pickupLocation,
     items: [{itemId:item.id, name:`${item.name} (rental, ${_rentDays} day${_rentDays>1?'s':''}${isDeferred?' · advance':''})`, price:itemsTotal, qty:1}],
-    itemsTotal, deliveryFee: 0, extraDeliveryFee: extraFee, serviceFee, total, zone:null,
+    itemsTotal, deliveryFee: 0, extraDeliveryFee: extraFee, total, zone:null,
     deliveryType: 'free',
     // The rental payment itself always goes straight to the renter (the store) -
     // no delivery partner ever touches it. A delivery partner can still be brought
@@ -17223,7 +17189,6 @@ let _selectedPay = 'transfer';
 let _selectedZone = 'male';
 function selectPay(m){
   _selectedPay = m;
-  if(state.sheet==='rentItem') setTimeout(refreshRentTotals, 0);
   [['swipe','pay_swipe'],['transfer','pay_transfer'],['cash_to_delivery','pay_cash']].forEach(([k,id])=>{
     const el = document.getElementById(id); if(!el) return;
     el.classList.toggle('selected', k===m); el.setAttribute('aria-checked', k===m);
@@ -17270,15 +17235,14 @@ async function placeStoreOrder(bizId){
   // when it approves the order (approve_swipe_order).
   const fee = zoneRoute ? zoneFee(_selectedZone) : 0;
   const extraFee = cartExtraFee(cartLines);
-  const serviceFee = serviceFeeFor(itemsTotal + (buyerPaysFee?fee:0) + extraFee, payMethod);
-  const total = itemsTotal + (buyerPaysFee?fee:0) + extraFee + serviceFee;
+  const total = itemsTotal + (buyerPaysFee?fee:0) + extraFee;
   state.customerName = name;
   const order = {
     id: uid('ord'), businessId: biz.id, businessName: biz.name,
     customerId: state.customerId, customerEmail: state.customerEmail,
     customerName: name, customerPhone: phone, items: lines,
     deliveryTargetType, receiverName, receiverPhone, receiverAddress, boatDepartureAt: boatDepartureAt||null,
-    itemsTotal, deliveryFee: buyerPaysFee ? fee : 0, extraDeliveryFee: extraFee, serviceFee, total, zone: zoneRoute ? _selectedZone : null,
+    itemsTotal, deliveryFee: buyerPaysFee ? fee : 0, extraDeliveryFee: extraFee, total, zone: zoneRoute ? _selectedZone : null,
     deliveryType: buyerPaysFee ? 'zone' : 'free',
     route, originIsland, destIsland,
     ...(DELIVERY_ON ? {} : { pickupLocation: biz.address || bizIsland(biz) }),
@@ -17589,7 +17553,6 @@ function custCostRowsHTML(o){
   return `<div class="cost-rows">
     <div><span>Items</span><span>${money(items)}</span></div>
     ${!DELIVERY_ON && fee<=0 && !waitCharge ? '' : `<div><span>Delivery${o.route==='boat_to_island'||o.route==='boat_to_male' ? ' (by boat)' : o.route==='local' ? ' (on the island)' : o.zone ? ` (${escapeAttr(o.zone)})` : ''}</span><span class="${deliv==='Free'?'free':''}">${deliv}</span></div>`}
-    ${o.serviceFee>0 ? `<div><span>Service fee</span><span>${money(o.serviceFee)}</span></div>` : ''}
     <div class="tot"><span>${waitCharge?'Total so far':'Total'}</span><span>${money(o.total||items)}</span></div>
   </div>`;
 }

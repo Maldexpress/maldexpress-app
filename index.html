@@ -187,9 +187,13 @@
   /* ---------- App shell ---------- */
   html{touch-action:manipulation;}   /* no double-tap zoom (tapping chips twice zoomed iPhones in); pinch-zoom still works */
   /* iOS honours touch-action on the tapped element more reliably than on html alone */
-  button, a, label, input, select, textarea, .chip, .sheet, .sheet-wrap{touch-action:manipulation;}
-  /* a popup never scrolls sideways (Edit item looked shifted right on an iPhone) */
-  .sheet{overflow-x:hidden; overscroll-behavior-x:none;}
+  button, a, label, input, select, textarea, .chip{touch-action:manipulation;}
+  /* A popup never moves sideways (Edit item could be dragged left / right on an iPhone):
+     the popup's layer clips everything to the screen, so nothing in it can make the page
+     wider than the phone, and a drag inside a popup only scrolls it up / down (rows that
+     scroll sideways inside it still do, they are their own scroll boxes). */
+  .sheet-wrap{overflow:hidden; overflow:clip; touch-action:pan-y pinch-zoom;}
+  .sheet{overflow-x:hidden; overscroll-behavior-x:none; max-width:min(560px, 100vw); touch-action:pan-y pinch-zoom;}
   .sheet input, .sheet select, .sheet textarea{max-width:100%; min-width:0;}
   #app{max-width:560px; margin:0 auto; min-height:100vh; position:relative; z-index:1; padding-bottom:100px;}
 

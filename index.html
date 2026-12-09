@@ -14744,8 +14744,8 @@ function homeShowMore(){
   if(shown >= list){ if(_itemsPartial) needAllItems(); return; }
   keepScroll(()=>{ _homeShown = shown + homeStep(); });
 }
-function homeRailHTML(key, title, list, link){
-  if(list.length < 2) return '';
+function homeRailHTML(key, title, list, link, min){
+  if(list.length < (min||2)) return '';
   return `<div class="section prow prow-${key}">
         <div class="section-head rail-head"><h2>${title}</h2>${link||''}</div>
         <div class="rail">${list.slice(0, HOME_ROW_MAX).map(i=>topSellingCardHTML(i)).join('')}</div>
@@ -14757,7 +14757,8 @@ function homeRowsHTML(list, prof){
   const type = state.homeListingType||'buy_now';
   const best = type==='buy_now' ? list.filter(i=>unitsSold(i.id)>0).sort((a,b)=>unitsSold(b.id)-unitsSold(a.id)) : [];
   const fy = prof ? list.filter(i=>!prof.seen.has(i.id) && !(state.cart||{})[i.id]).map(it=>[it, forYouScore(prof, it)]).filter(x=>x[1] > 0.4).sort((a,b)=>b[1]-a[1]).map(x=>x[0]) : [];
-  return homeRailHTML('best', 'Bestsellers', best) + homeRailHTML('foryou', 'For you', fy);
+  const deals = type==='buy_now' ? dealsEndingItems() : [];   // back under For you (2026-12-09, the owner's ask)
+  return homeRailHTML('best', 'Bestsellers', best) + homeRailHTML('foryou', 'For you', fy) + homeRailHTML('deals', lineIcon('zap')+' Deals ending soon', deals, '', 1);
 }
 function homeAllHTML(list, prof, desk){
   _homeOrder = { key: _lastHomeKey + '|' + _homeSeed, len: list.length, ids: list.slice(0, homeShownCount()).map(it=>it.id) };

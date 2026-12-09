@@ -5466,7 +5466,8 @@ function settleExpiredAuctions(itemList){
   });
 }
 function auctionMinNextBid(auction){
-  return auction.currentHighestBid!=null ? auction.currentHighestBid + auction.bidIncrement : auction.startingPrice;
+  // The first bid too must beat the listed (starting) price by the increment (2026-12-09).
+  return (auction.currentHighestBid!=null ? auction.currentHighestBid : auction.startingPrice) + (Number(auction.bidIncrement)||0);
 }
 function fmtCountdown(ms){
   if(ms<=0) return 'Ended';
@@ -5877,7 +5878,7 @@ function bidInputHTML(auction){
 function bidInfoHTML(auction){
   const min = auctionMinNextBid(auction), inc = Number(auction.bidIncrement)||0;
   const first = auction.currentHighestBid==null;
-  return `<p class="bid-info">${first ? `First bid at least <strong>${money(min)}</strong> (the starting price)` : `Next bid at least <strong>${money(min)}</strong>${inc>0 ? ` (highest bid + ${money(inc)})` : ''}`}. You can type any higher amount.</p>`;
+  return `<p class="bid-info">${first ? `First bid at least <strong>${money(min)}</strong>${inc>0 ? ` (starting price + ${money(inc)})` : ''}` : `Next bid at least <strong>${money(min)}</strong>${inc>0 ? ` (highest bid + ${money(inc)})` : ''}`}. You can type any higher amount.</p>`;
 }
 // Bid button: check the amount, then ask before placing it (bidConfirm sheet).
 function askBid(auctionId){

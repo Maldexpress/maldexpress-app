@@ -2995,6 +2995,17 @@ body.site-desk .prow .rail{gap:14px;}
   .auc-opt .chip.on{background:var(--lagoon-700); color:#fff; border-color:transparent;}
   .auc-payby{display:flex; align-items:center; gap:6px; padding:10px 12px; border-radius:12px; background:#FBE3E1; color:#7A2420; font-size:.9em; margin:6px 0 10px;}
   .auc-payby svg{width:16px; height:16px; flex-shrink:0;}
+
+/* Bid box with − / + steps and the minimum / increment line (2026-12-09) */
+.bid-step{flex:1; min-width:0; display:flex; align-items:stretch; gap:0; border:1.5px solid rgba(138,101,18,.25); border-radius:14px; background:#fff; overflow:hidden;}
+.bid-step input{flex:1; min-width:0; border:0 !important; box-shadow:none !important; background:transparent !important; text-align:center; font-weight:700; font-size:max(16px,1.15em); padding:10px 4px; border-radius:0 !important;}
+.bid-step .bs-btn{flex:0 0 44px; border:0; background:rgba(201,150,46,.14); color:var(--ink-900,#2A1F0A); font-size:1.4em; font-weight:700; cursor:pointer;}
+.bid-step .bs-btn:disabled{opacity:.35; cursor:default;}
+.bid-step .bs-btn:active:not(:disabled){background:rgba(201,150,46,.3);}
+.row:has(> .bid-step){align-items:stretch !important;}
+.bid-go{width:auto !important; flex-shrink:0; align-self:stretch; min-height:48px; padding:0 26px !important; margin:0 !important;}
+.bid-info{margin:6px 2px 10px; font-size:.82em; color:var(--ink-600,#5a4a2a);}
+.bid-info strong{color:var(--ink-900,#2A1F0A);}
 </style>
 </head>
 <body>
@@ -5861,7 +5872,33 @@ async function declineAuctionOffer(id){
 function bidInputHTML(auction){
   const min = auctionMinNextBid(auction), d = _bidDraft[auction.id];
   const val = d && d >= min ? d : min;
-  return `<div class="field" style="margin:0; flex:1;"><input type="number" inputmode="decimal" id="bidInput_${auction.id}" min="${min}" step="any" value="${val}" aria-label="Your bid (at least ${money(min)})" placeholder="Min ${money(min)}" oninput="_bidDraft['${auction.id}']=Number(this.value)||0"></div>`;
+  const inc = Number(auction.bidIncrement)||0;
+  return `<div class="bid-step">
+    ${inc>0 ? `<button type="button" class="bs-btn" onclick="bidStep('${auction.id}',-1)" aria-label="Lower by ${money(inc)}"${val<=min?' disabled':''}>−</button>` : ''}
+    <input type="number" inputmode="decimal" id="bidInput_${auction.id}" min="${min}" step="any" value="${val}" aria-label="Your bid (at least ${money(min)})" placeholder="Min ${money(min)}" oninput="_bidDraft['${auction.id}']=Number(this.value)||0; bidStepSync('${auction.id}')">
+    ${inc>0 ? `<button type="button" class="bs-btn" onclick="bidStep('${auction.id}',1)" aria-label="Raise by ${money(inc)}">+</button>` : ''}
+  </div>`;
+}
+// Under the bid box: the lowest bid accepted now and the step bids go up by.
+function bidInfoHTML(auction){
+  const min = auctionMinNextBid(auction), inc = Number(auction.bidIncrement)||0;
+  const first = auction.currentHighestBid==null;
+  return `<p class="bid-info">${first ? 'First bid' : 'Next bid'} at least <strong>${money(min)}</strong>${inc>0 ? ` · Bids go up by <strong>${money(inc)}</strong>` : ''}</p>`;
+}
+// − / + on the bid box: move by the auction's increment, never below the minimum.
+function bidStep(auctionId, dir){
+  const auction = DB.auctions.find(a=>a.id===auctionId); if(!auction) return;
+  const el = document.getElementById('bidInput_'+auctionId); if(!el) return;
+  const min = auctionMinNextBid(auction), inc = Number(auction.bidIncrement)||0;
+  const cur = Number(el.value)||min;
+  const next = Math.max(min, Math.round((cur + dir*inc)*100)/100);
+  el.value = next; _bidDraft[auctionId] = next; bidStepSync(auctionId);
+}
+function bidStepSync(auctionId){
+  const auction = DB.auctions.find(a=>a.id===auctionId);
+  const el = document.getElementById('bidInput_'+auctionId); if(!auction || !el) return;
+  const minus = el.parentElement && el.parentElement.querySelector('.bs-btn');
+  if(minus) minus.disabled = (Number(el.value)||0) <= auctionMinNextBid(auction);
 }
 // Bid button: check the amount, then ask before placing it (bidConfirm sheet).
 function askBid(auctionId){
@@ -14465,8 +14502,9 @@ function itemActionsHTML(item){
     ${isAuction && !ended && auction ? `
       <div class="row" style="gap:8px; align-items:center;">
         ${bidInputHTML(auction)}
-        <button class="btn btn-primary" style="width:auto; flex-shrink:0; padding:0 24px;" onclick="askBid('${auction.id}')">Bid</button>
+        <button class="btn btn-primary bid-go" onclick="askBid('${auction.id}')">Bid</button>
       </div>
+      ${bidInfoHTML(auction)}
       <button class="btn btn-outline" style="margin-top:8px;" onclick="closeSheet(); openFeedItem('${item.id}');">Visit ${biz?biz.name:'store'}</button>
     ` : ''}
     ${!isAuction || ended ? `<button class="btn btn-outline" onclick="closeSheet(); openFeedItem('${item.id}');">Visit ${biz?biz.name:'store'}</button>` : ''}
@@ -15557,8 +15595,9 @@ function auctionCard(item, auction){
       ) : `
       <div class="row" style="gap:8px; align-items:center;">
         ${bidInputHTML(auction)}
-        <button class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="askBid('${auction.id}')">Bid</button>
-      </div>`}
+        <button class="btn btn-primary bid-go" onclick="askBid('${auction.id}')">Bid</button>
+      </div>
+      ${bidInfoHTML(auction)}`}
     </div>
   </div>`;
 }

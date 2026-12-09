@@ -8,8 +8,8 @@
 --     (auction_lapse_winner(id, 'next')), who can buy it or say no
 --     (auction_decline_offer(id)); or
 --   * put it up for auction again (auction_lapse_winner(id, 'relist', end)).
--- A winner who didn't pay is recorded in auction_nonpayments; after 2 in 30
--- days they can't bid for 30 days from the last one (trigger
+-- A winner who didn't pay is recorded in auction_nonpayments and can't bid
+-- for 30 days from then (trigger
 -- auction_bid_block_guard, error bid_blocked). Saying no to a next-bidder
 -- offer is not counted.
 
@@ -68,7 +68,7 @@ grant execute on function public.auction_next_bidder(text) to anon, authenticate
 create or replace function public.bid_blocked_until(p_user text)
  returns timestamptz language sql stable security definer set search_path to 'public'
 as $$
-  select case when count(*) >= 2 then max(created_at) + interval '30 days' end
+  select case when count(*) >= 1 then max(created_at) + interval '30 days' end
     from auction_nonpayments where user_id = p_user and created_at > now() - interval '30 days';
 $$;
 create or replace function public.my_bid_block()

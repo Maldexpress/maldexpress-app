@@ -5752,8 +5752,8 @@ const _bidDraft = {};
 // picks the time (payHours); it runs from the end of the auction, or from when
 // the item was offered to the next bidder (offerStartedAt). After it, an unpaid
 // win lets the seller offer the item to the next bidder at their own highest
-// bid, or auction it again (auction_lapse_winner). Two unpaid wins in 30 days
-// block bidding for 30 days (bid_blocked).
+// bid, or auction it again (auction_lapse_winner). One unpaid win blocks
+// bidding for 30 days (bid_blocked).
 const AUCTION_PAY_HOURS = [12, 24, 48, 72];
 function auctionPayLabel(h){ return h < 48 ? `${h} hours` : `${h/24} days`; }
 function auctionPayDeadline(a){ return (a.offerStartedAt || a.endTime) + (a.payHours || 48) * 3600000; }
@@ -5925,7 +5925,7 @@ async function placeBid(auctionId, confirmedAmount){
     // against the same row, so an empty result here means someone else's bid
     // genuinely landed first, not a bug.
     const { data, error } = await sb.rpc('place_bid', { p_auction_id: auctionId, p_bid_amount: amount });
-    if(error){ console.error('place_bid failed:', error); const m = /bid_blocked:(\d{4}-\d{2}-\d{2})/.exec(error.message||''); toast(m ? `You can't bid until ${fmtDateShort(m[1])}: 2 auction wins weren't paid in time` : 'Could not place your bid — try again','bad'); return; }
+    if(error){ console.error('place_bid failed:', error); const m = /bid_blocked:(\d{4}-\d{2}-\d{2})/.exec(error.message||''); toast(m ? `You can't bid until ${fmtDateShort(m[1])}: an auction you won wasn't paid in time` : 'Could not place your bid — try again','bad'); return; }
     const updatedRow = Array.isArray(data) ? data[0] : data;
     if(!updatedRow){
       toast('Someone else just placed a higher bid — check the current price and try again','bad');

@@ -671,9 +671,15 @@
   }
   .top-card:hover .rating-badge{opacity:1;}
   .auction-time-badge{
-    position:absolute; bottom:8px; left:8px; padding:3px 9px; border-radius:99px;
+    position:absolute; bottom:8px; left:8px; padding:3px 9px 3px 7px; border-radius:99px; z-index:2;
+    display:inline-flex; align-items:center; gap:4px; white-space:nowrap; max-width:calc(100% - 16px);
     background:var(--ink-900); color:#fff; font-size:.74em; font-weight:800; font-variant-numeric:tabular-nums;
+    box-shadow:0 2px 6px rgba(42,31,10,.25);
   }
+  .auction-time-badge svg.li{width:11px; height:11px; flex-shrink:0;}
+  .auction-time-badge.soon{background:#B42318;}
+  .auction-time-badge.ended{background:rgba(42,31,10,.62);}
+  .auction-time-badge.inline{position:static; align-self:flex-start; margin-top:4px; box-shadow:none;}
   .rating-badge-static{
     display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:99px;
     background:#FFF1D6; color:var(--amber); font-size:.84em; font-weight:800;
@@ -6351,6 +6357,7 @@ function render(){
   if(_scrKey !== render._last && !REDUCED_MOTION){ const first = app.querySelector('.shell, .admin, .landing, .wrap') || app.firstElementChild; if(first){ first.classList.remove('screen-in'); void first.offsetWidth; first.classList.add('screen-in'); } }
   render._last = _scrKey;
   try{ iconizeEmoji(); }catch(e){ console.error(e); }   // line icons instead of emoji
+  if(document.querySelector('[data-auction-end],[data-sale-end]')) ensureCountdownTimer();   // card timers tick on every screen
   requestAnimationFrame(()=>{ restoreGalleries(); syncSelBarTop(); applyReveal(); ensureFeatLoop(); storeMoreObserve(); fitHeroPhoto(); applyHomeAccent(); layoutAuthScene(); fitCatDrop(); if(document.querySelector('.desk-banner')) ensureDeskBannerTimer(); });
   if(SB_LIB_MISSING || FB_LIB_MISSING) app.insertAdjacentHTML('afterbegin', `<div class="offline-banner" role="status">Can't reach the Maarukeytu server, so you're seeing sample stores and nothing you do will be saved. Check your connection, then <button class="link-btn" style="padding:0; font-size:1em; color:inherit;" onclick="location.reload()">reload</button>.</div>`);
 }
@@ -14107,6 +14114,7 @@ function featSpotHTML(item){
       ${biz ? `<span class="fs-store">${escapeAttr(biz.name)}</span>` : ''}
       <h3>${escapeAttr(item.name)}</h3>
       <div class="price">${itemPriceLine(item)}</div>
+      ${item.listingType==='auction' ? auctionTimeBadgeHTML(item.id, 'inline') : (item.listingType||'buy_now')==='buy_now' ? saleCountdownHTML(item, 'card') : ''}
     </div>
     <div class="fs-side">${favBtnHTML(item.id)}<span class="fs-go" aria-hidden="true">›</span></div>
   </div>`;
@@ -14169,12 +14177,16 @@ function ratingBadgeHTML(bizId){
 // same live countdown as everywhere else an auction's clock is shown (see
 // ensureCountdownTimer(), which just looks for [data-auction-end] anywhere in
 // the DOM, so this ticks down automatically once it's on screen).
-function auctionTimeBadgeHTML(itemId){
+// The clock icon sits outside the ticking span (the ticker replaces its text).
+// Under 24 hours left the badge turns red (2026-12-09: timer on every card).
+function auctionTimeBadgeHTML(itemId, cls){
   const auction = auctionForItem(itemId);
   if(!auction) return '';
   const ended = auction.status!=='active' || Date.now()>=auction.endTime;
-  if(ended) return `<span class="auction-time-badge">Ended</span>`;
-  return `<span class="auction-time-badge" data-auction-end="${auction.endTime}" data-auction-id="${auction.id}">${fmtCountdown(auction.endTime-Date.now())}</span>`;
+  const c = 'auction-time-badge' + (cls ? ' '+cls : '');
+  if(ended) return `<span class="${c} ended">${lineIcon('gavel')}<span>Ended</span></span>`;
+  const left = auction.endTime - Date.now();
+  return `<span class="${c}${left < 864e5 ? ' soon' : ''}" aria-label="Auction ends ${escapeAttr(new Date(auction.endTime).toLocaleString())}">${lineIcon('clock')}<span data-auction-end="${auction.endTime}" data-auction-id="${auction.id}">${fmtCountdown(left)}</span></span>`;
 }
 function topSellingCardHTML(item, showName=true){
   const isAuction = item.listingType==='auction';

@@ -187,9 +187,13 @@
   /* ---------- App shell ---------- */
   html{touch-action:manipulation;}   /* no double-tap zoom (tapping chips twice zoomed iPhones in); pinch-zoom still works */
   /* iOS honours touch-action on the tapped element more reliably than on html alone */
-  button, a, label, input, select, textarea, .chip, .sheet, .sheet-wrap{touch-action:manipulation;}
-  /* a popup never scrolls sideways (Edit item looked shifted right on an iPhone) */
-  .sheet{overflow-x:hidden; overscroll-behavior-x:none;}
+  button, a, label, input, select, textarea, .chip{touch-action:manipulation;}
+  /* A popup never moves sideways (Edit item could be dragged left / right on an iPhone):
+     the popup's layer clips everything to the screen, so nothing in it can make the page
+     wider than the phone, and a drag inside a popup only scrolls it up / down (rows that
+     scroll sideways inside it still do, they are their own scroll boxes). */
+  .sheet-wrap{overflow:hidden; overflow:clip; touch-action:pan-y pinch-zoom;}
+  .sheet{overflow-x:hidden; overscroll-behavior-x:none; max-width:min(560px, 100vw); touch-action:pan-y pinch-zoom;}
   .sheet input, .sheet select, .sheet textarea{max-width:100%; min-width:0;}
   #app{max-width:560px; margin:0 auto; min-height:100vh; position:relative; z-index:1; padding-bottom:100px;}
 
@@ -1389,6 +1393,13 @@
   /* Date / time boxes: same size as other fields, never wider than their column (iPhone) */
   input[type=date], input[type=time], input[type=datetime-local]{display:block; width:100%; min-width:0; max-width:100%; -webkit-appearance:none; appearance:none; text-align:left; height:42px; min-height:42px; line-height:1.2; box-sizing:border-box;}
   input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-and-time-value, input[type=datetime-local]::-webkit-date-and-time-value{text-align:left;}
+  /* Date + time boxes (Sale ends, Auction ends): iPhone can still draw the box wider
+     than the form, which pushed the form off the right edge. The frame is drawn by
+     this wrapper, which clips anything wider; the box inside has no border. */
+  .dt-clip{width:100%; overflow:hidden; border-radius:12px; border:1.5px solid var(--edge); background:var(--surface); transition:border-color .2s ease, box-shadow .2s ease;}
+  .dt-clip:focus-within{border-color:var(--lagoon-500); box-shadow:0 0 0 4px rgba(15,163,163,.14);}
+  .field .dt-clip input{border:0; border-radius:0; background:transparent; box-shadow:none; margin:0;}
+  .field .hint{font-size:.78em; margin:6px 0 0;}
   .dt-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px;}
   .dt-row .field{min-width:0;}
   .dt-wrap{position:relative;}
@@ -2999,6 +3010,12 @@ body.site-desk .prow .rail{gap:14px;}
 .biz-types .bt b{font-weight:700; font-size:.86em; color:var(--ink-400); font-variant-numeric:tabular-nums;}
 .biz-types .bt.on{background:linear-gradient(180deg,#E9C46A,#D8A93F); color:var(--on-gold, #2A1F0A); box-shadow:0 2px 8px rgba(138,101,18,.22);}
 .biz-types .bt.on b{color:var(--on-gold, #2A1F0A);}
+.rp-types{margin:0 0 12px;}
+@media (max-width:419px){ .rp-types .bt svg.li{display:none;} .rp-types .bt{font-size:.82em;} }
+.rp-group{display:flex; align-items:center; gap:6px; margin:14px 2px 8px; font-size:.92em; color:var(--ink-700, var(--ink));}
+.rp-group:first-of-type{margin-top:2px;}
+.rp-group svg.li{width:16px; height:16px; color:var(--lagoon-500);}
+.rp-inline{display:inline; margin-left:6px; font-weight:500;}
 @media (max-width:370px){ .biz-types .bt svg.li{display:none;} }
 /* Store page uses the same row on top of .tabs (kept for swiping between tabs) */
 .tabs.biz-types{display:grid; width:auto; max-width:none; overflow:visible; border-radius:16px; padding:4px; gap:6px; margin:4px 0 12px; background:rgba(255,255,255,.55);}
@@ -9862,14 +9879,14 @@ function sheetAddItem(){
     <div class="field"><label>Price (MVR)</label><input id="i_price" type="number" placeholder="0.00"></div>
     <div class="field"><label>${personal ? 'How many do you have?' : 'Stock quantity'}</label><input id="i_stock" type="number" placeholder="0"${personal?' value="1"':''}></div>
     <div class="field"${personal?' style="display:none;"':''}><label>Discount % (optional)</label><input id="i_discount" type="number" min="0" max="90" placeholder="e.g. 10"></div>
-    <div class="field"${personal?' style="display:none;"':''}><label>Sale ends (optional)</label><input id="i_disc_until" type="datetime-local"><p class="muted hint">Shows a countdown to buyers. Leave empty to keep the sale on.</p></div>
+    <div class="field"${personal?' style="display:none;"':''}><label>Sale ends (optional)</label><div class="dt-clip"><input id="i_disc_until" type="datetime-local"></div><p class="muted hint">Shows a countdown to buyers. Leave empty to keep the sale on.</p></div>
   </div>
   <div id="auctionFields" class="hidden">
     ${personal ? `<p class="muted" style="font-size:.82em; margin-bottom:10px;">You can list ${PERSONAL_AUCTIONS_PER_MONTH} auction a month. Maarukeytu takes 5% of the winning price; until it's paid you can't list new items.</p>` : ''}
     <div class="field"><label>Starting price (MVR)</label><input id="i_start_price" type="number" placeholder="0.00"></div>
     <div class="field"><label>Bid increment (MVR)</label><input id="i_bid_increment" type="number" placeholder="5.00"></div>
     <div class="field"><label for="i_auc_end">Auction ends</label>
-      <input id="i_auc_end" type="datetime-local" required oninput="aucEndHint()" min="${saleEndInputValue(Date.now()+AUCTION_MIN_MS)}" max="${saleEndInputValue(Date.now()+AUCTION_MAX_MS)}">
+      <div class="dt-clip"><input id="i_auc_end" type="datetime-local" required oninput="aucEndHint()" min="${saleEndInputValue(Date.now()+AUCTION_MIN_MS)}" max="${saleEndInputValue(Date.now()+AUCTION_MAX_MS)}"></div>
       <div class="auc-quick" role="group" aria-label="Quick end times">${AUCTION_QUICK.map(([h,l])=>`<button type="button" class="chip" onclick="setAucEnd(${h})">${l}</button>`).join('')}</div>
       <p class="muted hint" id="aucEndHint">Pick when bidding closes: at least 6 hours and at most 10 days from now.</p>
     </div>
@@ -10592,7 +10609,7 @@ function sheetEditItem(){
   <div class="field"><label>Price (MVR)</label><input id="e_price" type="number" value="${item.price}"></div>
   <div class="field"><label>Stock quantity</label><input id="e_stock" type="number" value="${item.stock}"></div>
   <div class="field"><label>Discount % (optional)</label><input id="e_discount" type="number" min="0" max="90" value="${item.discountPercent||0}"></div>
-  <div class="field"><label>Sale ends (optional)</label><input id="e_disc_until" type="datetime-local" value="${saleEndInputValue(item.discountUntil)}"><p class="muted hint">${item.discountUntil && item.discountUntil <= Date.now() && item.discountPercent>0 ? 'This sale has ended: buyers see the full price. Clear or change the date to run it again.' : 'Shows a countdown to buyers. Leave empty to keep the sale on.'}</p></div>` : ''}
+  <div class="field"><label>Sale ends (optional)</label><div class="dt-clip"><input id="e_disc_until" type="datetime-local" value="${saleEndInputValue(item.discountUntil)}"></div><p class="muted hint">${item.discountUntil && item.discountUntil <= Date.now() && item.discountPercent>0 ? 'This sale has ended: buyers see the full price. Clear or change the date to run it again.' : 'Shows a countdown to buyers. Leave empty to keep the sale on.'}</p></div>` : ''}
   ${isRental? `
   <div class="field">
     <label id="e_rent_rate_label">${item.rentalRatePeriod==='month' ? 'Monthly rate (MVR)' : 'Daily rate (MVR)'}</label>
@@ -12848,6 +12865,41 @@ let _sideAnim = { rp:null, cs:null };
 function sideAnimDone(){ setTimeout(()=>{ _sideAnim = { rp:null, cs:null }; }, 0); }
 function toggleDeskPanel(k){ const was = !!state.deskPanel; state.deskPanel = state.deskPanel===k ? null : k; _rpScroll = 0;
   _sideAnim.rp = !was && state.deskPanel ? 'in' : was && !state.deskPanel ? 'out' : null; render(); sideAnimDone(); }
+// Saved, sorted by listing type (2026-12-09, the owner's ask: "Saved must be
+// categorized rental auction or buy now"): All / Buy now / Auctions / Rentals
+// with counts (types with nothing saved are left out), and under All the items
+// are grouped under those headings.
+const SAVED_TYPES = ['buy_now','auction','rental'];
+function setSavedType(k){ state.savedType = k; _rpScroll = 0; render(); }
+function savedRowHTML(i){
+  const t = escapeAttr, type = i.listingType||'buy_now';
+  const a = type==='auction' ? auctionForItem(i.id) : null;
+  const price = type==='auction'
+    ? (a ? `${money(aucPrice(a))}<span class="rp-sub rp-inline">${a.currentHighestBid!=null ? 'highest bid' : 'starting price'}</span>` : money(i.price))
+    : type==='rental' ? `${money(i.price)}<span class="rp-sub rp-inline">/ ${rentalRateSuffix(i)}</span>`
+    : `${money(effectivePrice(i))}${likeDrop(i.id) ? ` <span class="drop-tag">was ${money(likeDrop(i.id).was)}</span>` : ''}`;
+  return `<div class="rp-row">
+    <button class="rp-thumb" onclick="openItemDetail('${i.id}')" aria-label="Open ${t(i.name)}">${itemThumbHTML(i)}</button>
+    <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${i.id}')">${t(i.name)}</button><span class="rp-price">${price}</span>${type==='auction' ? auctionTimeBadgeHTML(i.id,'inline') : ''}</div>
+    <button class="rp-x" aria-label="Remove from saved" onclick="toggleFavourite('${i.id}')">✕</button>
+  </div>`;
+}
+function savedPanelBodyHTML(){
+  const ids = Object.keys(state.favourites||{}).filter(id=>state.favourites[id]);
+  const items = ids.map(id=>DB.items.find(i=>i.id===id)).filter(i=>i && isApprovedItem(i));
+  if(!items.length) return `<div class="rp-empty">Nothing saved yet. Tap the heart on an item to save it.</div>`;
+  const by = {}; SAVED_TYPES.forEach(k=>by[k] = items.filter(i=>(i.listingType||'buy_now')===k));
+  const present = SAVED_TYPES.filter(k=>by[k].length);
+  let cur = state.savedType||'all'; if(cur!=='all' && !by[cur].length) cur = 'all';
+  const chips = `<div class="biz-types rp-types" role="tablist" aria-label="Saved items by type">
+    <button class="bt ${cur==='all'?'on':''}" role="tab" aria-selected="${cur==='all'}" onclick="setSavedType('all')">All <b>${items.length}</b></button>
+    ${present.map(k=>`<button class="bt ${cur===k?'on':''}" role="tab" aria-selected="${cur===k}" onclick="setSavedType('${k}')">${LISTING_TYPE_META[k].icon}${LISTING_TYPE_META[k].label} <b>${by[k].length}</b></button>`).join('')}
+  </div>`;
+  const list = cur==='all'
+    ? present.map(k=>`<h3 class="rp-group">${LISTING_TYPE_META[k].icon}${LISTING_TYPE_META[k].label}</h3><div class="rp-list">${by[k].map(savedRowHTML).join('')}</div>`).join('')
+    : `<div class="rp-list">${by[cur].map(savedRowHTML).join('')}</div>`;
+  return chips + list;
+}
 function deskPanelHTML(){
   const k = state.deskPanel; if(!k) return '';
   const t = escapeAttr;
@@ -12869,14 +12921,7 @@ function deskPanelHTML(){
         <button class="link-btn rp-more" onclick="go('custCart')">Open the full cart</button></div>`
       : `<div class="rp-empty">Your cart is empty</div>`;
   } else if(k==='saved'){
-    const ids = Object.keys(state.favourites||{}).filter(id=>state.favourites[id]);
-    const items = ids.map(id=>DB.items.find(i=>i.id===id)).filter(i=>i && isApprovedItem(i));
-    body = items.length ? `<div class="rp-list">${items.map(i=>`
-      <div class="rp-row">
-        <button class="rp-thumb" onclick="openItemDetail('${i.id}')" aria-label="Open ${t(i.name)}">${itemThumbHTML(i)}</button>
-        <div class="rp-main"><button class="rp-name" onclick="openItemDetail('${i.id}')">${t(i.name)}</button><span class="rp-price">${money(effectivePrice(i))}${likeDrop(i.id) ? ` <span class="drop-tag">was ${money(likeDrop(i.id).was)}</span>` : ''}</span></div>
-        <button class="rp-x" aria-label="Remove from saved" onclick="toggleFavourite('${i.id}')">✕</button>
-      </div>`).join('')}</div>` : `<div class="rp-empty">Nothing saved yet. Tap the heart on an item to save it.</div>`;
+    body = savedPanelBodyHTML();
   } else if(k==='orders'){
     if(sb && !state.authed) body = `<div class="rp-empty">Sign in to see your orders<button class="btn btn-primary" onclick="openSheet('signIn')">Sign in</button></div>`;
     else {

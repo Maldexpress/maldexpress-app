@@ -1387,8 +1387,8 @@
   .share-link input{flex:1; min-width:0; font-size:.8em;}
   .share-store{display:flex; gap:12px; align-items:center; margin-bottom:14px; background:linear-gradient(150deg,#E8F8F6,#DCEBFF); border:1px solid var(--edge);}
   /* Date / time boxes: same size as other fields, never wider than their column (iPhone) */
-  input[type=date], input[type=time]{display:block; width:100%; min-width:0; max-width:100%; -webkit-appearance:none; appearance:none; text-align:left; height:42px; min-height:42px; line-height:1.2; box-sizing:border-box;}
-  input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-and-time-value{text-align:left;}
+  input[type=date], input[type=time], input[type=datetime-local]{display:block; width:100%; min-width:0; max-width:100%; -webkit-appearance:none; appearance:none; text-align:left; height:42px; min-height:42px; line-height:1.2; box-sizing:border-box;}
+  input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-and-time-value, input[type=datetime-local]::-webkit-date-and-time-value{text-align:left;}
   .dt-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px;}
   .dt-row .field{min-width:0;}
   .dt-wrap{position:relative;}

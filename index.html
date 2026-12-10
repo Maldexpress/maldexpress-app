@@ -3175,6 +3175,15 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .bid-bar + .bid-info{margin:7px 2px 0; font-size:.76em;}
 
   .stores-types{margin:0 0 14px;}
+
+  /* Slip upload (2026-12-10, the owner's ask): Submit stays in view at the
+     bottom of the popup, and once a slip is picked the big chooser makes way
+     for the picture (tap it, or Change image, to pick another). */
+  .sheet-cta{position:sticky; bottom:-24px; margin:14px -4px -24px; padding:12px 4px 24px; background:linear-gradient(to bottom, rgba(251,247,238,0), #FBF7EE 14px); z-index:3;}
+  .sheet-cta .btn{width:100%; margin:0;}
+  .field.has-slip > .filebtn{display:none;}
+  .field.has-slip .slip-preview-wrap{margin-top:0 !important;}
+  .slip-change{display:block; margin-top:6px; text-align:center; font-size:.84em; font-weight:700; color:var(--lagoon-700); cursor:pointer;}
 </style>
 </head>
 <body>
@@ -18576,12 +18585,13 @@ function sheetUploadSlip(){
     <input type="file" accept="image/*" id="slipFile" style="display:none;" onchange="previewSlip(event)">
     <label for="slipFile" class="filebtn">📎 Tap to choose an image</label>
     <div class="slip-preview-wrap" id="slipPreviewWrap" style="display:none; margin-top:10px;">
-      <img id="slipPreview" style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);">
+      <label for="slipFile" title="Change image" style="display:block; cursor:pointer;"><img id="slipPreview" alt="Your slip" style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);"></label>
+      <label for="slipFile" class="slip-change">Change image</label>
       <button type="button" class="slip-remove-btn" onclick="removeSlip()" title="Remove image">✕</button>
     </div>
   </div>
   <p class="muted" style="font-size:.78em; margin-top:8px;">The amount and account number are filled in from this order and can't be changed. Transfer exactly this amount to this account, then add the slip.</p>
-  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitSlip('${o.id}')">Submit for approval</button>`;
+  <div class="sheet-cta"><button class="btn btn-primary" onclick="submitSlip('${o.id}')">Submit for approval</button></div>`;
 }
 let _slipData = null;
 async function previewSlip(e){
@@ -18590,12 +18600,12 @@ async function previewSlip(e){
     _slipData = await blobToDataURL(await compressImage(f, { maxSide: 1600, quality: 0.8, keepUnder: 120*1024 }));
   }catch(err){ toast('Could not read that photo. Try another one','bad'); return; }
   const img=document.getElementById('slipPreview'); if(img) img.src=_slipData;
-  const wrap=document.getElementById('slipPreviewWrap'); if(wrap) wrap.style.display='block';
+  const wrap=document.getElementById('slipPreviewWrap'); if(wrap){ wrap.style.display='block'; const fld = wrap.closest('.field'); if(fld && fld.querySelector('.slip-change')) fld.classList.add('has-slip'); }
 }
 function removeSlip(){
   _slipData = null;
   const input = document.getElementById('slipFile'); if(input) input.value = '';
-  const wrap = document.getElementById('slipPreviewWrap'); if(wrap) wrap.style.display = 'none';
+  const wrap = document.getElementById('slipPreviewWrap'); if(wrap){ wrap.style.display = 'none'; const fld = wrap.closest('.field'); if(fld) fld.classList.remove('has-slip'); }
   const img = document.getElementById('slipPreview'); if(img) img.src = '';
 }
 // Same amount/account match requirement as the multi-store cart checkout (see
@@ -18651,12 +18661,13 @@ function sheetUploadBookingSlip(){
     <input type="file" accept="image/*" id="slipFile" style="display:none;" onchange="previewSlip(event)">
     <label for="slipFile" class="filebtn">📎 Tap to choose an image</label>
     <div class="slip-preview-wrap" id="slipPreviewWrap" style="display:none; margin-top:10px;">
-      <img id="slipPreview" style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);">
+      <label for="slipFile" title="Change image" style="display:block; cursor:pointer;"><img id="slipPreview" alt="Your slip" style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);"></label>
+      <label for="slipFile" class="slip-change">Change image</label>
       <button type="button" class="slip-remove-btn" onclick="removeSlip()" title="Remove image">✕</button>
     </div>
   </div>
   <p class="muted" style="font-size:.78em; margin-top:8px;">The amount and account number are filled in from this booking and can't be changed. Transfer exactly this amount to this account, then add the slip.</p>
-  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitBookingSlip('${bk.id}')">Submit for approval</button>`;
+  <div class="sheet-cta"><button class="btn btn-primary" onclick="submitBookingSlip('${bk.id}')">Submit for approval</button></div>`;
 }
 async function submitBookingSlip(id){
 const bk = DB.bookings.find(x=>x.id===id);

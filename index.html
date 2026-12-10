@@ -5214,6 +5214,7 @@ function ckPayFor(biz){ if(!bizTakesSwipe(biz)) return 'transfer'; if(!bizHasBan
 function setCkPay(bizId, m){ _ckPay[bizId] = m; refreshCheckoutCards(); }
 async function approveOrderRequest(id){
   if(!requireStoreBank()) return;
+  if(!(await saveOrderPickup(id, false))) return;
   const o = DB.orders.find(x=>x.id===id);
   if(o && o.paymentMethod==='swipe') return approveSwipeOrder(id);
   let charge = null;
@@ -5275,6 +5276,7 @@ function orderApprovalHTML(o){
     <div class="card tight notice-info"><p style="font-size:.88em;"><strong>${routeLabel(o)}.</strong> Set the delivery charge${o.route!=='local'?' (rider to the jetty plus the boat)':''}. It's added to ${money(Math.max(0,(o.itemsTotal||0)-(o.discountAmount||0))+(o.extraDeliveryFee||0))} for the customer.</p></div>
     <div class="field" style="margin-top:10px;"><label for="ap_charge_${o.id}">Delivery charge (MVR)</label><input id="ap_charge_${o.id}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 50"></div>` : ''}
     <div class="card tight notice-warn"><p style="font-size:.88em;">New order${o.paymentMethod==='transfer'?' (bank transfer)':''}. Check the items${routeNeedsStoreCharge(o.route)?', set the delivery charge,':' and total,'} then approve it so ${who} can ${how}.</p></div>
+    ${orderPickupEditable(o) && orderHasPickupItems(o) ? orderPickupFieldHTML(o, false) : ''}
     <div class="row" style="gap:8px; margin-top:10px;">
       <button class="btn btn-primary" style="flex:2;" onclick="approveOrderRequest('${o.id}')">Approve order</button>
       <button class="btn btn-outline" style="flex:1;" onclick="declineOrderRequest('${o.id}')">Decline</button>
@@ -5488,6 +5490,13 @@ function islandPlain(key){ return isGreaterMale(key) ? (key||'Malé') : String(k
 // orders are 'pickup' (delivery_target_type), with no route and no fee, and the
 // buyer and seller arrange the handover themselves. Set to true to bring it all back.
 const DELIVERY_ON = false;
+function storePickupDefault(biz){ return biz ? (biz.address || bizIsland(biz) || '') : ''; }
+// The pickup place field under Free delivery: shown only when it's unticked.
+function pickupPlaceFieldHTML(id, item, biz){
+  const on = item ? item.freeDelivery===false : false;
+  return `<div class="field pickup-place" style="margin-top:14px;" id="${id}_wrap"${on?'':' hidden'}><label for="${id}">Pickup location</label><input id="${id}" value="${escapeAttr((item && item.pickupLocation) || storePickupDefault(biz))}" placeholder="Where buyers collect it"><p class="muted" style="font-size:.78em; margin-top:6px;">Your store address is filled in. Change it if this item is collected somewhere else.</p></div>`;
+}
+function togglePickupPlace(chk, id){ const w = document.getElementById(id+'_wrap'); if(w) w.hidden = chk.checked; }
 const PICKUP_ONLY_HELP = "Untick for pickup only: the buyer collects it from you. They see your pickup place only after you confirm their order.";
 // Pickup only = a Buy now / auction item with Free delivery unticked; rentals are always picked up while delivery is off.
 function itemPickupOnly(item){ return !!item && (item.listingType==='rental' ? (!DELIVERY_ON || item.rentalFulfillment==='pickup') : item.freeDelivery===false); }
@@ -5496,7 +5505,32 @@ function orderShowsPickup(o){
   if(o.deliveryTargetType!=='pickup' || o.status==='declined' || o.cancelledAt) return false;
   if(o.rentalItemId) return ['paid','settled','pending_cash'].includes(o.paymentStatus) || ['handed_over','delivered','returned'].includes(o.status);
   if(o.paymentStatus==='awaiting_approval') return false;
+  return orderHasPickupItems(o);
+}
+function orderHasPickupItems(o){
+  if(o.rentalItemId) return o.deliveryTargetType==='pickup';
   return (o.items||[]).some(l=>itemPickupOnly((DB.items||[]).find(i=>i.id===l.itemId)));
+}
+// Store: change where the buyer collects an order (at approval, or later until it's handed over).
+function orderPickupEditable(o){ return !DELIVERY_ON && o.deliveryTargetType==='pickup' && !['delivered','declined','cancelled'].includes(o.status) && !o.cancelledAt; }
+function orderPickupFieldHTML(o, withSave){
+  const biz = DB.businesses.find(b=>b.id===o.businessId);
+  const v = o.pickupLocation || storePickupDefault(biz);
+  return `<div class="field" style="margin-top:10px;"><label for="ap_pickup_${o.id}">Pickup location</label>
+    ${withSave ? `<div class="row" style="gap:8px;"><input id="ap_pickup_${o.id}" value="${escapeAttr(v)}" style="flex:1; min-width:0;"><button class="btn btn-outline btn-sm" onclick="saveOrderPickup('${o.id}', true)">Save</button></div>` : `<input id="ap_pickup_${o.id}" value="${escapeAttr(v)}">`}
+    <p class="muted" style="font-size:.78em; margin-top:6px;">The buyer sees this once you ${withSave?'save it':'approve the order'}.</p></div>`;
+}
+async function saveOrderPickup(id, announce){
+  const o = DB.orders.find(x=>x.id===id); const el = document.getElementById('ap_pickup_'+id);
+  if(!o || !el) return true;
+  const v = el.value.trim();
+  if(!v){ toast('Enter the pickup location','bad'); return false; }
+  if(v===(o.pickupLocation||'')){ if(announce) toast('Pickup location saved'); return true; }
+  if(SWIPE_PREVIEW){ o.pickupLocation = v; if(announce){ toast('Pickup location saved'); render(); } return true; }
+  const updated = await callOrderRpc('set_order_pickup_location', { p_order_id: id, p_location: v }, id, "Couldn't save the pickup location. Refresh and try again");
+  if(!updated) return false;
+  if(announce){ toast('Pickup location saved'); render(); }
+  return true;
 }
 function handoverNoteHTML(){ return ''; } // hidden from buyers (2026-12-10, the owner's ask)
 function bizIsland(biz){ return (biz && biz.island) || 'Malé'; }
@@ -10388,7 +10422,7 @@ function sheetAddItem(){
     </div>
     <div class="field"><label id="i_rent_deposit_label">${defaultCat==='Home & Living' ? 'Deposit / advance payment (MVR, optional)' : 'Refundable deposit (MVR, optional)'}</label><input id="i_rent_deposit" type="number" placeholder="0.00"></div>
     <div class="field"><label>Units available to rent</label><input id="i_rent_stock" type="number" placeholder="1"></div>
-    <div class="field"><label id="i_rent_pickup_location_label">${defaultCat==='Home & Living' ? 'Location' : 'Pickup location'}</label><input id="i_rent_pickup_location" placeholder="Where renters should pick this up"></div>
+    <div class="field"><label id="i_rent_pickup_location_label">${defaultCat==='Home & Living' ? 'Location' : 'Pickup location'}</label><input id="i_rent_pickup_location" value="${escapeAttr(storePickupDefault(currentBiz()))}" placeholder="Where renters should pick this up"></div>
     <div class="field">
       <label>Is it available to rent right now?</label>
       <div class="tabs">
@@ -10407,8 +10441,9 @@ function sheetAddItem(){
     <p class="muted" style="font-size:.78em; margin-top:6px;">Buyers can send you a private offer below your price. If you accept, that buyer can buy one at their price. Buy now items only.</p>
   </div>
   <div class="field" id="freeDeliveryField">
-    ${chkRowHTML('i_free_delivery', true, 'Free delivery for buyer')}
+    ${chkRowHTML('i_free_delivery', true, 'Free delivery for buyer', DELIVERY_ON ? '' : `onchange="togglePickupPlace(this,'i_pickup_place')"`)}
     ${!DELIVERY_ON ? `<p class="muted" style="font-size:.78em; margin-top:6px;">${PICKUP_ONLY_HELP}</p>` : `<p class="muted" style="font-size:.78em; margin-top:6px;">The buyer still picks a delivery zone at checkout — this just decides whether that zone's flat fee is added to what they pay, or covered by you.</p>`}
+    ${DELIVERY_ON ? '' : pickupPlaceFieldHTML('i_pickup_place', null, currentBiz())}
   </div>
   <div class="field"${DELIVERY_ON?'':' style="display:none;"'}><label>Extra fee (optional)</label><input id="i_extra_fee" type="number" min="0" placeholder="0.00">
     <p class="muted" style="font-size:.78em; margin-top:6px;" id="extraFeeNoteNormal">The MVR 15–25 zone fee is fixed and goes to the delivery partner. Add an extra amount here — for a bulky, fragile, or heavy item — that's charged to the buyer on top and comes to you.</p>
@@ -10514,6 +10549,10 @@ async function submitAddItem(){
     var discountUntil = readSaleEnd('i_disc_until', discountPercent); if(discountUntil === false) return;
   }
   const freeDelivery = document.getElementById('i_free_delivery').checked;
+  if(listingType!=='rental'){
+    pickupLocation = !DELIVERY_ON && !freeDelivery ? val('i_pickup_place') : '';
+    if(!DELIVERY_ON && !freeDelivery && !pickupLocation){ toast('Enter the pickup location','bad'); return; }
+  }
   const extraDeliveryFee = Math.max(0, Number(val('i_extra_fee')||0));
   const description = val('i_desc');
   const replacing = _dupReplaceId ? DB.items.find(i=>i.id===_dupReplaceId) : null;
@@ -11112,7 +11151,7 @@ function sheetEditItem(){
   </div>
   <input type="hidden" id="e_rent_fulfillment" value="${item.rentalFulfillment==='pickup'||!DELIVERY_ON?'pickup':'deliver'}">
   <div id="e_rentPickupFields" class="${item.rentalFulfillment==='pickup'||!DELIVERY_ON?'':'hidden'}">
-    <div class="field"><label id="e_rent_pickup_location_label">${item.category==='Home & Living' ? 'Location' : 'Pickup location'}</label><input id="e_rent_pickup_location" value="${escapeAttr(item.pickupLocation||'')}" placeholder="Where renters should pick this up"></div>
+    <div class="field"><label id="e_rent_pickup_location_label">${item.category==='Home & Living' ? 'Location' : 'Pickup location'}</label><input id="e_rent_pickup_location" value="${escapeAttr(item.pickupLocation||storePickupDefault(DB.businesses.find(b=>b.id===item.businessId)))}" placeholder="Where renters should pick this up"></div>
   </div>
   <div id="e_rentDeliverFields" class="${item.rentalFulfillment==='pickup'||!DELIVERY_ON?'hidden':''}">
     <p class="muted" style="font-size:.78em; margin-bottom:10px;">Renters enter who to deliver to at checkout — you handle the delivery yourself.</p>
@@ -11136,8 +11175,8 @@ function sheetEditItem(){
   </div>` : ''}
   ${!isRental? `
   <div class="field">
-    ${chkRowHTML('e_free_delivery', item.freeDelivery!==false, 'Free delivery for buyer')}
-    ${!DELIVERY_ON ? `<p class="muted" style="font-size:.78em; margin-top:6px;">${PICKUP_ONLY_HELP}</p>` : ''}
+    ${chkRowHTML('e_free_delivery', item.freeDelivery!==false, 'Free delivery for buyer', DELIVERY_ON ? '' : `onchange="togglePickupPlace(this,'e_pickup_place')"`)}
+    ${!DELIVERY_ON ? `<p class="muted" style="font-size:.78em; margin-top:6px;">${PICKUP_ONLY_HELP}</p>${pickupPlaceFieldHTML('e_pickup_place', item, DB.businesses.find(b=>b.id===item.businessId))}` : ''}
   </div>` : ''}
   <div class="field"${DELIVERY_ON?'':' style="display:none;"'}><label>Extra fee (optional)</label><input id="e_extra_fee" type="number" min="0" value="${item.extraDeliveryFee||0}">
     ${isRental
@@ -11207,6 +11246,9 @@ async function submitEditItem(itemId){
   }
   const freeDeliveryEl = document.getElementById('e_free_delivery');
   if(freeDeliveryEl) item.freeDelivery = freeDeliveryEl.checked;
+  if(freeDeliveryEl && !DELIVERY_ON && item.listingType!=='rental'){
+    if(!freeDeliveryEl.checked){ const pl = val('e_pickup_place'); if(!pl){ toast('Enter the pickup location','bad'); return; } item.pickupLocation = pl; }
+  }
   const offersEl = document.getElementById('e_offers');
   if(offersEl && (offersEl.checked || item.offersEnabled)) item.offersEnabled = offersEl.checked;
   item.extraDeliveryFee = Math.max(0, Number(val('e_extra_fee')||0));
@@ -11664,10 +11706,10 @@ function orderDetailBizBody(o){
     <h2>Order #${o.id.slice(-5).toUpperCase()}</h2>
     <p class="muted" style="margin-bottom:8px;">${o.receiverName && o.receiverName!==o.customerName ? `${o.customerName} → ${o.receiverName}` : o.customerName} · ${new Date(o.createdAt).toLocaleString()}</p>
     ${contactHTML(o.customerPhone || o.receiverPhone, 'Customer')}
-    ${o.status==='declined' ? '' : o.deliveryTargetType==='pickup' ? `
+    ${o.status==='declined' ? '' : o.deliveryTargetType==='pickup' && (DELIVERY_ON || o.pickupLocation || orderHasPickupItems(o)) ? `
     <div class="glass card tight" style="margin-bottom:12px;">
-      <p class="muted" style="font-size:.78em; margin-bottom:4px;">📦 Pickup from</p>
-      <p style="font-weight:700;">${o.pickupLocation||'—'}</p>
+      <p class="muted handover-lbl" style="font-size:.78em; margin-bottom:4px;">${lineIcon('box')}<span>Pickup from</span></p>
+      ${orderPickupEditable(o) && o.paymentStatus!=='awaiting_approval' ? orderPickupFieldHTML(o, true) : `<p style="font-weight:700;">${escapeAttr(o.pickupLocation||'—')}</p>`}
     </div>` : o.receiverName ? `
     <div class="glass card tight" style="margin-bottom:12px;">
       <p class="muted" style="font-size:.78em; margin-bottom:4px;">${o.deliveryTargetType==='boat'?'🚤 Boat delivery':'📍 Receiver'}</p>
@@ -18097,7 +18139,7 @@ async function placeStoreOrder(bizId){
     itemsTotal, deliveryFee: buyerPaysFee ? fee : 0, extraDeliveryFee: extraFee, total, zone: zoneRoute ? _selectedZone : null,
     deliveryType: buyerPaysFee ? 'zone' : 'free',
     route, originIsland, destIsland,
-    ...(DELIVERY_ON ? {} : { pickupLocation: cartLines.some(l=>itemPickupOnly(l.it)) ? (biz.address || bizIsland(biz)) : null }),
+    ...(DELIVERY_ON ? {} : { pickupLocation: (()=>{ const pl = cartLines.find(l=>itemPickupOnly(l.it)); return pl ? (pl.it.pickupLocation || storePickupDefault(biz)) : null; })() }),
     // The delivery partner is always paid the zone's flat fee, regardless of
     // whether the buyer was charged for it.
     deliveryPartnerPayout: DELIVERY_ON ? fee : 0, payoutStatus: null,

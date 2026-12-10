@@ -3123,6 +3123,15 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
      look on PC): everything (text, spacing, page width) is drawn at 90%.
      The browser's own zoom and the Settings text size still work on top. */
   @media (min-width:1024px){ html{zoom:.9;} }
+
+  /* Popups in the centre on every screen (2026-12-10, the owner's ask): a
+     rounded card in the middle instead of a sheet from the bottom on phones
+     and tablets. The sign-in / sign-up page keeps its own layout. */
+  .sheet-wrap:not(.auth-wrap){align-items:center; padding:max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));}
+  .sheet-wrap:not(.auth-wrap) .sheet{max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding-bottom:24px; transform:translateY(14px) scale(.97);}
+  .sheet-wrap:not(.auth-wrap) .sheet.glass{border-radius:24px; box-shadow:0 24px 70px rgba(42,31,10,.28);}
+  .sheet-wrap.show:not(.auth-wrap) .sheet{transform:none;}
+  .sheet-wrap:not(.auth-wrap) .sheet .handle{display:none;}
 </style>
 </head>
 <body>

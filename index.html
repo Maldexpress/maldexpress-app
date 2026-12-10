@@ -3171,6 +3171,8 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .bid-bar .bid-step:has(input:focus){border-color:var(--lagoon-500); box-shadow:0 0 0 3px rgba(201,150,46,.2);}
   .bid-bar .bid-go{flex:none; width:auto !important; height:42px; min-height:42px; padding:0 22px !important; margin:0 !important; border-radius:12px !important;}
   .bid-bar + .bid-info{margin:7px 2px 0; font-size:.76em;}
+
+  .stores-types{margin:0 0 14px;}
 </style>
 </head>
 <body>
@@ -13096,25 +13098,33 @@ function renderCustFavourites(){
 // by store. Reached from the drawer's "Browse stores" item.
 function renderCustStoresList(){
   const fol = state.storesFilter==='following' && Object.keys(state.follows||{}).length;
+  // Follows the Buy now / Auctions / Rentals tab (2026-12-10, the owner's ask):
+  // each store shows only its listings of that type; stores without any are left out.
+  const type = state.homeListingType || 'buy_now';
+  const storeTab = type==='auction' ? 'auction' : type==='rental' ? 'rental' : 'buyNow';
+  const ofType = i => (i.listingType||'buy_now')===type && (type!=='auction' || (()=>{ const a = auctionForItem(i.id); return a && a.status==='active' && Date.now() < a.endTime; })());
   const stores = DB.businesses.filter(b=>!isPersonal(b) && (!fol || isFollowing(b.id)))
-    .map(b=>({ biz:b, items: DB.items.filter(i=>i.businessId===b.id && isApprovedItem(i)) }))
-    .filter(s=>s.items.length);
+    .map(b=>({ biz:b, items: DB.items.filter(i=>i.businessId===b.id && isApprovedItem(i) && ofType(i)) }))
+    .filter(s=>s.items.length)
+    .sort((a,b)=>b.items.length - a.items.length);
+  const typeWord = type==='auction' ? 'auctions' : type==='rental' ? 'rentals' : 'Buy now items';
   const nFol = Object.keys(state.follows||{}).length;
   document.getElementById('app').innerHTML = wrapShell('customer','custHome', `
-    ${topbar('Stores', `${stores.length} store${stores.length===1?'':'s'}`)}
+    ${topbar('Stores', `${stores.length} store${stores.length===1?'':'s'} with ${typeWord}`)}
     <div style="padding:4px 0 0;">
+      <div class="tabs biz-types stores-types" role="tablist" aria-label="Listing type">${Object.keys(LISTING_TYPE_META).map(k=>`<button class="tab bt ${k===type?'active on':''}" role="tab" aria-selected="${k===type}" onclick="state.homeListingType='${k}'; state.homeCategory='All'; render()"><span aria-hidden="true">${LISTING_TYPE_META[k].icon}</span><span>${LISTING_TYPE_META[k].label}</span></button>`).join('')}</div>
       ${nFol ? `<div class="chips stores-chips"><button class="chip ${fol?'':'active'}" onclick="state.storesFilter='all'; render()">All stores</button><button class="chip ${fol?'active':''}" onclick="state.storesFilter='following'; render()">Following (${nFol})</button></div>` : ''}
       ${stores.length ? stores.map(s=>`
         <div class="section">
           <div class="section-head">
-            <h2 class="store-head" style="cursor:pointer;" onclick="go('custStore', {browseBizId:'${s.biz.id}'})">${storeLogoHTML(s.biz, 34)}<span>${escapeAttr(s.biz.name)}</span></h2>
-            <span class="store-head-acts">${followBtnHTML(s.biz, 'sm')}<button class="link-btn" onclick="go('custStore', {browseBizId:'${s.biz.id}'})">See all →</button></span>
+            <h2 class="store-head" style="cursor:pointer;" onclick="go('custStore', {browseBizId:'${s.biz.id}', storeTab:'${storeTab}'})">${storeLogoHTML(s.biz, 34)}<span>${escapeAttr(s.biz.name)}</span></h2>
+            <span class="store-head-acts">${followBtnHTML(s.biz, 'sm')}<button class="link-btn" onclick="go('custStore', {browseBizId:'${s.biz.id}', storeTab:'${storeTab}'})">See all ${s.items.length} →</button></span>
           </div>
           <div class="featured-scroll">
             ${s.items.slice(0,8).map(i=>topSellingCardHTML(i)).join('')}
           </div>
         </div>
-      `).join('') : `<div class="empty"><span class="ic">🏪</span>No stores listed yet</div>`}
+      `).join('') : `<div class="empty"><span class="ic">🏪</span>No stores have ${typeWord} right now</div>`}
     </div>
   `);
   ensureCountdownTimer();
@@ -15406,7 +15416,7 @@ if(DESK_MQ){ const onDeskChange = ()=>{ try{ render(); }catch(e){} }; DESK_MQ.ad
 function deskCartCount(){ return (sb && !state.authed) ? 0 : Object.values(state.cart||{}).reduce((a,b)=>a+b,0); }
 function deskSearch(v){ if(state.screen!=='custHome'){ state.screen='custHome'; } updateHomeSearch(v); }
 function deskPickCategory(c){ state.homeCategory = c; state.homeSubcat = ''; if(c==='All') state.deskCatExpanded = null; if(!isDesktop()) state.deskCatsOpen = false; if(state.screen!=='custHome') state.screen='custHome'; render(); const g=document.getElementById('deskGrid'); if(g && c!=='All') g.scrollIntoView({behavior:'smooth', block:'start'}); }
-function deskListing(t){ state.screen='custHome'; setHomeListingType(t); }
+function deskListing(t){ if(state.screen!=='custStores') state.screen='custHome'; setHomeListingType(t); }   // on All stores it stays there and shows stores with that type
 function deskScrollTo(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
 function siteHeaderHTML(active){
   const notifs = customerNotifications();
@@ -15456,7 +15466,7 @@ function siteHeaderHTML(active){
       ${Object.keys(LISTING_TYPE_META).map(k=>`<button class="sc-link type ${state.homeListingType===k && active==='custHome'?'on':''}" aria-pressed="${state.homeListingType===k && active==='custHome'}" onclick="deskListing('${k}')">${LISTING_TYPE_META[k].label}</button>`).join('')}
       <span class="sc-sep"></span>
       ${navCats.map(c=>`<button class="sc-link ${state.homeCategory===c && active==='custHome'?'on':''}" aria-pressed="${state.homeCategory===c && active==='custHome'}" onclick="deskPickCategory('${escapeAttr(c)}')">${c}</button>`).join('')}
-      <button class="sc-link sc-stores" onclick="go('custStores')">All stores</button>
+      <button class="sc-link sc-stores ${state.screen==='custStores'?'on':''}" aria-pressed="${state.screen==='custStores'}" onclick="go('custStores')">All stores</button>
     </div>
     </nav>
   </header>

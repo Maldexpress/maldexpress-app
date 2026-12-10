@@ -13370,10 +13370,23 @@ function subcatsFor(cat){
   if(out.length && rest) out.push({ name:SUBCAT_REST, n:rest });
   return { total:items.length, subs:out };
 }
+// Categories, best sellers first (2026-12-10, the owner's ask), for the
+// listing type on screen (Buy now / Auctions / Rentals): units sold through
+// the app (DB.sales, see unitsSold()), then how many items of that type are
+// listed, then A–Z. Rentals don't count as sales, so they go by how many are
+// listed. Other always stays last.
+function catsBySales(type){
+  type = type || state.homeListingType || 'buy_now';
+  const sold = {}, listed = {};
+  DB.items.forEach(i=>{ if((i.listingType||'buy_now')!==type) return; const c = i.category||'General';
+    sold[c] = (sold[c]||0) + unitsSold(i.id); if(isApprovedItem(i)) listed[c] = (listed[c]||0) + 1; });
+  return MARKETPLACE_CATEGORIES.filter(c=>c!=='Other')
+    .sort((a,b)=>(sold[b]||0)-(sold[a]||0) || (listed[b]||0)-(listed[a]||0) || a.localeCompare(b));
+}
 let _csScroll = 0;
 function deskCatSideHTML(){
   if(!state.deskCatsOpen) return '';
-  const cats = MARKETPLACE_CATEGORIES.filter(c=>c!=='Other').concat(MARKETPLACE_CATEGORIES.includes('Other') ? ['Other'] : []);
+  const cats = catsBySales().concat(MARKETPLACE_CATEGORIES.includes('Other') ? ['Other'] : []);   // best sellers first
   const t = escapeAttr; const exp = state.deskCatExpanded;
   setTimeout(()=>{ const el = document.getElementById('catSide'); if(el) el.scrollTop = _csScroll; }, 0);
   return `<aside class="cat-side ${_sideAnim.cs==='in'?'enter':''}" id="catSide" aria-label="Categories" onscroll="_csScroll=this.scrollTop">
@@ -14221,7 +14234,7 @@ function fitCatDrop(){
 window.addEventListener('resize', fitCatDrop);
 function pickCatDrop(c){ state.catDropOpen = false; setHomeCategory(c); }
 function catDropHTML(){
-  const cats = ['All', ...viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 17), ...MARKETPLACE_CATEGORIES.filter(c=>c==='Other')];   // new order each Home visit; Other stays last
+  const cats = ['All', ...catsBySales(), ...MARKETPLACE_CATEGORIES.filter(c=>c==='Other')];   // best sellers first; Other stays last
   return `<div class="cat-drop" role="listbox" aria-label="Categories" onclick="event.stopPropagation()">
     ${cats.map(c=>`<button role="option" aria-selected="${state.homeCategory===c}" class="cat-drop-opt ${state.homeCategory===c?'on':''}" onclick="pickCatDrop('${escapeAttr(c)}')"><span aria-hidden="true">${categoryIcon(c)}</span>${c==='All'?'All categories':escapeAttr(c)}</button>`).join('')}
   </div>`;
@@ -14503,7 +14516,7 @@ function setHomeCategory(cat){ state.homeCategory = cat; state.homeSubcat = ''; 
 // menu in the header) instead of always taking the top of the home page.
 function pickCategoryFromSheet(c){ state.sheet = null; state.sheetData = null; state.homeCategory = c; state.homeSubcat = ''; if(state.screen!=='custHome') state.screen = 'custHome'; render(); document.body.scrollTop = 0; document.documentElement.scrollTop = 0; }
 function categoryGridHTML(){
-  const cats = ['All', ...viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 17), ...MARKETPLACE_CATEGORIES.filter(c=>c==='Other')];   // new order each Home visit; Other stays last
+  const cats = ['All', ...catsBySales(), ...MARKETPLACE_CATEGORIES.filter(c=>c==='Other')];   // best sellers first; Other stays last
   return `<div class="cat-grid">${cats.map(c=>`
     <button class="cat-pill ${state.homeCategory===c?'active':''}" onclick="pickCategoryFromSheet('${escapeAttr(c)}')">
       <span class="cat-circle">${categoryIcon(c)}</span>
@@ -15295,7 +15308,7 @@ function siteHeaderHTML(active){
   const notifs = customerNotifications();
   const hasUnread = notifs.some(n=>!state.notifSeenIds[n.id]);
   const cartN = deskCartCount();
-  const navCats = viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 19).slice(0, 8);
+  const navCats = catsBySales().slice(0, 8);   // best sellers first
   return `
   <header class="site-head">
     <div class="site-util"><div class="site-wrap">
@@ -15411,7 +15424,7 @@ function renderDeskHome(){
   const featNow = viewShuffle(featuredItemsNow(state.homeListingType||'buy_now'), 7);
   const featShow = featNow.length;   // all sponsored items: 4 on screen, slide for more
   const picks = featNow.length ? featNow.slice(0, featShow) : viewShuffle(allOfType.filter(i=>isApprovedItem(i)).filter(i=>saleOff(i)>0), 3).concat(viewShuffle(allOfType.filter(i=>isApprovedItem(i) && !(saleOff(i)>0)), 5)).slice(0, 6);
-  const tiles = viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 13).slice(0, 14);
+  const tiles = catsBySales().slice(0, 14);   // best sellers first
   const typeLabel = (LISTING_TYPE_META[state.homeListingType]||LISTING_TYPE_META.buy_now).label;
   document.getElementById('app').innerHTML = wrapShell('customer','custHome', `
     <div class="desk-home">

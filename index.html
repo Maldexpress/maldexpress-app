@@ -1079,7 +1079,7 @@
   .feat-panel .feat-grid .top-card .img-wrap{border-radius:14px; box-shadow:0 0 0 1.5px #F3C94F, 0 4px 12px rgba(160,110,10,.15);}
   .feat-panel .feat-grid .top-card .img-wrap > div:first-child{font-size:1.6em;}
   .feat-panel .feat-grid .top-card .info{padding:5px 1px 0;}
-  .feat-panel .feat-grid .top-card h3{font-size:.74em;}
+  .feat-panel .feat-grid .top-card h3{font-size:max(10px, .84em); font-weight:600; line-height:1.25; margin:0 0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .feat-panel .feat-grid .top-card .price{font-size:.78em; white-space:nowrap;}
   .feat-panel .feat-grid .top-card .info .muted, .feat-panel .feat-grid .top-card .info small{font-size:.66em;}
   .feat-panel .feat-grid .feat-badge{display:none;}
@@ -13312,6 +13312,49 @@ document.addEventListener('error', e=>{
 // PC shows the whole app at 90% (html zoom, 2026-12-10), so the page's own
 // width in CSS pixels is the screen width divided by that zoom.
 function pageZoom(){ const z = parseFloat(getComputedStyle(document.documentElement).zoom); return z > 0 ? z : 1; }
+// Mouse wheel on sideways rows (the owner's ask, 2026-12-10): on PC, rolling
+// the wheel while the mouse is over a side-scrolling row (Sponsored, Bestsellers,
+// For you, store rows, the gallery...) moves the row sideways instead of the page.
+// At either end of the row the page scrolls as usual. Snapping is off while the
+// wheel moves it and comes back ~220 ms after it stops.
+function wheelRowFor(t){
+  for(let el = t; el && el !== document.body; el = el.parentElement){
+    if(el.scrollWidth <= el.clientWidth + 1) continue;
+    const ox = getComputedStyle(el).overflowX;
+    if(ox !== 'auto' && ox !== 'scroll') continue;
+    if(el.scrollHeight > el.clientHeight + 1){ const oy = getComputedStyle(el).overflowY; if(oy === 'auto' || oy === 'scroll') return null; }
+    return el;
+  }
+  return null;
+}
+function wheelRowStep(el){
+  const max = el.scrollWidth - el.clientWidth;
+  el._wxTarget = Math.max(0, Math.min(max, el._wxTarget));
+  const d = el._wxTarget - el.scrollLeft;
+  if(Math.abs(d) < 2 || REDUCED_MOTION || el._wxLast === el.scrollLeft){ el.scrollLeft = el._wxTarget; el._wxRaf = 0; el._wxLast = null; wheelRowDone(el); return; }
+  el._wxLast = el.scrollLeft;
+  el.scrollLeft += d * .28;
+  el._wxRaf = requestAnimationFrame(()=>wheelRowStep(el));
+}
+function wheelRowDone(el){
+  clearTimeout(el._wxEnd);
+  el._wxEnd = setTimeout(()=>{ if(el._wxRaf) return; el.style.scrollSnapType = el._wxSnap || ''; el._wxSnap = null; el._wxTarget = null; }, 220);
+}
+document.addEventListener('wheel', e=>{
+  if(e.ctrlKey || e.shiftKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  if(!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const el = wheelRowFor(e.target); if(!el) return;
+  const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? el.clientWidth : 1;
+  const dy = e.deltaY * unit, max = el.scrollWidth - el.clientWidth;
+  const from = el._wxTarget != null ? el._wxTarget : el.scrollLeft;
+  if((dy < 0 && from <= 0) || (dy > 0 && from >= max - 1)) return;   // at the end: let the page scroll
+  e.preventDefault();
+  if(el.id && typeof _featLoop !== 'undefined' && _featLoop.st && _featLoop.st[el.id]) _featLoop.st[el.id].auto = false;
+  if(el._wxSnap == null){ el._wxSnap = el.style.scrollSnapType; el.style.scrollSnapType = 'none'; }
+  el._wxTarget = from + dy;
+  clearTimeout(el._wxEnd);
+  if(!el._wxRaf) el._wxRaf = requestAnimationFrame(()=>wheelRowStep(el));
+}, { passive:false });
 function setPageWidthVar(){ document.documentElement.style.setProperty('--vw', (document.documentElement.clientWidth / pageZoom()) + 'px'); }
 window.addEventListener('resize', setPageWidthVar); setPageWidthVar();
 // ===== PC right panel: Cart / Saved / Orders / Account (2026-12-01) =====
@@ -14691,7 +14734,7 @@ function featFewHTML(featured){
   </div>`;
 }
 function featuredCardHTML(item){
-  return topSellingCardHTML(item, false);
+  return topSellingCardHTML(item, true);   // small Sponsored cards show the name too, in small type (the owner's ask, 2026-12-10)
 }
 // Home's Featured carousel and Categories strip both reset to scrollLeft:0
 // on every re-render (renderCustHome() fully rebuilds the DOM, which fully

@@ -3226,6 +3226,14 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
 .feat-grid .top-card .sale-cd{position:absolute; top:40px; right:6px; z-index:3; margin:0 !important; font-size:max(9px, .62em); padding:2px 6px 2px 4px; gap:3px; white-space:nowrap; background:rgba(255,255,255,.94); box-shadow:0 2px 6px rgba(60,40,0,.14); pointer-events:none;}
 .feat-grid .top-card .info{padding-bottom:6px !important;}
 .feat-grid .top-card .sale-cd svg.li{width:9px; height:9px;}
+/* Unread notifications stand out (2026-12-10) */
+.notif-dropdown .nd-head{gap:8px;}
+.notif-dropdown .nd-head h2{margin-right:auto;}
+.nd-readall{border:0; background:none; color:var(--lagoon-700); font:inherit; font-size:.8em; font-weight:700; padding:6px 2px; cursor:pointer; white-space:nowrap;}
+.notif-dropdown .notif-row.fresh{background:linear-gradient(90deg, rgba(227,181,82,.24), rgba(227,181,82,.1)); box-shadow:inset 4px 0 0 #C9962E; border-radius:12px; margin:2px 0;}
+.notif-dropdown .notif-row.fresh .notif-txt{font-weight:700; color:var(--ink-900);}
+.notif-dropdown .notif-row.fresh .notif-ic{background:#fff;}
+.notif-dropdown .notif-row.fresh + .notif-row.fresh{border-top-color:transparent;}
 </style>
 </head>
 <body>
@@ -14136,9 +14144,35 @@ function customerNotifications(){
 // Closed section from the next open onward, rather than staying flagged
 // forever (there's no real read/unread column on the order itself; this is
 // purely dropdown-session UI state, same as notifOpen itself).
+// Read / unread (2026-12-10, the owner's ask: unread ones must stand out): a
+// notification stays unread (highlighted) until it's tapped or "Mark all as
+// read" is pressed. The key includes the text, so an order's new status is a
+// new notification. Remembered per person on this device (mx_notif_seen_<uid>,
+// a convenience only: nothing else depends on it).
+function notifKey(n){ return n.id+'|'+n.text; }
+let _notifSeenFor = null;
+function notifSeenMap(){
+  const who = state.customerId || 'guest';
+  if(_notifSeenFor !== who){
+    _notifSeenFor = who; state.notifSeenIds = {};
+    try { (JSON.parse(localStorage.getItem('mx_notif_seen_'+who)||'[]')||[]).forEach(k=>{ state.notifSeenIds[k] = true; }); } catch(e){}
+  }
+  return state.notifSeenIds;
+}
+function notifIsSeen(n){ return !!notifSeenMap()[notifKey(n)]; }
+function markNotifsSeen(list){
+  const m = notifSeenMap(); list.forEach(n=>{ m[notifKey(n)] = true; });
+  try { localStorage.setItem('mx_notif_seen_'+(state.customerId||'guest'), JSON.stringify(Object.keys(m).slice(-400))); } catch(e){}
+}
+function markAllNotifsRead(){ markNotifsSeen(customerNotifications()); render(); }
+function tapNotif(i){
+  const n = (_notifShown||[])[i]; if(!n) return;
+  markNotifsSeen([n]);
+  openNotif(n.id, n.itemId);
+}
+let _notifShown = [];
 function closeNotifDropdown(){
   if(!state.notifOpen) return;
-  customerNotifications().forEach(n=>{ state.notifSeenIds[n.id] = true; });
   state.notifOpen = false;
 }
 function toggleNotifDropdown(){
@@ -14149,8 +14183,9 @@ function toggleNotifDropdown(){
 function toggleNotifClosedSection(){ state.notifClosedOpen = !state.notifClosedOpen; render(); }
 function openNotif(orderId, itemId){ closeNotifDropdown(); const m2 = /^auc2_(.+)_\d+$/.exec(orderId); if(m2){ openSheet('secondChance', m2[1]); return; } if(itemId && DB.items.some(i=>i.id===itemId)) openItemDetail(itemId); else go('custOrders'); }
 function notifRowHTML(n, fresh){
+  const i = _notifShown.push(n) - 1;
   return `
-  <div class="notif-row${fresh?' fresh':''}" role="button" tabindex="0" onclick="openNotif('${n.id}'${n.itemId ? `, '${n.itemId}'` : ''})" onkeydown="if(event.key==='Enter')this.click()">
+  <div class="notif-row${fresh?' fresh':''}" role="button" tabindex="0" aria-label="${fresh?'Unread: ':''}${escapeAttr(String(n.text).replace(/<[^>]*>/g,''))}" onclick="tapNotif(${i})" onkeydown="if(event.key==='Enter')this.click()">
     <span class="notif-ic">${n.icon}</span>
     <span class="notif-txt">${n.tag ? `<span class="nd-tag t-${n.kind}">${n.tag}</span>` : ''}${n.text}</span>
     <span class="nd-chev" aria-hidden="true">›</span>
@@ -14159,11 +14194,12 @@ function notifRowHTML(n, fresh){
 // Notifications (redesigned 2026-12-05, the owner's ask: "make it look better"):
 // a solid ivory card, new ones first with a gold dot, older ones under Earlier.
 function notifDropdownHTML(notifs){
-  const unread = notifs.filter(n=>!state.notifSeenIds[n.id]);
-  const read = notifs.filter(n=>state.notifSeenIds[n.id]);
+  _notifShown = [];
+  const unread = notifs.filter(n=>!notifIsSeen(n));
+  const read = notifs.filter(n=>notifIsSeen(n));
   return `
   <div class="notif-dropdown" role="dialog" aria-label="Notifications" onclick="event.stopPropagation()">
-    <div class="nd-head"><h2>Notifications</h2>${unread.length ? `<span class="nd-new">${unread.length} new</span>` : ''}</div>
+    <div class="nd-head"><h2>Notifications</h2>${unread.length ? `<span class="nd-new">${unread.length} new</span><button class="nd-readall" onclick="event.stopPropagation(); markAllNotifsRead()">Mark all as read</button>` : ''}</div>
     <div class="nd-body">
       ${unread.length ? unread.map(n=>notifRowHTML(n, true)).join('') : `
         <div class="nd-empty"><span class="nd-empty-ic">${ICON_BELL}</span><div><strong>You're all caught up</strong><span>Order updates, answers and price drops show up here.</span></div></div>`}
@@ -14223,7 +14259,7 @@ const HERO_SCENE_SVG = `<div class="hero-scene" aria-hidden="true"><svg viewBox=
 const BRAND_MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="17" width="56" height="4" rx="2" fill="#FBE3A0"/><path d="M24 20H37L32 38V40A9 9 0 0 1 14 40V38Z" fill="#E3B552"/><path d="M37 20H50V40A9 9 0 0 1 32 40V38Z" fill="#FFF4D8"/><path d="M50 20H63L68 38V40A9 9 0 0 1 50 40Z" fill="#E3B552"/><path d="M63 20H76L86 38V40A9 9 0 0 1 68 40V38Z" fill="#FFF4D8"/><path d="M14 38.2H86" stroke="#1C1406" stroke-opacity=".18" stroke-width="1.4"/><path d="M24 80V52H76V80H69V64a8 8 0 0 0-16 0V80H47V64a8 8 0 0 0-16 0V80Z" fill="#E8BC5A"/><path d="M20 86q7.5-4 15 0t15 0t15 0t15 0" fill="none" stroke="#F7DC94" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>`;
 function homeHeaderHTML(){
   const notifs = customerNotifications();
-  const hasUnread = notifs.some(n=>!state.notifSeenIds[n.id]);
+  const hasUnread = notifs.some(n=>!notifIsSeen(n));
   return `
   <div class="topbar home-header">
     <div class="brand">
@@ -14579,7 +14615,7 @@ function ensureHeroSlideTimer(){
 // pictures in a rounded banner under it instead of a tall header with the name.
 function phHeaderHTML(){
   const notifs = customerNotifications();
-  const hasUnread = notifs.some(n=>!state.notifSeenIds[n.id]);
+  const hasUnread = notifs.some(n=>!notifIsSeen(n));
   return `<header class="ph-head${pageScrollY() > 4 ? ' scrolled' : ''}" id="phHead">
     <div class="ph-row">
       <button class="ph-logo brand-mark" aria-label="Maarukeytu.app home" onclick="goHomeFromLogo()">${BRAND_MARK_SVG}</button>
@@ -15582,7 +15618,7 @@ function deskListing(t){ if(state.screen!=='custStores') state.screen='custHome'
 function deskScrollTo(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
 function siteHeaderHTML(active){
   const notifs = customerNotifications();
-  const hasUnread = notifs.some(n=>!state.notifSeenIds[n.id]);
+  const hasUnread = notifs.some(n=>!notifIsSeen(n));
   const cartN = deskCartCount();
   const navCats = catsBySales().slice(0, 8);   // best sellers first
   return `

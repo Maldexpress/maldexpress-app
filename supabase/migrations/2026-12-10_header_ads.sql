@@ -14,7 +14,7 @@ alter table public.platform_settings
   add column if not exists header_ad_days int not null default 5,
   add column if not exists header_ad_seconds int not null default 10,
   add column if not exists header_ad_every_min int not null default 30,
-  add column if not exists header_ad_slots int not null default 10;
+  add column if not exists header_ad_slots int not null default 100;
 
 create table if not exists public.header_ads (
   id text primary key,
@@ -78,7 +78,7 @@ begin
     raise exception 'ad_bad_link' using errcode = 'P0001';
   end if;
   if public.is_admin() and NEW.status = 'approved' then
-    if header_ad_slots_used() >= coalesce(s.header_ad_slots,10) then raise exception 'ads_full' using errcode = 'P0001'; end if;
+    if header_ad_slots_used() >= coalesce(s.header_ad_slots,100) then raise exception 'ads_full' using errcode = 'P0001'; end if;
     NEW.source := 'admin'; NEW.amount := 0; NEW.slip_url := null;
     NEW.owner_id := coalesce(NEW.owner_id, public.app_uid());
     NEW.starts_at := now(); NEW.ends_at := now() + make_interval(days => NEW.days);
@@ -107,7 +107,7 @@ begin
   select * into r from header_ads where id = p_id and status = 'pending' for update;
   if not found then return; end if;
   select * into s from platform_settings where id = 1;
-  if header_ad_slots_used() >= coalesce(s.header_ad_slots,10) then raise exception 'ads_full' using errcode = 'P0001'; end if;
+  if header_ad_slots_used() >= coalesce(s.header_ad_slots,100) then raise exception 'ads_full' using errcode = 'P0001'; end if;
   -- The slip isn't needed once the payment is checked, and live ads are public.
   return query update header_ads set status = 'approved', slip_url = null, resolved_at = now(), resolved_by = public.app_uid(),
     starts_at = now(), ends_at = now() + make_interval(days => r.days)

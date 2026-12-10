@@ -3118,6 +3118,11 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .had-admin-img{position:relative; aspect-ratio:2 / 1; border-radius:14px; overflow:hidden; background:#2A1F0A;}
   .had-admin-img img, .had-admin-img video{width:100%; height:100%; object-fit:cover; display:block;}
   .had-admin-title{position:absolute; left:10px; right:10px; bottom:8px; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.6);}
+
+  /* PC at 90% (2026-12-10, the owner's ask: the 90% browser zoom is the default
+     look on PC): everything (text, spacing, page width) is drawn at 90%.
+     The browser's own zoom and the Settings text size still work on top. */
+  @media (min-width:1024px){ html{zoom:.9;} }
 </style>
 </head>
 <body>
@@ -6302,7 +6307,7 @@ function toast(msg, kind='good'){
   if(wrap){
     if(checkoutBar){
       const rect = checkoutBar.getBoundingClientRect();
-      wrap.style.bottom = Math.round(window.innerHeight - rect.top + 10) + 'px';
+      wrap.style.bottom = Math.round((window.innerHeight - rect.top) / pageZoom() + 10) + 'px';
     } else {
       wrap.style.bottom = '';
     }
@@ -6488,7 +6493,7 @@ const _shownImgs = new Set();   // photo URLs already on screen once (they don't
 function syncSelBarTop(){
   const tb = document.querySelector('#app .topbar'); if(!tb) return;
   const pos = getComputedStyle(tb).position;
-  const h = (pos==='sticky' || pos==='fixed') ? Math.round(tb.getBoundingClientRect().height) : 0;
+  const h = (pos==='sticky' || pos==='fixed') ? Math.round(tb.getBoundingClientRect().height / pageZoom()) : 0;   // screen px → CSS px (PC is zoomed)
   document.documentElement.style.setProperty('--tb-h', (h + 8) + 'px');
 }
 window.addEventListener('resize', ()=>syncSelBarTop());
@@ -7372,10 +7377,10 @@ async function graduateApprovedCategory(req){
 // be featured: paid by the store (featured_requests, approved by the admin)
 // or picked by the admin. Featured spots are limited (DB.settings); the
 // featured list is reshuffled every hour.
-const DEFAULT_SETTINGS = { swipeEnabled:false, featuredSlots:12, featuredPrice:50, featuredDays:3, bankAccountName:'', bankAccountNumber:'', adEnabled:false, adMediaUrl:'', adMediaType:'image', adLink:'', adSeconds:10, adSkipAfter:5, heroImageUrl:'', siteImages:{}, headerAdPrice:50, headerAdDays:5, headerAdSeconds:10, headerAdEveryMin:30, headerAdSlots:10 };
+const DEFAULT_SETTINGS = { swipeEnabled:false, featuredSlots:12, featuredPrice:50, featuredDays:3, bankAccountName:'', bankAccountNumber:'', adEnabled:false, adMediaUrl:'', adMediaType:'image', adLink:'', adSeconds:10, adSkipAfter:5, heroImageUrl:'', siteImages:{}, headerAdPrice:50, headerAdDays:5, headerAdSeconds:10, headerAdEveryMin:30, headerAdSlots:100 };
 if(!DB.settings) DB.settings = { ...DEFAULT_SETTINGS };
 if(!DB.featuredRequests) DB.featuredRequests = [];
-function settingsFromRow(r){ return { swipeEnabled:!!r.swipe_enabled, featuredSlots:r.featured_slots||12, featuredPrice:Number(r.featured_price!=null?r.featured_price:50), featuredDays:r.featured_days||3, bankAccountName:r.bank_account_name||'', bankAccountNumber:r.bank_account_number||'', adEnabled:!!r.ad_enabled, adMediaUrl:r.ad_media_url||'', adMediaType:r.ad_media_type==='video'?'video':'image', adLink:r.ad_link||'', adSeconds:r.ad_seconds||10, adSkipAfter:r.ad_skip_after!=null?r.ad_skip_after:5, heroImageUrl:r.hero_image_url||'', siteImages:(r.site_images && typeof r.site_images==='object') ? r.site_images : {}, headerAdPrice:Number(r.header_ad_price!=null?r.header_ad_price:50), headerAdDays:r.header_ad_days||5, headerAdSeconds:r.header_ad_seconds||10, headerAdEveryMin:r.header_ad_every_min||30, headerAdSlots:r.header_ad_slots!=null?r.header_ad_slots:10 }; }
+function settingsFromRow(r){ return { swipeEnabled:!!r.swipe_enabled, featuredSlots:r.featured_slots||12, featuredPrice:Number(r.featured_price!=null?r.featured_price:50), featuredDays:r.featured_days||3, bankAccountName:r.bank_account_name||'', bankAccountNumber:r.bank_account_number||'', adEnabled:!!r.ad_enabled, adMediaUrl:r.ad_media_url||'', adMediaType:r.ad_media_type==='video'?'video':'image', adLink:r.ad_link||'', adSeconds:r.ad_seconds||10, adSkipAfter:r.ad_skip_after!=null?r.ad_skip_after:5, heroImageUrl:r.hero_image_url||'', siteImages:(r.site_images && typeof r.site_images==='object') ? r.site_images : {}, headerAdPrice:Number(r.header_ad_price!=null?r.header_ad_price:50), headerAdDays:r.header_ad_days||5, headerAdSeconds:r.header_ad_seconds||10, headerAdEveryMin:r.header_ad_every_min||30, headerAdSlots:r.header_ad_slots!=null?r.header_ad_slots:100 }; }
 function featReqFromRow(r){ return { id:r.id, itemId:r.item_id, businessId:r.business_id, amount:Number(r.amount), days:r.days, paymentMethod:r.payment_method, status:r.status, slipUrl:r.slip_url||null, note:r.note||'', createdAt:new Date(r.created_at).getTime(), resolvedAt:r.resolved_at?new Date(r.resolved_at).getTime():null, startsAt:r.starts_at?new Date(r.starts_at).getTime():null, endsAt:r.ends_at?new Date(r.ends_at).getTime():null }; }
 function isApprovedItem(i){ return (i.approvalStatus||'approved')==='approved' && !i.paused && !i.heldAt; }   // listed: approved, not paused, not on hold
 // Personal sellers (businesses.kind 'personal'): someone selling things they
@@ -8234,7 +8239,7 @@ function drawerHTML(role){
     items = `
       <button class="drawer-item" onclick="go('bizHome')"><span class="ic">🏠</span> Dashboard</button>
       <button class="drawer-item" onclick="go('bizItems')"><span class="ic">📦</span> My items</button>
-      ${isPersonal(currentBiz()) ? '' : `<button class="drawer-item" onclick="go('bizStorefront')"><span class="ic">🎨</span> Store page</button>`}
+      ${isPersonal(currentBiz()) ? '' : `<button class="drawer-item" onclick="toggleDrawer(false); sfViewAsCustomer()"><span class="ic">🎨</span> Store page</button>`}
       <button class="drawer-item" onclick="toggleDrawer(false); openSheet('sellerComments')"><span class="ic">💬</span> Questions and offers${(()=>{ const n = currentBiz() ? sellerOpenComments(currentBiz().id).length : 0; return n ? ` <span class="sup-badge">${n}</span>` : ''; })()}</button>
       <button class="drawer-item" onclick="go('bizOrders')"><span class="ic">🧾</span> Orders & payments</button>
       <button class="drawer-item" onclick="go('bizPayouts')"><span class="ic">💸</span> Payouts</button>
@@ -9565,7 +9570,7 @@ function renderBizHome(biz,t){
       ${trialBanner}
       <div class="biz-quick">
         <button class="bq" onclick="openShare('store','${biz.id}')"><span class="bq-ic" aria-hidden="true">${ICON_SHARE}</span><span class="bq-t"><strong>${isPersonal(biz) ? 'Share your items' : 'Share your store'}</strong><small>WhatsApp, Viber, Instagram…</small></span></button>
-        ${isPersonal(biz) ? `<button class="bq" onclick="startAddItem()"><span class="bq-ic" aria-hidden="true">🏷️</span><span class="bq-t"><strong>Sell another item</strong><small>Photos, price and condition</small></span></button>` : `<button class="bq" onclick="go('bizStorefront')"><span class="bq-ic" aria-hidden="true">🎨</span><span class="bq-t"><strong>Store page</strong><small>${storefrontOf(biz).length || sfSlidesOf(biz).length ? `${sfSlidesOf(biz).length} slide${sfSlidesOf(biz).length===1?'':'s'} · ${storefrontOf(biz).length} section${storefrontOf(biz).length===1?'':'s'}` : 'Slides, banners and rows'}</small></span></button>`}
+        ${isPersonal(biz) ? `<button class="bq" onclick="startAddItem()"><span class="bq-ic" aria-hidden="true">🏷️</span><span class="bq-t"><strong>Sell another item</strong><small>Photos, price and condition</small></span></button>` : `<button class="bq" onclick="sfViewAsCustomer()"><span class="bq-ic" aria-hidden="true">🎨</span><span class="bq-t"><strong>Store page</strong><small>${storefrontOf(biz).length || sfSlidesOf(biz).length ? `${sfSlidesOf(biz).length} slide${sfSlidesOf(biz).length===1?'':'s'} · ${storefrontOf(biz).length} section${storefrontOf(biz).length===1?'':'s'}` : 'Slides, banners and rows'}</small></span></button>`}
       </div>
       <div class="biz-quick one">${headerAdCardHTML(biz)}</div>
       ${isPersonal(biz) && personalListingBlocked(biz) ? `<div style="margin-top:12px;">${auctionFeeNoticeHTML(biz)}</div>` : ''}
@@ -13221,7 +13226,10 @@ document.addEventListener('error', e=>{
   const w = img.closest('.img-wrap, .ip-photo'); if(w) w.classList.remove('img-loading');
   img.replaceWith(wrap.firstElementChild);
 }, true);
-function setPageWidthVar(){ document.documentElement.style.setProperty('--vw', document.documentElement.clientWidth + 'px'); }
+// PC shows the whole app at 90% (html zoom, 2026-12-10), so the page's own
+// width in CSS pixels is the screen width divided by that zoom.
+function pageZoom(){ const z = parseFloat(getComputedStyle(document.documentElement).zoom); return z > 0 ? z : 1; }
+function setPageWidthVar(){ document.documentElement.style.setProperty('--vw', (document.documentElement.clientWidth / pageZoom()) + 'px'); }
 window.addEventListener('resize', setPageWidthVar); setPageWidthVar();
 // ===== PC right panel: Cart / Saved / Orders / Account (2026-12-01) =====
 // On the PC shopping site these open in a glass panel docked on the right
@@ -15559,7 +15567,7 @@ function renderCustStore(){
   const rentalItems = items.filter(i=>i.listingType==='rental');
   if(!state.storeTab) state.storeTab = 'buyNow';
   const canEdit = sfCanEdit(biz), editing = canEdit && state.sfLive === biz.id;
-  if(editing){ state.storeTab = 'buyNow'; if(state.activeBizId !== biz.id) state.activeBizId = biz.id; }
+  if(editing && state.activeBizId !== biz.id) state.activeBizId = biz.id;   // tabs stay free while editing; sections are on Buy now
   const activeItems = state.storeTab==='buyNow' ? buyNowItems : state.storeTab==='auction' ? auctionItems : rentalItems;
   const categoriesForTab = storeCategoriesForItems(activeItems);
   const catFilter = categoriesForTab.includes(state.storeCategoryFilter) ? state.storeCategoryFilter : 'All';
@@ -15591,6 +15599,7 @@ function renderCustStore(){
       ${!editing && followBtnHTML(biz) ? `<div class="store-follow-row"><span class="muted">${followerCount(biz.id) ? `${likeCountText(followerCount(biz.id))} follower${followerCount(biz.id)===1?'':'s'}` : 'Follow to see their new items first'}</span>${followBtnHTML(biz, '', true)}</div>` : ''}
       <div class="tabs biz-types" role="tablist" aria-label="Listing type">${[['buyNow','Buy now','bag',buyNowItems],['auction','Auction','gavel',auctionItems],['rental','Rental','repeat',rentalItems]].map(([k,l,ic,list])=>{ const on = state.storeTab===k;
         return `<button class="tab bt ${on?'active on':''}" role="tab" aria-selected="${on}" onclick="setStoreTab('${k}')">${lineIcon(ic)}<span>${l}</span><b>${list.length}</b></button>`; }).join('')}</div>
+      ${editing && state.storeTab!=='buyNow' ? `<div class="card notice-info" style="margin:10px 0;"><p style="font-size:.88em;">Page sections (rows, grids, banners) show on the <strong>Buy now</strong> tab. Here customers see your ${state.storeTab==='auction'?'auctions':'rentals'} as listed.</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="setStoreTab('buyNow')">Edit Buy now sections</button></div>` : ''}
       ${sfBody ? sfBody + `<div class="section-head" id="storeAll" style="margin-top:8px;"><h2>All items</h2></div>` : '<div id="storeAll"></div>'}
       ${storeCategoryChipsHTML(categoriesForTab, catFilter, activeItems)}
       <div class="${catFilter!=='All'?'store-grid-expanded':''}">
@@ -15627,7 +15636,8 @@ function flyToCart(fromEl){
   const btn = cartTarget(); if(!btn) return;
   const bump = () => { const t = cartTarget(); if(!t) return; t.classList.remove('cart-bump'); void t.offsetWidth; t.classList.add('cart-bump'); };
   if(matchMedia('(prefers-reduced-motion: reduce)').matches || !fromEl || !fromEl.animate){ bump(); return; }
-  const a = fromEl.getBoundingClientRect(), b = btn.getBoundingClientRect();
+  const z = pageZoom(), zr = r=>({ left:r.left/z, top:r.top/z, width:r.width/z, height:r.height/z });   // screen px → CSS px (PC is zoomed)
+  const a = zr(fromEl.getBoundingClientRect()), b = zr(btn.getBoundingClientRect());
   if(!a.width){ bump(); return; }
   const ghost = document.createElement('div');
   ghost.className = 'fly-cart';
@@ -15891,7 +15901,7 @@ async function sfSlideRemove(id){
 }
 
 // --- Owner side ---
-function openStorefrontEditor(){ toggleDrawer(false); go('bizStorefront'); }
+function openStorefrontEditor(){ toggleDrawer(false); sfViewAsCustomer(); }   // every edit is made on the store page itself (2026-12-10)
 async function saveStorefront(biz, sections, slides){
   const before = biz.storefront;
   biz.storefront = { sections: sections || storefrontOf(biz), slides: slides || sfSlidesOf(biz) };
@@ -15924,9 +15934,7 @@ function renderBizStorefront(biz){
     ${topbar('Store page', 'Arrange what customers see in your store')}
     <div style="padding:4px 0 0;">
       <div class="row" style="gap:8px; margin-bottom:14px; flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" ${secs.length>=SF_MAX_SECTIONS?'disabled':''} onclick="sfNewSection()">+ Add section</button>
-        ${cats.length && !secs.length ? `<button class="btn btn-ghost btn-sm" onclick="sfQuickStart()">✨ Make rows from my categories</button>` : ''}
-        <button class="btn btn-ghost btn-sm" onclick="sfViewAsCustomer()">✎ Edit on my store page</button>
+        <button class="btn btn-primary btn-sm" onclick="sfViewAsCustomer()">✎ Edit on my store page</button>
       </div>
       ${sfSlidesEditorHTML(biz)}
       <div class="section-head" style="margin-top:18px;"><h2>Sections</h2></div>
@@ -17470,7 +17478,7 @@ function toggleAuthPass(btn){
 // the picture) placed at 62% of the panel, clamped so no edge shows.
 function layoutAuthScene(){
   const art = document.querySelector('.auth-art'), sc = art && art.querySelector('.aa-scene'); if(!sc) return;
-  const r = art.getBoundingClientRect(); if(!r.width || !r.height) return;
+  const r0 = art.getBoundingClientRect(), z = pageZoom(), r = { width:r0.width/z, height:r0.height/z }; if(!r.width || !r.height) return;   // CSS px (PC is zoomed)
   // A tall panel (PC dialog) shows the picture larger and lower, so the name has the top to itself.
   const tall = r.height > r.width;
   // In a tall panel the subjects fill the lower 62%, so they sit below the name.

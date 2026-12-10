@@ -118,6 +118,7 @@ Maldexpress: a marketplace + delivery app for the Maldives. Three portals in one
 ## Conventions
 - **Frontend design skill:** `.claude/skills/frontend-design/SKILL.md` (Apache-2.0, `LICENSE.txt` beside it) gives general guidance on distinctive visual design: plan colours, type and layout before building, avoid templated defaults, one bold element, check screenshots. Use it together with the taste skill below; for Maldexpress the taste skill's Harbour gold rules win where they differ.
 - **Design taste skill:** `.claude/skills/maldexpress-taste/SKILL.md` holds the app's design rules (colours, type, spacing, island-voice headings, what looks cheap, motion, pre-ship checks). Follow it for any visual change.
+- **No dashed or dotted lines anywhere** (2026-12-10, the owner's ask): every border is solid; where a line has to stand apart, make it lighter or darker (upload boxes and add-photo tiles use a light gold `rgba(138,101,18,.3)`).
 - Keep everything mobile-first; this is meant to be used primarily on phones.
 - Money is always Maldivian Rufiyaa (MVR); the `money()` helper formats it — don't hardcode currency strings elsewhere.
 - Don't reintroduce `window.storage` or `localStorage`/`sessionStorage` for real data — Supabase is the single source of truth so the app works outside Claude's own preview environment.

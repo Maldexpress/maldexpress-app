@@ -3215,6 +3215,15 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
 .opt-row.off .opt-pick{margin-bottom:2px;}
 .opt-custom-row .opt-custom{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:8px;}
 .opt-custom-row.off .opt-custom{display:none;}
+/* Small Sponsored cards: name (2 lines), price and timer always fit the card (2026-12-10) */
+.feat-grid .top-card .info{display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0;}
+.feat-grid .top-card .info > *{max-width:100%;}
+.feat-panel .feat-grid .top-card h3{white-space:normal !important; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; font-size:max(9.5px, .74em) !important; line-height:1.22 !important; min-height:2.44em; margin:0 !important; overflow-wrap:anywhere;}
+.feat-grid .top-card .info > .row{width:100%; min-width:0;}
+.feat-grid .top-card .price{font-size:max(10px, .76em) !important; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:clip; min-width:0;}
+.feat-grid .top-card .discount-badge, .feat-grid .top-card .deliv-note{display:none !important;}
+.feat-grid .top-card .sale-cd{font-size:max(9px, .64em); padding:1px 6px 1px 4px; margin-top:1px; gap:3px; white-space:nowrap; overflow:hidden;}
+.feat-grid .top-card .sale-cd svg.li{width:9px; height:9px;}
 </style>
 </head>
 <body>

@@ -3079,6 +3079,41 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .site-cats .sc-link.on:hover{background:linear-gradient(180deg,#EDCB78,#DCAE45);}
   .site-cats .sc-link.type:not(.on){color:var(--ink-600, var(--ink));}
 }
+
+  /* ---- Header ads (2026-12-10): an ad covers the Home banner for its 10 s ---- */
+  .hdr-ad{position:absolute; inset:0; z-index:5; overflow:hidden; border-radius:inherit; background:#2A1F0A; cursor:default; animation:hdrAdIn .45s ease both;}
+  .hdr-ad[role=link]{cursor:pointer;}
+  .hdr-ad.out{animation:hdrAdOut .4s ease both; pointer-events:none;}
+  .hdr-ad-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center;}
+  .hdr-ad-tag{position:absolute; top:10px; left:10px; z-index:2; max-width:calc(100% - 20px); padding:3px 9px; border-radius:999px; background:rgba(20,14,4,.62); color:#fff; font-size:11px; font-weight:700; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);}
+  .hdr-ad-copy{position:absolute; left:0; right:0; bottom:0; z-index:1; display:flex; align-items:flex-end; justify-content:space-between; gap:10px; padding:28px 14px 14px; background:linear-gradient(transparent, rgba(20,14,4,.7)); color:#fff;}
+  .hdr-ad-copy strong{font-family:var(--display); font-size:1.15em; line-height:1.2; text-shadow:0 1px 6px rgba(0,0,0,.4); min-width:0;}
+  .hdr-ad-go{flex:none; padding:6px 12px; border-radius:999px; background:linear-gradient(135deg,#F3D27A,#C9962E); color:var(--on-gold); font-weight:700; font-size:.85em; margin-left:auto;}
+  .hdr-ad-bar{position:absolute; left:0; right:0; bottom:0; height:3px; z-index:3; background:rgba(255,255,255,.25);}
+  .hdr-ad-bar > span{display:block; height:100%; width:100%; transform-origin:left; transform:scaleX(0); background:linear-gradient(90deg,#F3D27A,#C9962E); animation-name:hdrAdBar; animation-timing-function:linear; animation-fill-mode:forwards;}
+  .hdr-ad.paused .hdr-ad-bar > span{animation-play-state:paused;}
+  @keyframes hdrAdBar{to{transform:scaleX(1);}}
+  @keyframes hdrAdIn{from{opacity:0;}to{opacity:1;}}
+  @keyframes hdrAdOut{to{opacity:0;}}
+  @media (prefers-reduced-motion: reduce){ .hdr-ad, .hdr-ad.out{animation:none;} .hdr-ad.out{display:none;} }
+  body.site-desk .desk-banner .hdr-ad-copy{padding:40px 32px 26px;}
+  body.site-desk .desk-banner .hdr-ad-copy strong{font-size:1.9em; max-width:60%;}
+  body.site-desk .desk-banner .hdr-ad-tag{top:16px; left:18px; font-size:12px;}
+  body.site-desk .desk-banner .hdr-ad-go{font-size:1em; padding:10px 20px;}
+  /* Buying an ad (store side) and the admin section */
+  .biz-quick.one{grid-template-columns:1fr;}
+  .had-list{display:flex; flex-direction:column; gap:8px; margin-top:12px;}
+  .had-row{display:flex; gap:10px; align-items:center; padding:8px; border-radius:14px; background:rgba(255,255,255,.7); box-shadow:var(--shadow);}
+  .had-row img{width:72px; height:36px; object-fit:cover; border-radius:8px; flex:none;}
+  .had-row strong{display:block; font-size:.9em;}
+  .had-row small{font-size:.8em; color:var(--ink-600);}
+  .had-row small.ok{color:var(--ok, #1E7B3C);} .had-row small.bad{color:var(--bad, #B3261E);}
+  .had-prev{position:relative; aspect-ratio:2 / 1; border-radius:16px; overflow:hidden; display:flex; align-items:center; justify-content:center; padding:14px; text-align:center; font-size:.84em; color:var(--ink-600); background:linear-gradient(135deg, rgba(243,210,122,.35), rgba(201,150,46,.18)); border:1.5px dashed rgba(138,101,18,.35);}
+  .had-prev.has{padding:0; border:0;}
+  .had-prev img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+  .had-admin-img{position:relative; aspect-ratio:2 / 1; border-radius:14px; overflow:hidden; background:#2A1F0A;}
+  .had-admin-img img{width:100%; height:100%; object-fit:cover; display:block;}
+  .had-admin-title{position:absolute; left:10px; right:10px; bottom:8px; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.6);}
 </style>
 </head>
 <body>
@@ -4853,7 +4888,7 @@ async function loadDB(opts){
       ps: Promise.resolve(sb.from('platform_settings').select('*').eq('id',1).maybeSingle()),
       sales: loadItemSales(), likes: loadLikeCounts(), fol: loadFollowerCounts(), swipe: SWIPE_ON ? Promise.resolve(sb.rpc('swipe_connected_business_ids')) : Promise.resolve({ data: [], error: null }),
       cc: selectAll('custom_categories', 'name'), au: selectAll('auction_listings'), d: selectAll('delivery_persons'),
-      fr: selectAll('featured_requests'),
+      fr: selectAll('featured_requests'), ha: selectAll('header_ads'),
       o: selectAll('orders'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
       cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(), bills: loadStoreBills(), cm: loadMyComments(), lk: loadLikes(),
     };
@@ -4874,7 +4909,7 @@ async function loadDB(opts){
     // Without the batch (an error), stage 1 waits for every item as before.
     const sampleRes = await q.sample.catch(()=>({ error:true }));
     const useSample = !!(onCore && sampleRes && !sampleRes.error && Array.isArray(sampleRes.data) && sampleRes.data.length);
-    const [b,i,au,d,cc,fr,ps,, swipeRes] = await Promise.all([q.b, useSample ? sampleRes : selectItems(), q.au,q.d,q.cc,q.fr,q.ps,q.sales,q.swipe,q.likes]);
+    const [b,i,au,d,cc,fr,ps,, swipeRes,, ha] = await Promise.all([q.b, useSample ? sampleRes : selectItems(), q.au,q.d,q.cc,q.fr,q.ps,q.sales,q.swipe,q.likes,q.ha]);
     reportFailed([['businesses',b],['items',i],['auctions',au],['delivery',d],['custom categories',cc]]);
     DB.businesses = (b.data||[]).map(r=>fromDbRow('businesses',r));
     DB.items = (i.data||[]).map(r=>fromDbRow('items',r));
@@ -4884,6 +4919,7 @@ async function loadDB(opts){
     DB.delivery = (d.data||[]).map(r=>fromDbRow('delivery',r));
     DB.customCategories = (cc.data||[]).map(r=>r.name).filter(Boolean);
     DB.featuredRequests = (fr.data||[]).map(featReqFromRow).sort((a,b2)=>b2.createdAt-a.createdAt);
+    DB.headerAds = ((ha && !ha.error && ha.data)||[]).map(hdrAdFromRow);   // empty until the header_ads migration is applied
     if(ps.data) DB.settings = settingsFromRow(ps.data);
     mergeCustomCategories();
     // Ids only - credentials never leave the server (see business_swipe_accounts).
@@ -6688,6 +6724,7 @@ function renderAdmin(){
           ${['home','orders','riders','moderation'].includes(state.adminTab) ? `${state.adminTab==='orders' ? adminOrdersTab() : state.adminTab==='riders' ? adminRidersTab() : state.adminTab==='moderation' ? adminModerationTab() : ''}` : `<div class="admin-grid">
             ${state.adminTab==='items' ? adminItemsTab() : ''}
             ${state.adminTab==='featured' ? adminFeaturedTab() : ''}
+            ${state.adminTab==='ads' ? adminHeaderAdsTab() : ''}
             ${state.adminTab==='settings' ? adminSettingsTab() : ''}
             ${state.adminTab==='businesses' ? (state.adminStoreId && DB.businesses.some(b=>b.id===state.adminStoreId) ? adminStoreView() : adminBusinessesTab(businesses)) : ''}
             ${state.adminTab==='catRequests' ? adminCategoryRequestsTab(DB.categoryRequests) : ''}
@@ -6728,6 +6765,7 @@ function adminNav(){
     ['home','grid','Dashboard',0,''],
     ['items','check','Item approvals',pendingItems,'To do'],
     ['featured','star','Featured',DB.featuredRequests.filter(r=>r.status==='pending').length,'To do'],
+    ['ads','megaphone','Header ads',(DB.headerAds||[]).filter(a=>a.status==='pending').length,'To do'],
     ['support','headset','Live support',_support.tickets.filter(t=>t.status==='open').length,'To do'],
     ['catRequests','tag','Category ideas',DB.categoryRequests.filter(r=>r.status==='pending').length,'To do'],
     ['orders','receipt','Orders',adminOrders().filter(o=>adminOrderState(o)==='waiting' && Date.now()-o.createdAt>864e5).length,'Manage'],
@@ -7330,10 +7368,10 @@ async function graduateApprovedCategory(req){
 // be featured: paid by the store (featured_requests, approved by the admin)
 // or picked by the admin. Featured spots are limited (DB.settings); the
 // featured list is reshuffled every hour.
-const DEFAULT_SETTINGS = { swipeEnabled:false, featuredSlots:12, featuredPrice:50, featuredDays:3, bankAccountName:'', bankAccountNumber:'', adEnabled:false, adMediaUrl:'', adMediaType:'image', adLink:'', adSeconds:10, adSkipAfter:5, heroImageUrl:'', siteImages:{} };
+const DEFAULT_SETTINGS = { swipeEnabled:false, featuredSlots:12, featuredPrice:50, featuredDays:3, bankAccountName:'', bankAccountNumber:'', adEnabled:false, adMediaUrl:'', adMediaType:'image', adLink:'', adSeconds:10, adSkipAfter:5, heroImageUrl:'', siteImages:{}, headerAdPrice:50, headerAdDays:5, headerAdSeconds:10, headerAdEveryMin:30, headerAdSlots:10 };
 if(!DB.settings) DB.settings = { ...DEFAULT_SETTINGS };
 if(!DB.featuredRequests) DB.featuredRequests = [];
-function settingsFromRow(r){ return { swipeEnabled:!!r.swipe_enabled, featuredSlots:r.featured_slots||12, featuredPrice:Number(r.featured_price!=null?r.featured_price:50), featuredDays:r.featured_days||3, bankAccountName:r.bank_account_name||'', bankAccountNumber:r.bank_account_number||'', adEnabled:!!r.ad_enabled, adMediaUrl:r.ad_media_url||'', adMediaType:r.ad_media_type==='video'?'video':'image', adLink:r.ad_link||'', adSeconds:r.ad_seconds||10, adSkipAfter:r.ad_skip_after!=null?r.ad_skip_after:5, heroImageUrl:r.hero_image_url||'', siteImages:(r.site_images && typeof r.site_images==='object') ? r.site_images : {} }; }
+function settingsFromRow(r){ return { swipeEnabled:!!r.swipe_enabled, featuredSlots:r.featured_slots||12, featuredPrice:Number(r.featured_price!=null?r.featured_price:50), featuredDays:r.featured_days||3, bankAccountName:r.bank_account_name||'', bankAccountNumber:r.bank_account_number||'', adEnabled:!!r.ad_enabled, adMediaUrl:r.ad_media_url||'', adMediaType:r.ad_media_type==='video'?'video':'image', adLink:r.ad_link||'', adSeconds:r.ad_seconds||10, adSkipAfter:r.ad_skip_after!=null?r.ad_skip_after:5, heroImageUrl:r.hero_image_url||'', siteImages:(r.site_images && typeof r.site_images==='object') ? r.site_images : {}, headerAdPrice:Number(r.header_ad_price!=null?r.header_ad_price:50), headerAdDays:r.header_ad_days||5, headerAdSeconds:r.header_ad_seconds||10, headerAdEveryMin:r.header_ad_every_min||30, headerAdSlots:r.header_ad_slots!=null?r.header_ad_slots:10 }; }
 function featReqFromRow(r){ return { id:r.id, itemId:r.item_id, businessId:r.business_id, amount:Number(r.amount), days:r.days, paymentMethod:r.payment_method, status:r.status, slipUrl:r.slip_url||null, note:r.note||'', createdAt:new Date(r.created_at).getTime(), resolvedAt:r.resolved_at?new Date(r.resolved_at).getTime():null, startsAt:r.starts_at?new Date(r.starts_at).getTime():null, endsAt:r.ends_at?new Date(r.ends_at).getTime():null }; }
 function isApprovedItem(i){ return (i.approvalStatus||'approved')==='approved' && !i.paused && !i.heldAt; }   // listed: approved, not paused, not on hold
 // Personal sellers (businesses.kind 'personal'): someone selling things they
@@ -7462,6 +7500,274 @@ async function submitFeaturedRequest(itemId){
   closeSheet(); toast('Sent. Maarukeytu will check your payment and feature it'); render();
 }
 
+// ---------- Header ads (2026-12-10, the owner's ask) ----------
+// The main header (the phone Home banner and the PC Home banner) is an
+// advertising panel. An ad is bought for headerAdPrice (MVR 50) per
+// headerAdDays (5 days) and is shown to every viewer for headerAdSeconds (10 s)
+// once in every headerAdEveryMin (30 min); several due ads take turns in a
+// shuffled order. With no ad due, the app's own header shows. Only time the
+// banner is really on screen counts (hidden page, open popup or menu pause
+// it). When each ad was last shown to this viewer is kept in memory and, as a
+// convenience, in localStorage (mx_hdr_ads): losing it only means an ad shows
+// a little early. Ads are in header_ads (supabase/migrations/2026-12-10_header_ads.sql).
+if(!DB.headerAds) DB.headerAds = [];
+function hdrAdFromRow(r){ return { id:r.id, businessId:r.business_id||null, ownerId:r.owner_id||null, imageUrl:r.image_url||'', title:r.title||'', linkType:r.link_type||'none', linkValue:r.link_value||'', periods:r.periods||1, days:r.days||5, amount:Number(r.amount||0), slipUrl:r.slip_url||null, status:r.status, source:r.source||'paid', note:r.note||'', createdAt:new Date(r.created_at).getTime(), startsAt:r.starts_at?new Date(r.starts_at).getTime():null, endsAt:r.ends_at?new Date(r.ends_at).getTime():null }; }
+function liveHeaderAds(){ const now = Date.now(); return (DB.headerAds||[]).filter(a=>a.status==='approved' && a.imageUrl && a.startsAt && a.startsAt<=now && a.endsAt>now); }
+function headerAdSpotsUsed(){ return liveHeaderAds().length; }
+const HDR_AD_KEY = 'mx_hdr_ads';
+let _hdrAd = { cur:null, shown:0, seen:null, timer:null, last:0, seed:0 };
+function hdrAdSeen(){
+  if(!_hdrAd.seen){ try{ _hdrAd.seen = JSON.parse(localStorage.getItem(HDR_AD_KEY)||'{}') || {}; }catch(e){ _hdrAd.seen = {}; } }
+  return _hdrAd.seen;
+}
+function hdrAdMark(id){
+  const s = hdrAdSeen(), now = Date.now(); s[id] = now;
+  Object.keys(s).forEach(k=>{ if(now - s[k] > 864e5) delete s[k]; });   // keep it small
+  try{ localStorage.setItem(HDR_AD_KEY, JSON.stringify(s)); }catch(e){}
+}
+function hdrAdsDue(){
+  const every = Math.max(1, Number(DB.settings.headerAdEveryMin)||30) * 60000, s = hdrAdSeen(), now = Date.now();
+  return liveHeaderAds().filter(a=>!(s[a.id] && now - s[a.id] < every))
+    .sort((a,b)=>seededRank(a.id, _hdrAd.seed) - seededRank(b.id, _hdrAd.seed));
+}
+function hdrAdMs(){ return Math.max(3, Number(DB.settings.headerAdSeconds)||10) * 1000; }
+function hdrAdHost(){ return document.querySelector('.ph-banner') || document.querySelector('.desk-banner'); }
+function hdrAdPaused(){ return document.hidden || !!state.sheet || !!state.drawerOpen || !!document.querySelector('.open-ad'); }
+// The ad drawn over the banner (also put in by phBannerHTML / deskBannerHTML,
+// so a redraw keeps it; the bar continues from where it was).
+function hdrAdLayerHTML(){
+  const a = _hdrAd.cur; if(!a) return '';
+  const biz = a.businessId ? DB.businesses.find(b=>b.id===a.businessId) : null;
+  const ms = hdrAdMs(), tap = a.linkType && a.linkType!=='none';
+  const who = biz ? biz.name : '';
+  return `<div class="hdr-ad${hdrAdPaused()?' paused':''}" data-ad="${a.id}" ${tap?`role="link" tabindex="0" onclick="hdrAdOpen('${a.id}')" onkeydown="if(event.key==='Enter')hdrAdOpen('${a.id}')"`:''} aria-label="Advertisement${who?': '+escapeAttr(who):''}${a.title?' · '+escapeAttr(a.title):''}">
+    <img class="hdr-ad-img" src="${escapeAttr(a.imageUrl)}" alt="">
+    <span class="hdr-ad-tag">Ad${who?` · ${escapeAttr(who)}`:''}</span>
+    ${a.title || tap ? `<div class="hdr-ad-copy">${a.title?`<strong>${escapeAttr(a.title)}</strong>`:''}${tap?`<span class="hdr-ad-go">${a.linkType==='store'?'Visit the store':a.linkType==='item'?'See the item':'Learn more'} ›</span>`:''}</div>` : ''}
+    <span class="hdr-ad-bar" aria-hidden="true"><span style="animation-duration:${ms}ms; animation-delay:-${Math.min(ms, _hdrAd.shown)}ms"></span></span>
+  </div>`;
+}
+function hdrAdSync(){
+  const host = hdrAdHost(); if(!host) return;
+  const el = host.querySelector('.hdr-ad');
+  const want = _hdrAd.cur ? _hdrAd.cur.id : null;
+  if(el && el.dataset.ad === want){ el.classList.toggle('paused', hdrAdPaused()); return; }
+  if(el){ el.classList.add('out'); setTimeout(()=>el.remove(), 400); }
+  if(want){ const t = document.createElement('div'); t.innerHTML = hdrAdLayerHTML().trim(); const nu = t.firstElementChild; nu.classList.add('in'); host.appendChild(nu); }
+}
+function hdrAdTick(){
+  const now = Date.now(), dt = Math.min(1000, now - (_hdrAd.last || now)); _hdrAd.last = now;
+  if(!hdrAdHost()) return;                  // only on Home; the ad waits
+  if(hdrAdPaused()){ hdrAdSync(); return; }
+  if(_hdrAd.cur){
+    _hdrAd.shown += dt;
+    if(_hdrAd.shown < hdrAdMs()) return;
+    hdrAdMark(_hdrAd.cur.id); _hdrAd.cur = null;
+  }
+  const due = hdrAdsDue();
+  if(due.length){
+    if(!_hdrAd.cur && !_hdrAd.seed) _hdrAd.seed = (Math.random()*1e9)|0;
+    _hdrAd.cur = due[0]; _hdrAd.shown = 0;
+  } else _hdrAd.seed = 0;                   // a new shuffle for the next round
+  hdrAdSync();
+}
+function ensureHdrAdTimer(){ if(!_hdrAd.timer){ _hdrAd.last = Date.now(); _hdrAd.timer = setInterval(hdrAdTick, 250); } }
+function hdrAdOpen(id){
+  const a = (DB.headerAds||[]).find(x=>x.id===id); if(!a) return;
+  if(a.linkType==='store' && a.businessId && DB.businesses.some(b=>b.id===a.businessId)) go('custStore', { browseBizId:a.businessId, storeTab:'buyNow' });
+  else if(a.linkType==='item' && a.linkValue) openItemDetail(a.linkValue);
+  else if(a.linkType==='url' && /^https?:\/\//i.test(a.linkValue)) window.open(a.linkValue, '_blank', 'noopener');
+}
+
+// Seller: buy a header ad (bank transfer slip to Maarukeytu, like Featured).
+let _hdrAdDraft = { url:'', title:'', linkType:'store', item:'', link:'', periods:1 };
+const HDR_AD_PERIODS = [1,2,3,4,6];
+function headerAdCardHTML(biz){
+  const mine = (DB.headerAds||[]).filter(a=>a.businessId===biz.id);
+  const live = mine.find(a=>liveHeaderAds().includes(a)), wait = mine.find(a=>a.status==='pending');
+  const st = DB.settings;
+  return `<button class="bq bq-wide" onclick="openSheet('headerAd')"><span class="bq-ic" aria-hidden="true">${lineIcon('megaphone')}</span><span class="bq-t"><strong>Advertise in the app header</strong><small>${live ? `Your ad is on until ${fmtDateTime(live.endsAt)}` : wait ? 'Your ad is waiting for approval' : `Everyone sees it for ${st.headerAdSeconds} s every ${st.headerAdEveryMin} min · ${money(st.headerAdPrice)} for ${st.headerAdDays} days`}</small></span></button>`;
+}
+function sheetHeaderAd(){
+  const biz = currentBiz(); if(!biz) return `<h2>Advertise</h2><p class="muted">Open your store first.</p>`;
+  const st = DB.settings, d = _hdrAdDraft;
+  const mine = (DB.headerAds||[]).filter(a=>a.businessId===biz.id).sort((a,b)=>b.createdAt-a.createdAt);
+  const wait = mine.find(a=>a.status==='pending');
+  const used = headerAdSpotsUsed(), free = Math.max(0, st.headerAdSlots - used);
+  const hasBank = !!String(st.bankAccountNumber||'').trim();
+  const items = DB.items.filter(i=>i.businessId===biz.id && isApprovedItem(i));
+  const total = d.periods * st.headerAdPrice;
+  const stateRow = a => {
+    const live = liveHeaderAds().includes(a);
+    const txt = live ? `On now until ${fmtDateTime(a.endsAt)}` : a.status==='pending' ? 'Waiting for Maarukeytu approval' : a.status==='rejected' ? `Not approved${a.note?': '+escapeAttr(a.note):''}` : `Ended ${a.endsAt?fmtDateTime(a.endsAt):''}`;
+    return `<div class="had-row"><img src="${escapeAttr(a.imageUrl)}" alt=""><div><strong>${a.title?escapeAttr(a.title):'Your ad'}</strong><small class="${live?'ok':a.status==='rejected'?'bad':''}">${txt}</small></div></div>`;
+  };
+  return `
+  <h2>Advertise in the app header</h2>
+  <p class="muted" style="font-size:.9em;">Your picture fills the main header of the app for <strong>${st.headerAdSeconds} seconds</strong>, every <strong>${st.headerAdEveryMin} minutes</strong>, for everyone using the app. Ads take turns in a shuffled order.</p>
+  ${mine.length ? `<div class="had-list">${mine.slice(0,4).map(stateRow).join('')}</div>` : ''}
+  ${wait ? `<div class="card tight notice-info" style="margin-top:12px;"><p style="font-size:.88em;">Your ad (${money(wait.amount)}) is waiting for Maarukeytu to check the payment. It starts once approved.</p></div>` : `
+  <div class="field" style="margin-top:14px;">
+    <label>Picture</label>
+    <div class="had-prev${d.url?' has':''}">${d.url ? `<img src="${escapeAttr(d.url)}" alt="Your ad picture"><span class="hdr-ad-tag">Ad · ${escapeAttr(biz.name)}</span>` : `<span>A wide picture, about 2 : 1 (for example 1600 × 800). Keep words near the middle: the edges are cut on some screens.</span>`}</div>
+    <input type="file" id="hadFile" accept="image/*" style="display:none;" onchange="onHdrAdFile(event)">
+    <label for="hadFile" class="filebtn" style="margin-top:8px;">${d.url?'Change the picture':'Choose a picture'}</label>
+  </div>
+  <div class="field"><label for="had_title">Words on the picture (optional)</label><input id="had_title" maxlength="60" value="${escapeAttr(d.title)}" placeholder="e.g. 20% off all fishing gear" oninput="_hdrAdDraft.title=this.value"></div>
+  <div class="field"><label>When someone taps it</label>
+    <div class="chips-row">${[['store','Open my store'],['item','Open one item'],['url','Open a website'],['none','Nothing']].map(([k,l])=>`<button type="button" class="chip${d.linkType===k?' active':''}" aria-pressed="${d.linkType===k}" onclick="_hdrAdDraft.linkType='${k}'; hdrAdRedraw()">${l}</button>`).join('')}</div>
+    ${d.linkType==='item' ? `<select id="had_item" style="margin-top:8px;" onchange="_hdrAdDraft.item=this.value"><option value="">Pick an item…</option>${items.map(i=>`<option value="${i.id}" ${d.item===i.id?'selected':''}>${escapeAttr(i.name)}</option>`).join('')}</select>` : ''}
+    ${d.linkType==='url' ? `<input id="had_link" type="url" style="margin-top:8px;" value="${escapeAttr(d.link)}" placeholder="https://…" oninput="_hdrAdDraft.link=this.value">` : ''}
+  </div>
+  <div class="field"><label>How long</label>
+    <div class="chips-row">${HDR_AD_PERIODS.map(p=>`<button type="button" class="chip${d.periods===p?' active':''}" aria-pressed="${d.periods===p}" onclick="_hdrAdDraft.periods=${p}; hdrAdRedraw()">${p*st.headerAdDays} days</button>`).join('')}</div>
+  </div>
+  <div class="glass card tight">
+    <div class="row between"><span class="muted">${d.periods*st.headerAdDays} days × ${st.headerAdSeconds} s every ${st.headerAdEveryMin} min</span><strong class="price">${money(total)}</strong></div>
+    <div class="divider"></div>
+    <div class="row between"><span class="muted">Ad spots free now</span><strong>${free} of ${st.headerAdSlots}</strong></div>
+  </div>
+  ${free<=0 ? `<p class="muted" style="font-size:.84em; margin-top:8px;">All spots are taken right now. Maarukeytu approves your ad when one frees up; it runs from then.</p>` : ''}
+  ${hasBank ? `
+  <div class="acct-box" style="margin-top:12px;"><div class="lbl">Transfer ${money(total)} to</div><div class="val">${acctValHTML(st.bankAccountName, st.bankAccountNumber)}</div></div>
+  <div class="field" style="margin-top:14px;">
+    <label>Slip / screenshot</label>
+    <input type="file" accept="image/*" id="hadSlipFile" style="display:none;" onchange="previewSlip(event)">
+    <label for="hadSlipFile" class="filebtn">📎 Tap to choose an image</label>
+    <div class="slip-preview-wrap" id="slipPreviewWrap" style="display:${_slipData?'block':'none'}; margin-top:10px;">
+      <img id="slipPreview" ${_slipData?`src="${_slipData}"`:''} style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);">
+      <button type="button" class="slip-remove-btn" onclick="removeSlip()" title="Remove image">✕</button>
+    </div>
+  </div>
+  <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="submitHeaderAd()">Send for approval</button>
+  <p class="muted" style="font-size:.8em; margin-top:8px;">Your ad starts when Maarukeytu has checked the payment and the picture.</p>`
+  : `<div class="card tight notice-warn" style="margin-top:12px;"><p style="font-size:.88em;">Maarukeytu hasn't added its bank account yet, so ads can't be paid right now. Please try again later.</p></div>`}`}`;
+}
+async function onHdrAdFile(e){
+  const f = (e.target.files||[])[0]; e.target.value = ''; if(!f) return;
+  if(!/^image\//.test(f.type)){ toast('Choose a picture (JPG, PNG or WebP)','bad'); return; }
+  if(f.size > 20*1024*1024){ toast('The picture is over 20 MB','bad'); return; }
+  toast('Uploading picture…');
+  const url = sb ? await uploadItemPhoto(f) : URL.createObjectURL(f);
+  if(!url) return;
+  _hdrAdDraft.url = url; hdrAdRedraw();
+}
+// Redraw the open sheet where it was scrolled to.
+function hdrAdRedraw(){ const sh = document.querySelector('.sheet'), y = sh ? sh.scrollTop : 0; render(); const n = document.querySelector('.sheet'); if(n) n.scrollTop = y; }
+function hdrAdErr(m){ return /ad_request_pending/.test(m) ? 'You already have an ad waiting for approval' : /ad_bad_link/.test(m) ? 'The website link must start with https://' : /ads_full/.test(m) ? 'All ad spots are taken. End one or add spots in Settings' : /ad_needs_slip/.test(m) ? 'Choose your transfer slip first' : m; }
+async function submitHeaderAd(){
+  const biz = currentBiz(); if(!biz) return;
+  const d = _hdrAdDraft;
+  if(!d.url){ toast('Choose a picture for your ad','bad'); return; }
+  if(d.linkType==='item' && !d.item){ toast('Pick the item to open','bad'); return; }
+  if(d.linkType==='url' && !/^https?:\/\/\S+\.\S+/i.test(d.link.trim())){ toast('The website link must start with https://','bad'); return; }
+  if(!_slipData){ toast('Choose your transfer slip first','bad'); return; }
+  const row = { id:uid('hdad'), business_id:biz.id, image_url:d.url, title:d.title.trim().slice(0,60)||null, link_type:d.linkType, link_value:d.linkType==='item'?d.item:d.linkType==='url'?d.link.trim():null, periods:d.periods, payment_method:'bank_transfer', slip_url:_slipData };
+  if(!sb){ DB.headerAds.unshift(hdrAdFromRow({ ...row, status:'pending', amount:d.periods*DB.settings.headerAdPrice, days:d.periods*DB.settings.headerAdDays, created_at:new Date().toISOString() })); }
+  else {
+    if(!requireOnline()) return;
+    const { data, error } = await sb.from('header_ads').insert(row).select().single();
+    if(error){ toast('Could not send: '+hdrAdErr(error.message),'bad'); return; }
+    DB.headerAds.unshift(hdrAdFromRow(data));
+  }
+  _slipData = null; _hdrAdDraft = { url:'', title:'', linkType:'store', item:'', link:'', periods:1 };
+  closeSheet(); toast('Sent. Maarukeytu will check your payment and put your ad on'); render();
+}
+
+// "Advertise in the header" from the shop side: sellers go to the sheet in
+// their store; anyone else asks Live support (the admin can add any ad).
+function startHeaderAd(){
+  if(state.authed && myStores().length){ switchToStoreMode(); setTimeout(()=>openSheet('headerAd'), 60); return; }
+  if(!state.authed){ openSheet('signIn'); return; }
+  openNewTicket({ topic:'other', subject:'Advertise in the app header', body:'I would like to advertise in the main header of the app. Business name: ' });
+}
+// Admin: Header ads section.
+let _admAdDraft = { url:'', title:'', link:'', days:5 };
+function adminHeaderAdsTab(){
+  const st = DB.settings, used = headerAdSpotsUsed(), free = Math.max(0, st.headerAdSlots - used);
+  const pending = (DB.headerAds||[]).filter(a=>a.status==='pending').sort((a,b)=>a.createdAt-b.createdAt);
+  const live = liveHeaderAds().sort((a,b)=>a.endsAt-b.endsAt);
+  const each = live.length * st.headerAdSeconds;
+  const bizName = a => { const b = a.businessId && DB.businesses.find(x=>x.id===a.businessId); return b ? b.name : (a.source==='admin' ? 'Added by you' : ''); };
+  const linkTxt = a => a.linkType==='store' ? 'Opens the store' : a.linkType==='item' ? `Opens ${escapeAttr((DB.items.find(i=>i.id===a.linkValue)||{name:'an item'}).name)}` : a.linkType==='url' ? `Opens ${escapeAttr(a.linkValue)}` : 'No link';
+  return `
+  <div class="glass card adm-capacity" style="grid-column:1/-1;">
+    <div class="row between"><strong>Header ad spots</strong><span><strong>${used}</strong> of ${st.headerAdSlots} used</span></div>
+    <div class="cap-bar"><span style="width:${Math.min(100, Math.round(used/Math.max(1,st.headerAdSlots)*100))}%"></span></div>
+    <p class="muted" style="font-size:.84em; margin-top:6px;">${money(st.headerAdPrice)} for ${st.headerAdDays} days. Everyone sees each ad for ${st.headerAdSeconds} s every ${st.headerAdEveryMin} min, shuffled${live.length?`; right now that's ${each} s of ads every ${st.headerAdEveryMin} min`:''}. With no ad due, the app's own header shows. Change these in Settings.</p>
+  </div>
+  <h3 style="grid-column:1/-1;">Ads to approve${pending.length?` (${pending.length})`:''}</h3>
+  ${pending.length ? pending.map(a=>`
+    <div class="glass card">
+      <div class="had-admin-img"><img src="${escapeAttr(a.imageUrl)}" alt="Ad picture"><span class="hdr-ad-tag">Ad · ${escapeAttr(bizName(a))}</span>${a.title?`<strong class="had-admin-title">${escapeAttr(a.title)}</strong>`:''}</div>
+      <p class="muted" style="font-size:.86em; margin-top:8px;">${escapeAttr(bizName(a))} paid <strong>${money(a.amount)}</strong> by bank transfer for ${a.days} days · ${linkTxt(a)} · ${fmtDateTime(a.createdAt)}</p>
+      ${a.slipUrl ? `<img src="${a.slipUrl}" alt="Transfer slip" style="width:100%; border-radius:12px; margin-top:10px; max-height:220px; object-fit:contain; background:#fff; border:1px solid var(--edge);">` : ''}
+      <div class="field" style="margin:10px 0 0;"><input id="hadNote_${a.id}" placeholder="Reason if you reject (optional)"></div>
+      <div class="row" style="gap:8px; margin-top:10px;">
+        <button class="btn btn-primary btn-sm" ${free<=0?'disabled title="No free spots"':''} onclick="adminApproveHeaderAd('${a.id}')">Approve and start</button>
+        <button class="btn btn-outline btn-sm" onclick="adminRejectHeaderAd('${a.id}')">Reject</button>
+      </div>
+    </div>`).join('') : `<div class="empty" style="padding:22px;">No ads waiting right now</div>`}
+  <h3 style="grid-column:1/-1;">On the header now (${live.length})</h3>
+  ${live.length ? live.map(a=>`
+    <div class="glass card tight">
+      <div class="had-admin-img"><img src="${escapeAttr(a.imageUrl)}" alt="Ad picture">${a.title?`<strong class="had-admin-title">${escapeAttr(a.title)}</strong>`:''}</div>
+      <p class="muted" style="font-size:.84em; margin-top:6px;">${escapeAttr(bizName(a))} · ${linkTxt(a)} · until ${fmtDateTime(a.endsAt)}</p>
+      <div class="row" style="gap:8px; margin-top:8px;"><button class="btn btn-ghost btn-sm" onclick="adminExtendHeaderAd('${a.id}', ${st.headerAdDays})">+${st.headerAdDays} days</button><button class="btn btn-outline btn-sm" onclick="adminExtendHeaderAd('${a.id}', 0)">End now</button></div>
+    </div>`).join('') : `<div class="empty" style="padding:22px;">No ads on now. Everyone sees the app's own header</div>`}
+  <h3 style="grid-column:1/-1;">Add an ad yourself</h3>
+  <div class="glass card" style="grid-column:1/-1; max-width:640px;">
+    <p class="muted" style="font-size:.86em;">For an advertiser outside the app, or your own news. It goes on at once.</p>
+    <div class="had-prev${_admAdDraft.url?' has':''}" style="margin-top:10px;">${_admAdDraft.url ? `<img src="${escapeAttr(_admAdDraft.url)}" alt="Ad picture">` : `<span>A wide picture, about 2 : 1 (for example 1600 × 800)</span>`}</div>
+    <input type="file" id="admAdFile" accept="image/*" style="display:none;" onchange="onAdmAdFile(event)">
+    <label for="admAdFile" class="filebtn" style="margin-top:8px;">${_admAdDraft.url?'Change the picture':'Choose a picture'}</label>
+    <div class="field" style="margin-top:10px;"><label for="adm_ad_title">Words on the picture (optional)</label><input id="adm_ad_title" maxlength="60" value="${escapeAttr(_admAdDraft.title)}" oninput="_admAdDraft.title=this.value"></div>
+    <div class="field"><label for="adm_ad_link">Website when tapped (optional)</label><input id="adm_ad_link" type="url" value="${escapeAttr(_admAdDraft.link)}" placeholder="https://…" oninput="_admAdDraft.link=this.value"></div>
+    <div class="field"><label for="adm_ad_days">Days</label><select id="adm_ad_days" onchange="_admAdDraft.days=Number(this.value)">${[1,3,5,7,10,14,30].map(n=>`<option value="${n}" ${n===_admAdDraft.days?'selected':''}>${n} day${n===1?'':'s'}</option>`).join('')}</select></div>
+    <button class="btn btn-primary btn-sm" ${free<=0?'disabled title="No free spots"':''} onclick="adminAddHeaderAd()">Put it on the header</button>
+  </div>`;
+}
+async function onAdmAdFile(e){
+  const f = (e.target.files||[])[0]; e.target.value = ''; if(!f) return;
+  if(!/^image\//.test(f.type)){ toast('Choose a picture (JPG, PNG or WebP)','bad'); return; }
+  toast('Uploading picture…');
+  const url = sb ? await uploadItemPhoto(f) : URL.createObjectURL(f);
+  if(!url) return;
+  _admAdDraft.url = url; keepScroll(()=>{});
+}
+function adminApplyHeaderAds(rows){ (rows||[]).forEach(r=>{ const a = hdrAdFromRow(r); const k = DB.headerAds.findIndex(x=>x.id===a.id); if(k>=0) DB.headerAds[k] = a; else DB.headerAds.unshift(a); }); }
+async function adminApproveHeaderAd(id){
+  const rows = await adminRpc('admin_approve_header_ad', { p_id:id }); if(!rows) return;
+  adminApplyHeaderAds(rows); toast('Approved. The ad is on the header now'); render();
+}
+async function adminRejectHeaderAd(id){
+  const note = (document.getElementById('hadNote_'+id)||{}).value || '';
+  const rows = await adminRpc('admin_reject_header_ad', { p_id:id, p_note:note }); if(!rows) return;
+  adminApplyHeaderAds(rows); toast('Rejected'); render();
+}
+async function adminExtendHeaderAd(id, days){
+  const rows = await adminRpc('admin_extend_header_ad', { p_id:id, p_days:days }); if(!rows) return;
+  adminApplyHeaderAds(rows); toast(days>0 ? `Added ${days} days` : 'Ad ended'); render();
+}
+async function adminAddHeaderAd(){
+  const d = _admAdDraft;
+  if(!d.url){ toast('Choose a picture first','bad'); return; }
+  const link = d.link.trim();
+  if(link && !/^https?:\/\/\S+\.\S+/i.test(link)){ toast('The link must start with https://','bad'); return; }
+  const perDays = Math.max(1, DB.settings.headerAdDays||5);
+  // The database sets days = periods × header_ad_days; admin ads then get the exact days through admin_extend_header_ad.
+  const row = { id:uid('hdad'), image_url:d.url, title:d.title.trim().slice(0,60)||null, link_type:link?'url':'none', link_value:link||null, periods:1, status:'approved', source:'admin' };
+  if(!sb){ toast('Offline preview: nothing is saved','bad'); return; }
+  const { data, error } = await sb.from('header_ads').insert(row).select().single();
+  if(error){ toast(hdrAdErr(error.message),'bad'); return; }
+  adminApplyHeaderAds([data]);
+  const extra = d.days - perDays;
+  if(extra > 0) await adminExtendHeaderAd(data.id, extra);
+  else if(extra < 0){ const { data: r2 } = await sb.from('header_ads').update({ ends_at: new Date(Date.now()+d.days*864e5).toISOString(), days:d.days }).eq('id', data.id).select().single(); if(r2) adminApplyHeaderAds([r2]); }
+  _admAdDraft = { url:'', title:'', link:'', days:5 };
+  toast('The ad is on the header now'); render();
+}
+
 // ---------- Admin: item approvals, featured, settings ----------
 function adminApplyItems(rows){ (rows||[]).forEach(r=>{ const k = DB.items.findIndex(i=>i.id===r.id); const it = fromDbRow('items', r); if(k>=0) DB.items[k] = { ...DB.items[k], ...it }; else DB.items.push(it); }); }
 function adminErr(e){ const m = (e && e.message) || ''; return /featured_full/.test(m) ? 'All featured spots are taken. Remove one or add spots in Settings' : /item_not_approved/.test(m) ? 'Approve the item first' : /not_admin/.test(m) ? 'Only the super admin can do this' : /max_3_months/.test(m) ? 'An extension can run at most 3 months ahead. Renew closer to its end date' : /bad_months/.test(m) ? 'Pick 1, 2 or 3 months' : m; }
@@ -7521,6 +7827,9 @@ async function adminSaveSettings(){
   if(!(price>=0)){ toast('Enter a featured price','bad'); return; }
   if(!(days>=1 && days<=60)){ toast('Featured days must be 1 to 60','bad'); return; }
   const row = { swipe_enabled: document.getElementById('set_swipe') ? document.getElementById('set_swipe').checked : !!st.swipeEnabled, featured_slots:slots, featured_price:price, featured_days:days, bank_account_name: val('set_bank_name').trim()||null, bank_account_number: val('set_bank_no').replace(/\s+/g,'')||null, updated_at:new Date().toISOString() };
+  const had = { price:Number(val('set_had_price')), days:Math.round(Number(val('set_had_days'))), slots:Math.round(Number(val('set_had_slots'))), secs:Math.round(Number(val('set_had_secs'))), every:Math.round(Number(val('set_had_every'))) };
+  if(!(had.price>=0) || !(had.days>=1 && had.days<=60) || !(had.slots>=1 && had.slots<=100) || !(had.secs>=3 && had.secs<=60) || !(had.every>=5 && had.every<=1440)){ toast('Check the header ad numbers: days 1–60, spots 1–100, seconds 3–60, every 5–1440 minutes','bad'); return; }
+  Object.assign(row, { header_ad_price:had.price, header_ad_days:had.days, header_ad_slots:had.slots, header_ad_seconds:had.secs, header_ad_every_min:had.every });
   const adLink = val('set_ad_link').trim();
   if(adLink && !/^https?:\/\//i.test(adLink)){ toast('The ad link must start with https://','bad'); return; }
   const adOn = !!(document.getElementById('set_ad_on')||{}).checked;
@@ -7629,6 +7938,15 @@ function adminSettingsTab(){
       <div class="field" style="flex:1; min-width:140px;"><label for="set_slots">Featured spots</label><input id="set_slots" type="number" min="1" max="200" value="${st.featuredSlots}"></div>
       <div class="field" style="flex:1; min-width:140px;"><label for="set_price">Price (MVR)</label><input id="set_price" type="number" min="0" step="0.01" value="${st.featuredPrice}"></div>
       <div class="field" style="flex:1; min-width:140px;"><label for="set_days">Days featured</label><input id="set_days" type="number" min="1" max="60" value="${st.featuredDays}"></div>
+    </div>
+    <h3 style="margin-top:8px;">Header ads</h3>
+    <p class="muted" style="font-size:.86em; margin:4px 0 10px;">Ads stores buy for the main header of the app. Each ad shows to everyone for the seconds below, once in every so many minutes; with no ad due, the app's own header shows.</p>
+    <div class="row" style="gap:12px; flex-wrap:wrap;">
+      <div class="field" style="flex:1; min-width:120px;"><label for="set_had_price">Price (MVR)</label><input id="set_had_price" type="number" min="0" step="0.01" value="${st.headerAdPrice}"></div>
+      <div class="field" style="flex:1; min-width:120px;"><label for="set_had_days">For days</label><input id="set_had_days" type="number" min="1" max="60" value="${st.headerAdDays}"></div>
+      <div class="field" style="flex:1; min-width:120px;"><label for="set_had_slots">Ad spots</label><input id="set_had_slots" type="number" min="1" max="100" value="${st.headerAdSlots}"></div>
+      <div class="field" style="flex:1; min-width:120px;"><label for="set_had_secs">Seconds shown</label><input id="set_had_secs" type="number" min="3" max="60" value="${st.headerAdSeconds}"></div>
+      <div class="field" style="flex:1; min-width:120px;"><label for="set_had_every">Every (minutes)</label><input id="set_had_every" type="number" min="5" max="1440" value="${st.headerAdEveryMin}"></div>
     </div>
     ${SWIPE_ON ? `    <h3 style="margin-top:8px;">Swipe payments</h3>
     <label class="chk-row" style="margin:8px 0 6px;"><input type="checkbox" id="set_swipe" ${st.swipeEnabled?'checked':''}><span class="chk-circle">${'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6l3 3 5-6"/></svg>'}</span><span>Swipe is set up. Offer Swipe at checkout for stores that connected it</span></label>
@@ -7894,6 +8212,7 @@ function drawerHTML(role){
       <button class="drawer-item" onclick="toggleDrawer(false); openSheet('sellerComments')"><span class="ic">💬</span> Questions and offers${(()=>{ const n = currentBiz() ? sellerOpenComments(currentBiz().id).length : 0; return n ? ` <span class="sup-badge">${n}</span>` : ''; })()}</button>
       <button class="drawer-item" onclick="go('bizOrders')"><span class="ic">🧾</span> Orders & payments</button>
       <button class="drawer-item" onclick="go('bizPayouts')"><span class="ic">💸</span> Payouts</button>
+      <button class="drawer-item" onclick="toggleDrawer(false); openSheet('headerAd')"><span class="ic">📣</span> Advertise in the header</button>
       <button class="drawer-item" onclick="toggleDrawer(false); openSheet('bizSettings')"><span class="ic">⚙️</span> Settings</button>
       <button class="drawer-item" onclick="toggleDrawer(false); openSupport()"><span class="ic">🎧</span> Live support${supportUnreadBadge()}</button>
     `;
@@ -8080,6 +8399,7 @@ function sheetHTML(){
   else if(state.sheet==='bulkItems') body = sheetBulkItems();
   else if(state.sheet==='editItem') body = sheetEditItem();
   else if(state.sheet==='featureItem') body = sheetFeatureItem();
+  else if(state.sheet==='headerAd') body = sheetHeaderAd();
   else if(state.sheet==='categories') body = sheetCategories();
   else if(state.sheet==='confirmDelete') body = sheetConfirmDelete();
   else if(state.sheet==='support') body = sheetSupport();
@@ -9221,6 +9541,7 @@ function renderBizHome(biz,t){
         <button class="bq" onclick="openShare('store','${biz.id}')"><span class="bq-ic" aria-hidden="true">${ICON_SHARE}</span><span class="bq-t"><strong>${isPersonal(biz) ? 'Share your items' : 'Share your store'}</strong><small>WhatsApp, Viber, Instagram…</small></span></button>
         ${isPersonal(biz) ? `<button class="bq" onclick="startAddItem()"><span class="bq-ic" aria-hidden="true">🏷️</span><span class="bq-t"><strong>Sell another item</strong><small>Photos, price and condition</small></span></button>` : `<button class="bq" onclick="go('bizStorefront')"><span class="bq-ic" aria-hidden="true">🎨</span><span class="bq-t"><strong>Store page</strong><small>${storefrontOf(biz).length || sfSlidesOf(biz).length ? `${sfSlidesOf(biz).length} slide${sfSlidesOf(biz).length===1?'':'s'} · ${storefrontOf(biz).length} section${storefrontOf(biz).length===1?'':'s'}` : 'Slides, banners and rows'}</small></span></button>`}
       </div>
+      <div class="biz-quick one">${headerAdCardHTML(biz)}</div>
       ${isPersonal(biz) && personalListingBlocked(biz) ? `<div style="margin-top:12px;">${auctionFeeNoticeHTML(biz)}</div>` : ''}
       ${isPersonal(biz) ? `<div class="card notice-info" style="margin-top:12px;"><p style="font-size:.88em;">${DB.items.filter(i=>i.businessId===biz.id).length} of ${storeItemLimit(biz)} items listed. Personal sellers can list up to ${PERSONAL_ITEM_LIMIT}; register a store to list up to ${STORE_ITEM_LIMIT} free.</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('upgradeStore')">Register a store</button></div>` : ''}
       ${sellerQACardHTML(biz)}
@@ -13049,10 +13370,23 @@ function subcatsFor(cat){
   if(out.length && rest) out.push({ name:SUBCAT_REST, n:rest });
   return { total:items.length, subs:out };
 }
+// Categories, best sellers first (2026-12-10, the owner's ask), for the
+// listing type on screen (Buy now / Auctions / Rentals): units sold through
+// the app (DB.sales, see unitsSold()), then how many items of that type are
+// listed, then A–Z. Rentals don't count as sales, so they go by how many are
+// listed. Other always stays last.
+function catsBySales(type){
+  type = type || state.homeListingType || 'buy_now';
+  const sold = {}, listed = {};
+  DB.items.forEach(i=>{ if((i.listingType||'buy_now')!==type) return; const c = i.category||'General';
+    sold[c] = (sold[c]||0) + unitsSold(i.id); if(isApprovedItem(i)) listed[c] = (listed[c]||0) + 1; });
+  return MARKETPLACE_CATEGORIES.filter(c=>c!=='Other')
+    .sort((a,b)=>(sold[b]||0)-(sold[a]||0) || (listed[b]||0)-(listed[a]||0) || a.localeCompare(b));
+}
 let _csScroll = 0;
 function deskCatSideHTML(){
   if(!state.deskCatsOpen) return '';
-  const cats = MARKETPLACE_CATEGORIES.filter(c=>c!=='Other').concat(MARKETPLACE_CATEGORIES.includes('Other') ? ['Other'] : []);
+  const cats = catsBySales().concat(MARKETPLACE_CATEGORIES.includes('Other') ? ['Other'] : []);   // best sellers first
   const t = escapeAttr; const exp = state.deskCatExpanded;
   setTimeout(()=>{ const el = document.getElementById('catSide'); if(el) el.scrollTop = _csScroll; }, 0);
   return `<aside class="cat-side ${_sideAnim.cs==='in'?'enter':''}" id="catSide" aria-label="Categories" onscroll="_csScroll=this.scrollTop">
@@ -13900,7 +14234,7 @@ function fitCatDrop(){
 window.addEventListener('resize', fitCatDrop);
 function pickCatDrop(c){ state.catDropOpen = false; setHomeCategory(c); }
 function catDropHTML(){
-  const cats = ['All', ...viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 17), ...MARKETPLACE_CATEGORIES.filter(c=>c==='Other')];   // new order each Home visit; Other stays last
+  const cats = ['All', ...catsBySales(), ...MARKETPLACE_CATEGORIES.filter(c=>c==='Other')];   // best sellers first; Other stays last
   return `<div class="cat-drop" role="listbox" aria-label="Categories" onclick="event.stopPropagation()">
     ${cats.map(c=>`<button role="option" aria-selected="${state.homeCategory===c}" class="cat-drop-opt ${state.homeCategory===c?'on':''}" onclick="pickCatDrop('${escapeAttr(c)}')"><span aria-hidden="true">${categoryIcon(c)}</span>${c==='All'?'All categories':escapeAttr(c)}</button>`).join('')}
   </div>`;
@@ -14001,6 +14335,7 @@ function phBannerHTML(){
   if(_heroSlide >= list.length) _heroSlide = 0;
   const many = list.length > 1;
   if(many) setTimeout(ensureHeroSlideTimer, 0);
+  ensureHdrAdTimer();
   return `<section class="ph-banner" aria-roledescription="carousel" aria-label="Highlights">
     <div class="hero-slides">${list.map((b,i)=>{
       const photo = deskBannerPhoto(b), on = !many || i===_heroSlide;
@@ -14010,6 +14345,7 @@ function phBannerHTML(){
         <div class="phb-copy"><h2>${b.title}</h2>${cta ? `<button class="phb-cta" onclick="${b.act}" ${on?'':'tabindex="-1"'}>${b.cta}</button>` : ''}</div>
       </div>`; }).join('')}</div>
     ${many ? `<div class="hs-bars" role="group" aria-label="Banner pictures">${list.map((_,i)=>`<button class="hs-bar${i===_heroSlide?' on':''}${i<_heroSlide?' done':''}" aria-label="Picture ${i+1} of ${list.length}" onclick="heroSlideGo(${i})" style="--slide-ms:${HERO_SLIDE_MS}ms"></button>`).join('')}</div>` : ''}
+    ${hdrAdLayerHTML()}
   </section>`;
 }
 function heroTabsHTML(){
@@ -14180,7 +14516,7 @@ function setHomeCategory(cat){ state.homeCategory = cat; state.homeSubcat = ''; 
 // menu in the header) instead of always taking the top of the home page.
 function pickCategoryFromSheet(c){ state.sheet = null; state.sheetData = null; state.homeCategory = c; state.homeSubcat = ''; if(state.screen!=='custHome') state.screen = 'custHome'; render(); document.body.scrollTop = 0; document.documentElement.scrollTop = 0; }
 function categoryGridHTML(){
-  const cats = ['All', ...viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 17), ...MARKETPLACE_CATEGORIES.filter(c=>c==='Other')];   // new order each Home visit; Other stays last
+  const cats = ['All', ...catsBySales(), ...MARKETPLACE_CATEGORIES.filter(c=>c==='Other')];   // best sellers first; Other stays last
   return `<div class="cat-grid">${cats.map(c=>`
     <button class="cat-pill ${state.homeCategory===c?'active':''}" onclick="pickCategoryFromSheet('${escapeAttr(c)}')">
       <span class="cat-circle">${categoryIcon(c)}</span>
@@ -14972,7 +15308,7 @@ function siteHeaderHTML(active){
   const notifs = customerNotifications();
   const hasUnread = notifs.some(n=>!state.notifSeenIds[n.id]);
   const cartN = deskCartCount();
-  const navCats = viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 19).slice(0, 8);
+  const navCats = catsBySales().slice(0, 8);   // best sellers first
   return `
   <header class="site-head">
     <div class="site-util"><div class="site-wrap">
@@ -15060,6 +15396,7 @@ function ensureDeskBannerTimer(restart){
   }, DESK_BANNER_MS);
 }
 function deskBannerHTML(){
+  ensureHdrAdTimer();
   const b = DESK_BANNERS[_deskBanner];
   const photo = deskBannerPhoto(b);
   return `
@@ -15076,6 +15413,7 @@ function deskBannerHTML(){
       ${DESK_BANNERS.map((_,i)=>`<button class="db-dot ${i===_deskBanner?'on':''}" aria-label="Banner ${i+1}" onclick="deskBannerGo(${i})"></button>`).join('')}
       <button class="db-arrow" aria-label="Next banner" onclick="deskBannerStep(1)">›</button>
     </div>
+    ${hdrAdLayerHTML()}
   </section>`;
 }
 const DESK_TILE_TINTS = ['#DDF5F2','#FFE6DE','#E2ECFF','#E3F4E7','#FFF1D9','#F0E6FF','#E4F1FA','#FCE7F0'];
@@ -15086,7 +15424,7 @@ function renderDeskHome(){
   const featNow = viewShuffle(featuredItemsNow(state.homeListingType||'buy_now'), 7);
   const featShow = featNow.length;   // all sponsored items: 4 on screen, slide for more
   const picks = featNow.length ? featNow.slice(0, featShow) : viewShuffle(allOfType.filter(i=>isApprovedItem(i)).filter(i=>saleOff(i)>0), 3).concat(viewShuffle(allOfType.filter(i=>isApprovedItem(i) && !(saleOff(i)>0)), 5)).slice(0, 6);
-  const tiles = viewShuffle(MARKETPLACE_CATEGORIES.filter(c=>c!=='Other'), 13).slice(0, 14);
+  const tiles = catsBySales().slice(0, 14);   // best sellers first
   const typeLabel = (LISTING_TYPE_META[state.homeListingType]||LISTING_TYPE_META.buy_now).label;
   document.getElementById('app').innerHTML = wrapShell('customer','custHome', `
     <div class="desk-home">
@@ -15123,7 +15461,7 @@ function siteFooterHTML(){
   <footer class="site-foot"><div class="site-wrap">
     <div class="sf-cols">
       <div><h4>Shop</h4><button onclick="deskListing('buy_now')">Buy now</button><button onclick="deskListing('auction')">Auctions</button><button onclick="deskListing('rental')">Rentals</button><button onclick="go('custStores')">All stores</button><button onclick="go('custFavourites')">Saved items</button></div>
-      <div><h4>Sell</h4><button onclick="startSellItem()">Sell an item</button><button onclick="enterRole('business')">Open a store</button><button onclick="enterRole('business')">List for free</button></div>
+      <div><h4>Sell</h4><button onclick="startSellItem()">Sell an item</button><button onclick="enterRole('business')">Open a store</button><button onclick="enterRole('business')">List for free</button><button onclick="startHeaderAd()">Advertise in the header</button></div>
       ${DELIVERY_ON ? `<div><h4>Deliver</h4><button onclick="enterRole('delivery')">Become a rider</button><button onclick="enterRole('delivery')">Jobs on your island</button></div>` : ''}
       <div><h4>Your account</h4>${state.authed?`<button onclick="go('custOrders')">My orders</button>`:`<button onclick="openSheet('signIn')">Sign in or register</button>`}<button onclick="go('custCart')">Cart</button><button onclick="openSheet('custSettings')">Settings</button></div>
     </div>

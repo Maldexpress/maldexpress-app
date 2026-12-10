@@ -7547,10 +7547,10 @@ async function graduateApprovedCategory(req){
 // be featured: paid by the store (featured_requests, approved by the admin)
 // or picked by the admin. Featured spots are limited (DB.settings); the
 // featured list is reshuffled every hour.
-const DEFAULT_SETTINGS = { swipeEnabled:false, featuredSlots:12, featuredPrice:50, featuredDays:3, bankAccountName:'', bankAccountNumber:'', adEnabled:false, adMediaUrl:'', adMediaType:'image', adLink:'', adSeconds:10, adSkipAfter:5, heroImageUrl:'', siteImages:{}, headerAdPrice:50, headerAdDays:5, headerAdSeconds:10, headerAdEveryMin:30, headerAdSlots:100 };
+const DEFAULT_SETTINGS = { swipeEnabled:false, featuredSlots:12, featuredPrice:50, featuredDays:3, bankAccountName:'', bankAccountNumber:'', adEnabled:false, adMediaUrl:'', adMediaType:'image', adLink:'', adSeconds:10, adSkipAfter:5, heroImageUrl:'', siteImages:{}, headerAdPrice:50, headerAdDays:5, headerAdSeconds:20, headerAdEveryMin:30, headerAdSlots:100 };
 if(!DB.settings) DB.settings = { ...DEFAULT_SETTINGS };
 if(!DB.featuredRequests) DB.featuredRequests = [];
-function settingsFromRow(r){ return { swipeEnabled:!!r.swipe_enabled, featuredSlots:r.featured_slots||12, featuredPrice:Number(r.featured_price!=null?r.featured_price:50), featuredDays:r.featured_days||3, bankAccountName:r.bank_account_name||'', bankAccountNumber:r.bank_account_number||'', adEnabled:!!r.ad_enabled, adMediaUrl:r.ad_media_url||'', adMediaType:r.ad_media_type==='video'?'video':'image', adLink:r.ad_link||'', adSeconds:r.ad_seconds||10, adSkipAfter:r.ad_skip_after!=null?r.ad_skip_after:5, heroImageUrl:r.hero_image_url||'', siteImages:(r.site_images && typeof r.site_images==='object') ? r.site_images : {}, headerAdPrice:Number(r.header_ad_price!=null?r.header_ad_price:50), headerAdDays:r.header_ad_days||5, headerAdSeconds:r.header_ad_seconds||10, headerAdEveryMin:r.header_ad_every_min||30, headerAdSlots:r.header_ad_slots!=null?r.header_ad_slots:100 }; }
+function settingsFromRow(r){ return { swipeEnabled:!!r.swipe_enabled, featuredSlots:r.featured_slots||12, featuredPrice:Number(r.featured_price!=null?r.featured_price:50), featuredDays:r.featured_days||3, bankAccountName:r.bank_account_name||'', bankAccountNumber:r.bank_account_number||'', adEnabled:!!r.ad_enabled, adMediaUrl:r.ad_media_url||'', adMediaType:r.ad_media_type==='video'?'video':'image', adLink:r.ad_link||'', adSeconds:r.ad_seconds||10, adSkipAfter:r.ad_skip_after!=null?r.ad_skip_after:5, heroImageUrl:r.hero_image_url||'', siteImages:(r.site_images && typeof r.site_images==='object') ? r.site_images : {}, headerAdPrice:Number(r.header_ad_price!=null?r.header_ad_price:50), headerAdDays:r.header_ad_days||5, headerAdSeconds:r.header_ad_seconds||20, headerAdEveryMin:r.header_ad_every_min||30, headerAdSlots:r.header_ad_slots!=null?r.header_ad_slots:100 }; }
 function featReqFromRow(r){ return { id:r.id, itemId:r.item_id, businessId:r.business_id, amount:Number(r.amount), days:r.days, paymentMethod:r.payment_method, status:r.status, slipUrl:r.slip_url||null, note:r.note||'', createdAt:new Date(r.created_at).getTime(), resolvedAt:r.resolved_at?new Date(r.resolved_at).getTime():null, startsAt:r.starts_at?new Date(r.starts_at).getTime():null, endsAt:r.ends_at?new Date(r.ends_at).getTime():null }; }
 function isApprovedItem(i){ return (i.approvalStatus||'approved')==='approved' && !i.paused && !i.heldAt; }   // listed: approved, not paused, not on hold
 // Personal sellers (businesses.kind 'personal'): someone selling things they
@@ -7685,7 +7685,7 @@ async function submitFeaturedRequest(itemId){
 // ---------- Header ads (2026-12-10, the owner's ask) ----------
 // The main header (the phone Home banner and the PC Home banner) is an
 // advertising panel. An ad is bought for headerAdPrice (MVR 50) per
-// headerAdDays (5 days) and is shown to every viewer for headerAdSeconds (10 s)
+// headerAdDays (5 days) and is shown to every viewer for headerAdSeconds (20 s)
 // once in every headerAdEveryMin (30 min); several due ads take turns in a
 // shuffled order. With no ad due, the app's own header shows. Only time the
 // banner is really on screen counts (hidden page, open popup or menu pause
@@ -7712,7 +7712,7 @@ function hdrAdsDue(){
   return liveHeaderAds().filter(a=>!(s[a.id] && now - s[a.id] < every))
     .sort((a,b)=>seededRank(a.id, _hdrAd.seed) - seededRank(b.id, _hdrAd.seed));
 }
-// An ad can be a picture or a video of up to headerAdSeconds (10 s). Uploads
+// An ad can be a picture or a video of up to headerAdSeconds (20 s). Uploads
 // keep their extension, so the link says which it is (a local preview is a
 // blob: link, so the draft also remembers the type).
 const HDR_VIDEO_RE = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
@@ -7735,14 +7735,14 @@ async function uploadAdMedia(f){
   if(!isVideo && !/^image\//.test(f.type)){ toast('Choose a picture or an MP4 video','bad'); return null; }
   if(isVideo){
     if(f.size > 25*1024*1024){ toast('The video is over 25 MB. Use a shorter or smaller video','bad'); return null; }
-    const max = Math.max(3, Number(DB.settings.headerAdSeconds)||10), d = await videoSeconds(f);
+    const max = Math.max(3, Number(DB.settings.headerAdSeconds)||20), d = await videoSeconds(f);
     if(d != null && d > max + 0.5){ toast(`The video is ${Math.round(d)} seconds. It can be up to ${max} seconds`,'bad'); return null; }
   } else if(f.size > 20*1024*1024){ toast('The picture is over 20 MB','bad'); return null; }
   toast(isVideo ? 'Uploading video…' : 'Uploading picture…');
   const url = sb ? await uploadItemPhoto(f) : URL.createObjectURL(f);
   return url ? { url, type: isVideo ? 'video' : 'image' } : null;
 }
-function hdrAdMs(){ return Math.max(3, Number(DB.settings.headerAdSeconds)||10) * 1000; }
+function hdrAdMs(){ return Math.max(3, Number(DB.settings.headerAdSeconds)||20) * 1000; }
 function hdrAdHost(){ return document.querySelector('.ph-banner') || document.querySelector('.desk-banner'); }
 function hdrAdPaused(){ return document.hidden || !!state.sheet || !!state.drawerOpen || !!document.querySelector('.open-ad'); }
 // The ad drawn over the banner (also put in by phBannerHTML / deskBannerHTML,

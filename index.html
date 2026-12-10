@@ -3201,6 +3201,20 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .handover-lbl{display:flex; align-items:center; gap:6px; font-size:.78em; margin-bottom:4px;}
   .handover-lbl svg.li{width:15px; height:15px; flex:none; color:var(--lagoon-700);}
 .ip-pickup{display:flex; gap:8px; align-items:flex-start;} .ip-pickup svg{width:18px; height:18px; flex:none; margin-top:1px;}
+.opt-editor > summary.opt-head{list-style:none; cursor:pointer; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; margin:0;}
+.opt-editor > summary.opt-head::-webkit-details-marker{display:none;}
+.opt-head-txt{display:flex; flex-direction:column; gap:2px; min-width:0;}
+.opt-head-txt .opt-sum{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.opt-editor > summary.opt-head svg{width:20px; height:20px; flex:none; transition:transform .2s;}
+.opt-editor[open] > summary.opt-head svg{transform:rotate(180deg);}
+.opt-editor[open] > summary.opt-head{margin-bottom:6px;}
+.opt-help{font-size:.8em; margin-bottom:10px;}
+.opt-row-chips > label.opt-pick{display:flex; align-items:center; gap:10px; margin-bottom:8px; font-weight:600; cursor:pointer;}
+.opt-editor .opt-row-chips + .opt-row-chips{border-top:1px solid rgba(138,101,18,.14); padding-top:10px;}
+.opt-row.off .opt-body{display:none;}
+.opt-row.off .opt-pick{margin-bottom:2px;}
+.opt-custom-row .opt-custom{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:8px;}
+.opt-custom-row.off .opt-custom{display:none;}
 </style>
 </head>
 <body>
@@ -16545,6 +16559,7 @@ function toggleOptChip(btn){
   const list = parseOptValues(hid.value); const v = btn.getAttribute('data-v');
   const k = list.indexOf(v); if(k>=0) list.splice(k,1); else list.push(v);
   hid.value = list.join(', '); btn.classList.toggle('on', k<0); btn.setAttribute('aria-pressed', String(k<0));
+  updateOptSummary(row);
 }
 function addOptValues(btn){
   const row = btn.closest('.opt-row'); const hid = row.querySelector('input[data-opt-name]'); const inp = row.querySelector('input[data-opt-add]');
@@ -16552,35 +16567,58 @@ function addOptValues(btn){
   const list = [...new Set([...parseOptValues(hid.value), ...more])];
   hid.value = list.join(', '); inp.value = '';
   row.querySelector('.opt-chips').innerHTML = optChipsHTML(hid.getAttribute('data-opt-name'), list);
+  updateOptSummary(row);
 }
-function optionsEditorHTML(prefix, cat, opts){
+function optionsEditorHTML(prefix, cat, opts, open){
   opts = opts || {};
   const names = [...new Set([...(CATEGORY_OPTIONS[cat] || ['Option']), ...Object.keys(opts)])];
-  return `<div class="opt-editor" id="${prefix}_opts" data-cat="${escapeAttr(cat||'')}">
-    <div class="opt-head"><strong>Options (optional)</strong><span class="muted">Tap the choices this item comes in. Customers pick one of each before adding to cart.</span></div>
-    ${names.map(n=>`<div class="opt-row opt-row-chips"><label>${escapeAttr(n)}</label>
+  return `<details class="opt-editor" id="${prefix}_opts" data-cat="${escapeAttr(cat||'')}"${open?' open':''}>
+    <summary class="opt-head"><span class="opt-head-txt"><strong>Options (optional)</strong><span class="muted opt-sum">${optSummaryText(opts)}</span></span>${ICON_CHEVRON_DOWN}</summary>
+    <p class="muted opt-help">Tick the options this item comes in, then tap its choices. Customers pick one of each before adding to cart.</p>
+    ${names.map(n=>{ const on = (opts[n]||[]).length>0; return `<div class="opt-row opt-row-chips${on?'':' off'}">
+      <label class="chk-row opt-pick"><input type="checkbox" data-opt-on ${on?'checked':''} onchange="toggleOptRow(this)"><span class="chk-circle">${checkmarkSvg()}</span><span>${escapeAttr(n)}</span></label>
+      <div class="opt-body">
       <input type="hidden" data-opt-name="${escapeAttr(n)}" value="${escapeAttr((opts[n]||[]).join(', '))}">
       <div class="opt-chips">${optChipsHTML(n, opts[n]||[])}</div>
       <div class="opt-add"><input data-opt-add placeholder="${escapeAttr(OPTION_PRESETS[n] ? 'Add another, e.g. '+(n==='Size'?'38':'Teal') : 'Add, e.g. '+(OPTION_HINTS[n]||'Small, Large'))}" aria-label="Add ${escapeAttr(n)} values" onkeydown="if(event.key==='Enter'){event.preventDefault(); addOptValues(this);}"><button type="button" class="btn btn-ghost btn-sm" onclick="addOptValues(this)">Add</button></div>
-    </div>`).join('')}
-    <div class="opt-row opt-custom"><input data-opt-custom-name placeholder="Another option, e.g. Scent" aria-label="Option name"><input data-opt-custom-vals placeholder="Values, e.g. Rose, Oud" aria-label="Option values"></div>
-  </div>`;
+      </div>
+    </div>`; }).join('')}
+    <div class="opt-row opt-row-chips opt-custom-row off">
+      <label class="chk-row opt-pick"><input type="checkbox" data-opt-on onchange="toggleOptRow(this)"><span class="chk-circle">${checkmarkSvg()}</span><span>Another option</span></label>
+      <div class="opt-body opt-custom"><input data-opt-custom-name placeholder="Option name, e.g. Scent" aria-label="Option name" oninput="updateOptSummary(this)"><input data-opt-custom-vals placeholder="Values, e.g. Rose, Oud" aria-label="Option values" oninput="updateOptSummary(this)"></div>
+    </div>
+  </details>`;
+}
+function optSummaryText(opts){
+  const parts = Object.entries(opts||{}).filter(([,v])=>v && v.length).map(([n,v])=>`${n}: ${v.join(', ')}`);
+  return parts.length ? escapeAttr(parts.join(' · ')) : 'None added. Tap to add sizes, colours and more';
+}
+function toggleOptRow(chk){
+  const row = chk.closest('.opt-row'); row.classList.toggle('off', !chk.checked);
+  if(chk.checked){ const f = row.querySelector('.opt-custom input, input[data-opt-add]'); if(row.classList.contains('opt-custom-row') && f) f.focus(); }
+  updateOptSummary(chk);
+}
+function updateOptSummary(el){
+  const box = el.closest('.opt-editor'); if(!box) return;
+  const sum = box.querySelector('.opt-sum'); if(sum) sum.innerHTML = optSummaryText(readOptionsEditor(box.id.replace(/_opts$/,'')));
 }
 function readOptionsEditor(prefix){
   const box = document.getElementById(prefix+'_opts'); const out = {};
   if(!box) return out;
   box.querySelectorAll('input[data-opt-name]').forEach(inp=>{
-    const row = inp.closest('.opt-row'); const pend = row && row.querySelector('input[data-opt-add]');
+    const row = inp.closest('.opt-row'); if(row && row.classList.contains('off')) return;   // option not ticked
+    const pend = row && row.querySelector('input[data-opt-add]');
     const list = [...new Set([...parseOptValues(inp.value), ...(pend ? parseOptValues(pend.value) : [])])];   // typed but not added yet counts too
     if(list.length) out[inp.getAttribute('data-opt-name')] = list; });
   const cn = box.querySelector('input[data-opt-custom-name]'), cv = box.querySelector('input[data-opt-custom-vals]');
-  if(cn && cv){ const n = tidyOptName(cn.value), list = parseOptValues(cv.value); if(n && list.length) out[n] = list; }
+  const crow = cn && cn.closest('.opt-row');
+  if(cn && cv && !(crow && crow.classList.contains('off'))){ const n = tidyOptName(cn.value), list = parseOptValues(cv.value); if(n && list.length) out[n] = list; }
   return out;
 }
 function refreshOptionsEditor(sel){
   const prefix = sel.id.replace(/_cat$/,''); const box = document.getElementById(prefix+'_opts'); if(!box) return;
   const current = readOptionsEditor(prefix);
-  box.outerHTML = optionsEditorHTML(prefix, sel.value, current);
+  box.outerHTML = optionsEditorHTML(prefix, sel.value, current, box.open);
 }
 function addToCart(itemId){
   if(sb && !state.authed){ state.pendingCartItemId = itemId; openSheet('signIn', {intent:'cart'}); return; }

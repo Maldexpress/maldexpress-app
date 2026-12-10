@@ -3164,7 +3164,11 @@ const FIREBASE_CONFIG = {
   appId: "1:274896174071:web:26e00205bd94fa996b4cf2"
 };
 const FB_LIB_MISSING = SB_CONFIGURED && !(window.firebase && typeof window.firebase.initializeApp === 'function' && window.firebase.auth);
-const fbAuth = (SB_CONFIGURED && !FB_LIB_MISSING) ? (window.firebase.initializeApp(FIREBASE_CONFIG), window.firebase.auth()) : null;
+// The admin page (?admin) keeps its own sign-in (2026-12-10): Firebase saves
+// a sign-in per app name, so a separately named app means signing in to the
+// admin page with one account leaves the shop tabs signed in as they were.
+const FB_APP_NAME = (typeof location!=='undefined' && /[?&]admin\b/.test(location.search)) ? 'admin' : '[DEFAULT]';
+const fbAuth = (SB_CONFIGURED && !FB_LIB_MISSING) ? window.firebase.initializeApp(FIREBASE_CONFIG, FB_APP_NAME).auth() : null;
 // Supabase gets the signed-in Firebase user's ID token on every request
 // (third-party auth). The database's public.app_uid() only accepts tokens
 // from this Firebase project with a verified email, so an unverified

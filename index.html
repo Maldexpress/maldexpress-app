@@ -3196,6 +3196,10 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .slip-check .sc-hint{display:block; font-size:.92em; opacity:.9;}
   .sc-spin{flex:none; width:14px; height:14px; border-radius:50%; border:2px solid rgba(138,101,18,.25); border-top-color:var(--lagoon-500); animation:scSpin .8s linear infinite;}
   @keyframes scSpin{to{transform:rotate(360deg)}}
+
+  /* Pickup / handover card in the customer's order (2026-12-10) */
+  .handover-lbl{display:flex; align-items:center; gap:6px; font-size:.78em; margin-bottom:4px;}
+  .handover-lbl svg.li{width:15px; height:15px; flex:none; color:var(--lagoon-700);}
 </style>
 </head>
 <body>
@@ -18544,11 +18548,10 @@ function sheetCustOrderDetail(){
   ${biz && biz.phone ? contactHTML(biz.phone, biz.name) : ''}
   ${o.route && o.route!=='male_zone' ? `<p class="route-note">⛴️ ${routeLabel(o)}${routeNeedsStoreCharge(o.route) && o.paymentStatus==='awaiting_approval' ? '. The store will add the delivery charge when it confirms' : ''}</p>` : ''}
   ${o.status==='out_for_delivery' ? `<div class="status-pill mid" style="display:inline-block; margin-bottom:10px;">🚚 Out for delivery</div>` : ''}
-  ${o.deliveryTargetType==='pickup' ? `
+  ${o.deliveryTargetType==='pickup' && (DELIVERY_ON || o.rentalItemId) ? `
   <div class="glass card tight" style="margin-bottom:12px;">
-    <p class="muted" style="font-size:.78em; margin-bottom:4px;">${!DELIVERY_ON && !o.rentalItemId ? `📦 Pickup or the seller's own delivery` : '📦 Pickup from'}</p>
+    <p class="muted handover-lbl">${lineIcon('box')}<span>Pickup from</span></p>
     <p style="font-weight:700;">${o.pickupLocation||'Contact the store for pickup details'}</p>
-    ${!DELIVERY_ON && !o.rentalItemId && o.status!=='delivered' && o.status!=='declined' ? `<p class="muted" style="font-size:.82em; margin-top:4px;">Arrange the handover with ${escapeAttr(o.businessName||'the seller')} by call, WhatsApp or Viber.</p>` : ''}
   </div>` : o.receiverName ? `
   <div class="glass card tight" style="margin-bottom:12px;">
     <p class="muted" style="font-size:.78em; margin-bottom:4px;">${o.deliveryTargetType==='boat'?'🚤 Boat delivery':'📍 Receiver'}</p>

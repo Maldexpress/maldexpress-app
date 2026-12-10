@@ -3118,6 +3118,11 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .had-admin-img{position:relative; aspect-ratio:2 / 1; border-radius:14px; overflow:hidden; background:#2A1F0A;}
   .had-admin-img img, .had-admin-img video{width:100%; height:100%; object-fit:cover; display:block;}
   .had-admin-title{position:absolute; left:10px; right:10px; bottom:8px; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.6);}
+
+  /* PC at 90% (2026-12-10, the owner's ask: the 90% browser zoom is the default
+     look on PC): everything (text, spacing, page width) is drawn at 90%.
+     The browser's own zoom and the Settings text size still work on top. */
+  @media (min-width:1024px){ html{zoom:.9;} }
 </style>
 </head>
 <body>
@@ -6302,7 +6307,7 @@ function toast(msg, kind='good'){
   if(wrap){
     if(checkoutBar){
       const rect = checkoutBar.getBoundingClientRect();
-      wrap.style.bottom = Math.round(window.innerHeight - rect.top + 10) + 'px';
+      wrap.style.bottom = Math.round((window.innerHeight - rect.top) / pageZoom() + 10) + 'px';
     } else {
       wrap.style.bottom = '';
     }
@@ -6488,7 +6493,7 @@ const _shownImgs = new Set();   // photo URLs already on screen once (they don't
 function syncSelBarTop(){
   const tb = document.querySelector('#app .topbar'); if(!tb) return;
   const pos = getComputedStyle(tb).position;
-  const h = (pos==='sticky' || pos==='fixed') ? Math.round(tb.getBoundingClientRect().height) : 0;
+  const h = (pos==='sticky' || pos==='fixed') ? Math.round(tb.getBoundingClientRect().height / pageZoom()) : 0;   // screen px → CSS px (PC is zoomed)
   document.documentElement.style.setProperty('--tb-h', (h + 8) + 'px');
 }
 window.addEventListener('resize', ()=>syncSelBarTop());
@@ -13221,7 +13226,10 @@ document.addEventListener('error', e=>{
   const w = img.closest('.img-wrap, .ip-photo'); if(w) w.classList.remove('img-loading');
   img.replaceWith(wrap.firstElementChild);
 }, true);
-function setPageWidthVar(){ document.documentElement.style.setProperty('--vw', document.documentElement.clientWidth + 'px'); }
+// PC shows the whole app at 90% (html zoom, 2026-12-10), so the page's own
+// width in CSS pixels is the screen width divided by that zoom.
+function pageZoom(){ const z = parseFloat(getComputedStyle(document.documentElement).zoom); return z > 0 ? z : 1; }
+function setPageWidthVar(){ document.documentElement.style.setProperty('--vw', (document.documentElement.clientWidth / pageZoom()) + 'px'); }
 window.addEventListener('resize', setPageWidthVar); setPageWidthVar();
 // ===== PC right panel: Cart / Saved / Orders / Account (2026-12-01) =====
 // On the PC shopping site these open in a glass panel docked on the right
@@ -15628,7 +15636,8 @@ function flyToCart(fromEl){
   const btn = cartTarget(); if(!btn) return;
   const bump = () => { const t = cartTarget(); if(!t) return; t.classList.remove('cart-bump'); void t.offsetWidth; t.classList.add('cart-bump'); };
   if(matchMedia('(prefers-reduced-motion: reduce)').matches || !fromEl || !fromEl.animate){ bump(); return; }
-  const a = fromEl.getBoundingClientRect(), b = btn.getBoundingClientRect();
+  const z = pageZoom(), zr = r=>({ left:r.left/z, top:r.top/z, width:r.width/z, height:r.height/z });   // screen px → CSS px (PC is zoomed)
+  const a = zr(fromEl.getBoundingClientRect()), b = zr(btn.getBoundingClientRect());
   if(!a.width){ bump(); return; }
   const ghost = document.createElement('div');
   ghost.className = 'fly-cart';
@@ -17469,7 +17478,7 @@ function toggleAuthPass(btn){
 // the picture) placed at 62% of the panel, clamped so no edge shows.
 function layoutAuthScene(){
   const art = document.querySelector('.auth-art'), sc = art && art.querySelector('.aa-scene'); if(!sc) return;
-  const r = art.getBoundingClientRect(); if(!r.width || !r.height) return;
+  const r0 = art.getBoundingClientRect(), z = pageZoom(), r = { width:r0.width/z, height:r0.height/z }; if(!r.width || !r.height) return;   // CSS px (PC is zoomed)
   // A tall panel (PC dialog) shows the picture larger and lower, so the name has the top to itself.
   const tall = r.height > r.width;
   // In a tall panel the subjects fill the lower 62%, so they sit below the name.

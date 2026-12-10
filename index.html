@@ -7697,20 +7697,27 @@ function hdrAdFromRow(r){ return { id:r.id, businessId:r.business_id||null, owne
 function liveHeaderAds(){ const now = Date.now(); return (DB.headerAds||[]).filter(a=>a.status==='approved' && a.imageUrl && a.startsAt && a.startsAt<=now && a.endsAt>now); }
 function headerAdSpotsUsed(){ return liveHeaderAds().length; }
 const HDR_AD_KEY = 'mx_hdr_ads';
-let _hdrAd = { cur:null, shown:0, seen:null, timer:null, last:0, seed:0 };
-function hdrAdSeen(){
-  if(!_hdrAd.seen){ try{ _hdrAd.seen = JSON.parse(localStorage.getItem(HDR_AD_KEY)||'{}') || {}; }catch(e){ _hdrAd.seen = {}; } }
-  return _hdrAd.seen;
+let _hdrAd = { cur:null, shown:0, seen:null, prev:null, timer:null, last:0, seed:(Math.random()*1e9)|0 };
+// Each time the app is opened every live ad is due again, in a new shuffled
+// order. Ads this viewer hasn't seen recently (prev, from localStorage) go
+// first; ones shown on an earlier visit follow, so even with few new ads the
+// header still shows ads. Within one visit an ad waits headerAdEveryMin.
+function hdrAdPrev(){
+  if(!_hdrAd.prev){ try{ _hdrAd.prev = JSON.parse(localStorage.getItem(HDR_AD_KEY)||'{}') || {}; }catch(e){ _hdrAd.prev = {}; } }
+  return _hdrAd.prev;
 }
+function hdrAdSeen(){ hdrAdPrev(); if(!_hdrAd.seen) _hdrAd.seen = {}; return _hdrAd.seen; }
 function hdrAdMark(id){
-  const s = hdrAdSeen(), now = Date.now(); s[id] = now;
-  Object.keys(s).forEach(k=>{ if(now - s[k] > 864e5) delete s[k]; });   // keep it small
-  try{ localStorage.setItem(HDR_AD_KEY, JSON.stringify(s)); }catch(e){}
+  const now = Date.now(); hdrAdSeen()[id] = now;
+  const keep = Object.assign({}, hdrAdPrev(), _hdrAd.seen);
+  Object.keys(keep).forEach(k=>{ if(now - keep[k] > 864e5) delete keep[k]; });   // keep it small
+  try{ localStorage.setItem(HDR_AD_KEY, JSON.stringify(keep)); }catch(e){}
 }
 function hdrAdsDue(){
-  const every = Math.max(1, Number(DB.settings.headerAdEveryMin)||30) * 60000, s = hdrAdSeen(), now = Date.now();
+  const every = Math.max(1, Number(DB.settings.headerAdEveryMin)||30) * 60000, s = hdrAdSeen(), p = hdrAdPrev(), now = Date.now();
+  const before = a => (p[a.id] && now - p[a.id] < every) ? 1 : 0;   // shown on an earlier visit lately
   return liveHeaderAds().filter(a=>!(s[a.id] && now - s[a.id] < every))
-    .sort((a,b)=>seededRank(a.id, _hdrAd.seed) - seededRank(b.id, _hdrAd.seed));
+    .sort((a,b)=>(before(a) - before(b)) || (seededRank(a.id, _hdrAd.seed) - seededRank(b.id, _hdrAd.seed)));
 }
 // An ad can be a picture or a video of up to headerAdSeconds (20 s). Uploads
 // keep their extension, so the link says which it is (a local preview is a
@@ -7778,9 +7785,8 @@ function hdrAdTick(){
   }
   const due = hdrAdsDue();
   if(due.length){
-    if(!_hdrAd.cur && !_hdrAd.seed) _hdrAd.seed = (Math.random()*1e9)|0;
     _hdrAd.cur = due[0]; _hdrAd.shown = 0;
-  } else _hdrAd.seed = 0;                   // a new shuffle for the next round
+  } else _hdrAd.seed = (Math.random()*1e9)|0;   // a new shuffle for the next round
   hdrAdSync();
 }
 function ensureHdrAdTimer(){ if(!_hdrAd.timer){ _hdrAd.last = Date.now(); _hdrAd.timer = setInterval(hdrAdTick, 250); } }

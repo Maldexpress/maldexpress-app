@@ -3138,6 +3138,10 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .stat-btn:hover{box-shadow:var(--shadow-lift, 0 10px 26px rgba(42,31,10,.14));}
   .stat-btn:active{transform:scale(.97);}
   .chip-clear{font:inherit; font-size:.82em; font-weight:600; padding:6px 12px; border-radius:999px; border:1px solid rgba(138,101,18,.3); background:#fff; color:var(--lagoon-700); cursor:pointer;}
+
+  .section-head .sa-edit{width:34px; height:34px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:#fff; border:1px solid rgba(138,101,18,.22); color:var(--lagoon-700); box-shadow:var(--shadow); cursor:pointer;}
+  .section-head .sa-edit svg{width:16px; height:16px;}
+  .section-head .sa-edit:hover{background:#FBF3DF;}
 </style>
 </head>
 <body>
@@ -9626,7 +9630,7 @@ function renderBizHome(biz,t){
         </div>`}
       </div>
       <div class="section">
-        <div class="section-head"><h2>Store account</h2></div>
+        <div class="section-head"><h2>Store account</h2><button class="iconbtn sa-edit" aria-label="Edit bank account" title="Edit bank account" onclick="editStoreBank()">${lineIcon('pencil')}</button></div>
         <div class="glass card">
           <div class="row between"><span class="muted">Account name</span><strong style="word-break:break-all; text-align:right;">${biz.accountName}</strong></div>
           <div class="divider"></div>
@@ -11943,6 +11947,11 @@ async function markPayoutPaid(id){
 const APP_VERSION = 'Maarukeytu v1.0';
 function settingsSectionLabel(text){
   return `<p class="muted" style="font-size:.78em; font-weight:700; text-transform:uppercase; letter-spacing:.4px; margin:18px 0 8px;">${text}</p>`;
+}
+// Store home → Store account ✎: Store settings, scrolled to the bank account.
+function editStoreBank(){
+  openSheet('bizSettings');
+  setTimeout(()=>{ const el = document.getElementById('s_accname'); if(!el) return; el.scrollIntoView({ block:'center', behavior:'smooth' }); try{ el.focus({ preventScroll:true }); }catch(e){} }, 350);
 }
 function sheetBizSettings(){
   const biz = currentBiz();

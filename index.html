@@ -3200,9 +3200,6 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   /* Pickup / handover card in the customer's order (2026-12-10) */
   .handover-lbl{display:flex; align-items:center; gap:6px; font-size:.78em; margin-bottom:4px;}
   .handover-lbl svg.li{width:15px; height:15px; flex:none; color:var(--lagoon-700);}
-  .glass.card .contact-row{margin-top:10px;}
-  .glass.card .contact-row .contact-btns{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
-  .glass.card .contact-row .contact-btn{min-width:0; margin:0;}
 </style>
 </head>
 <body>
@@ -5146,7 +5143,6 @@ function payChoiceHTML(biz, cash, label){
 }
 // Call / WhatsApp / Viber for a Maldives number, so a store and its
 // customer can sort things out before (and after) payment.
-let _handoverInCard = false;
 function contactHTML(phone, who){
   const digits = String(phone||'').replace(/\D/g,'');
   if(digits.length < 7) return '';
@@ -18549,15 +18545,13 @@ function sheetCustOrderDetail(){
     ${paymentStatusPill(o)}
   </div>
   <p class="muted" style="font-size:.85em; margin:4px 0 8px;">${o.businessName} · ${new Date(o.createdAt).toLocaleString()}</p>
-  ${(()=>{ _handoverInCard = o.deliveryTargetType==='pickup' && !DELIVERY_ON && !o.rentalItemId && o.status!=='delivered' && o.status!=='declined'; return ''; })()}
-  ${biz && biz.phone && !_handoverInCard ? contactHTML(biz.phone, biz.name) : ''}
+  ${biz && biz.phone ? contactHTML(biz.phone, biz.name) : ''}
   ${o.route && o.route!=='male_zone' ? `<p class="route-note">⛴️ ${routeLabel(o)}${routeNeedsStoreCharge(o.route) && o.paymentStatus==='awaiting_approval' ? '. The store will add the delivery charge when it confirms' : ''}</p>` : ''}
   ${o.status==='out_for_delivery' ? `<div class="status-pill mid" style="display:inline-block; margin-bottom:10px;">🚚 Out for delivery</div>` : ''}
-  ${o.deliveryTargetType==='pickup' ? `
+  ${o.deliveryTargetType==='pickup' && (DELIVERY_ON || o.rentalItemId) ? `
   <div class="glass card tight" style="margin-bottom:12px;">
-    <p class="muted handover-lbl">${lineIcon('box')}<span>${!DELIVERY_ON && !o.rentalItemId ? `Pickup or the seller's own delivery` : 'Pickup from'}</span></p>
+    <p class="muted handover-lbl">${lineIcon('box')}<span>Pickup from</span></p>
     <p style="font-weight:700;">${o.pickupLocation||'Contact the store for pickup details'}</p>
-    ${_handoverInCard ? `<p class="muted" style="font-size:.82em; margin-top:4px;">Arrange the handover with ${escapeAttr(o.businessName||'the seller')}:</p>${biz && biz.phone ? contactHTML(biz.phone, biz.name) : ''}` : ''}
   </div>` : o.receiverName ? `
   <div class="glass card tight" style="margin-bottom:12px;">
     <p class="muted" style="font-size:.78em; margin-bottom:4px;">${o.deliveryTargetType==='boat'?'🚤 Boat delivery':'📍 Receiver'}</p>

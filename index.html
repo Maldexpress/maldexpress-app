@@ -3222,7 +3222,9 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
 .feat-grid .top-card .info > .row{width:100%; min-width:0;}
 .feat-grid .top-card .price{font-size:max(10px, .76em) !important; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:clip; min-width:0;}
 .feat-grid .top-card .discount-badge, .feat-grid .top-card .deliv-note{display:none !important;}
-.feat-grid .top-card .sale-cd{font-size:max(9px, .64em); padding:1px 6px 1px 4px; margin-top:1px; gap:3px; white-space:nowrap; overflow:hidden;}
+.feat-grid .top-card{position:relative;}
+.feat-grid .top-card .sale-cd{position:absolute; top:40px; right:6px; z-index:3; margin:0 !important; font-size:max(9px, .62em); padding:2px 6px 2px 4px; gap:3px; white-space:nowrap; background:rgba(255,255,255,.94); box-shadow:0 2px 6px rgba(60,40,0,.14); pointer-events:none;}
+.feat-grid .top-card .info{padding-bottom:6px !important;}
 .feat-grid .top-card .sale-cd svg.li{width:9px; height:9px;}
 </style>
 </head>

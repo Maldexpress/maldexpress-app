@@ -1079,7 +1079,7 @@
   .feat-panel .feat-grid .top-card .img-wrap{border-radius:14px; box-shadow:0 0 0 1.5px #F3C94F, 0 4px 12px rgba(160,110,10,.15);}
   .feat-panel .feat-grid .top-card .img-wrap > div:first-child{font-size:1.6em;}
   .feat-panel .feat-grid .top-card .info{padding:5px 1px 0;}
-  .feat-panel .feat-grid .top-card h3{font-size:.74em;}
+  .feat-panel .feat-grid .top-card h3{font-size:max(10px, .84em); font-weight:600; line-height:1.25; margin:0 0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .feat-panel .feat-grid .top-card .price{font-size:.78em; white-space:nowrap;}
   .feat-panel .feat-grid .top-card .info .muted, .feat-panel .feat-grid .top-card .info small{font-size:.66em;}
   .feat-panel .feat-grid .feat-badge{display:none;}
@@ -3138,6 +3138,41 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .stat-btn:hover{box-shadow:var(--shadow-lift, 0 10px 26px rgba(42,31,10,.14));}
   .stat-btn:active{transform:scale(.97);}
   .chip-clear{font:inherit; font-size:.82em; font-weight:600; padding:6px 12px; border-radius:999px; border:1px solid rgba(138,101,18,.3); background:#fff; color:var(--lagoon-700); cursor:pointer;}
+
+  .section-head .sa-edit{width:34px; height:34px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:#fff; border:1px solid rgba(138,101,18,.22); color:var(--lagoon-700); box-shadow:var(--shadow); cursor:pointer;}
+  .section-head .sa-edit svg{width:16px; height:16px;}
+  .section-head .sa-edit:hover{background:#FBF3DF;}
+
+  /* Auction card and bid bar (2026-12-10, the owner's ask: a smaller, tidier bid box) */
+  .auc-card{padding:14px; border-radius:22px; display:flex; flex-direction:column; gap:12px;}
+  .auc-top{display:flex; gap:12px; align-items:flex-start; min-width:0;}
+  .auc-thumb{flex:none; width:64px; height:64px; border-radius:16px; overflow:hidden; cursor:pointer; background:#F6EEDC;}
+  .auc-thumb img, .auc-thumb > *{width:100%; height:100%; object-fit:cover; display:block;}
+  .auc-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:8px;}
+  .auc-head{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
+  .auc-head h3{font-size:1em; line-height:1.25; margin:0; cursor:pointer; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+  .auc-time{flex:none; display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; font-size:.74em; font-weight:700; background:#FBEBD0; color:#7A4E0C; white-space:nowrap;}
+  .auc-time.over{background:#F6DEDC; color:#9B2C24;}
+  .auc-stats{display:grid; grid-template-columns:1.25fr .7fr 1.05fr; gap:6px; max-width:560px;}
+  .auc-store{margin:0; font-size:.78em;}
+  .auc-stats > div{min-width:0; padding:6px 9px; border-radius:12px; background:rgba(243,234,214,.6);}
+  .auc-stats span{display:block; font-size:.68em; color:var(--ink-600, #6B5A38); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .auc-stats strong{display:block; font-size:.86em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .auc-end-note{margin:0; font-size:.86em; color:var(--ink-600, #6B5A38);}
+  .auc-bid{border-top:1px solid rgba(138,101,18,.14); padding-top:12px;}
+  .bid-bar{display:flex; gap:8px; align-items:stretch; max-width:440px;}
+  .bid-bar .bid-step{flex:1; min-width:0; height:42px; display:flex; align-items:stretch; border:1px solid rgba(138,101,18,.28); border-radius:12px; background:#fff; overflow:hidden;}
+  .bid-bar .bs-btn{flex:none; width:38px; border:0; background:#F7F0E1; color:var(--ink-900); font-size:1.15em; font-weight:700; cursor:pointer;}
+  .bid-bar .bs-btn:hover{background:#F1E4C6;} .bid-bar .bs-btn:active{background:#EAD9B0;}
+  .bid-bar .bs-field{flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:5px; padding:0 6px; cursor:text;}
+  .bid-bar .bs-cur{font-size:.74em; font-weight:700; color:var(--ink-600, #6B5A38);}
+  .bid-bar .bid-step input{flex:0 1 auto; width:8ch; min-width:0; height:100%; border:0 !important; box-shadow:none !important; background:transparent !important; text-align:left; font-weight:700; font-size:max(16px, 1em); padding:0 !important; border-radius:0 !important; -moz-appearance:textfield;}
+  .bid-bar .bid-step input::-webkit-outer-spin-button, .bid-bar .bid-step input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+  .bid-bar .bid-step:has(input:focus){border-color:var(--lagoon-500); box-shadow:0 0 0 3px rgba(201,150,46,.2);}
+  .bid-bar .bid-go{flex:none; width:auto !important; height:42px; min-height:42px; padding:0 22px !important; margin:0 !important; border-radius:12px !important;}
+  .bid-bar + .bid-info{margin:7px 2px 0; font-size:.76em;}
+
+  .stores-types{margin:0 0 14px;}
 </style>
 </head>
 <body>
@@ -6010,9 +6045,19 @@ async function declineAuctionOffer(id){
 function bidInputHTML(auction){
   const min = auctionMinNextBid(auction), d = _bidDraft[auction.id];
   const val = d && d >= min ? d : min;
+  const inc = Number(auction.bidIncrement) || 0;
   return `<div class="bid-step">
-    <input type="number" inputmode="decimal" id="bidInput_${auction.id}" min="${min}" step="any" value="${val}" aria-label="Your bid (at least ${money(min)})" placeholder="Min ${money(min)}" oninput="_bidDraft['${auction.id}']=Number(this.value)||0">
+    ${inc > 0 ? `<button type="button" class="bs-btn" aria-label="Lower by ${money(inc)}" onclick="stepBid('${auction.id}', -1)">−</button>` : ''}
+    <label class="bs-field"><span class="bs-cur" aria-hidden="true">MVR</span><input type="number" inputmode="decimal" id="bidInput_${auction.id}" min="${min}" step="any" value="${val}" aria-label="Your bid (at least ${money(min)})" placeholder="${min}" oninput="_bidDraft['${auction.id}']=Number(this.value)||0"></label>
+    ${inc > 0 ? `<button type="button" class="bs-btn" aria-label="Raise by ${money(inc)}" onclick="stepBid('${auction.id}', 1)">+</button>` : ''}
   </div>`;
+}
+// − / + beside the bid box: one bid step down or up, never below the lowest accepted bid.
+function stepBid(auctionId, dir){
+  const a = DB.auctions.find(x=>x.id===auctionId), el = document.getElementById('bidInput_'+auctionId); if(!a || !el) return;
+  const min = auctionMinNextBid(a), inc = Number(a.bidIncrement) || 1;
+  const v = Math.max(min, Math.round(((Number(el.value) || min) + dir * inc) * 100) / 100);
+  el.value = v; _bidDraft[auctionId] = v;
 }
 // Under the bid box: the lowest bid accepted now and the step bids go up by.
 function bidInfoHTML(auction){
@@ -9626,7 +9671,7 @@ function renderBizHome(biz,t){
         </div>`}
       </div>
       <div class="section">
-        <div class="section-head"><h2>Store account</h2></div>
+        <div class="section-head"><h2>Store account</h2><button class="iconbtn sa-edit" aria-label="Edit bank account" title="Edit bank account" onclick="editStoreBank()">${lineIcon('pencil')}</button></div>
         <div class="glass card">
           <div class="row between"><span class="muted">Account name</span><strong style="word-break:break-all; text-align:right;">${biz.accountName}</strong></div>
           <div class="divider"></div>
@@ -11944,6 +11989,11 @@ const APP_VERSION = 'Maarukeytu v1.0';
 function settingsSectionLabel(text){
   return `<p class="muted" style="font-size:.78em; font-weight:700; text-transform:uppercase; letter-spacing:.4px; margin:18px 0 8px;">${text}</p>`;
 }
+// Store home → Store account ✎: Store settings, scrolled to the bank account.
+function editStoreBank(){
+  openSheet('bizSettings');
+  setTimeout(()=>{ const el = document.getElementById('s_accname'); if(!el) return; el.scrollIntoView({ block:'center', behavior:'smooth' }); try{ el.focus({ preventScroll:true }); }catch(e){} }, 350);
+}
 function sheetBizSettings(){
   const biz = currentBiz();
   const missingPhotoCount = DB.items.filter(i=>i.businessId===biz.id && !i.imageUrl).length;
@@ -13048,25 +13098,33 @@ function renderCustFavourites(){
 // by store. Reached from the drawer's "Browse stores" item.
 function renderCustStoresList(){
   const fol = state.storesFilter==='following' && Object.keys(state.follows||{}).length;
+  // Follows the Buy now / Auctions / Rentals tab (2026-12-10, the owner's ask):
+  // each store shows only its listings of that type; stores without any are left out.
+  const type = state.homeListingType || 'buy_now';
+  const storeTab = type==='auction' ? 'auction' : type==='rental' ? 'rental' : 'buyNow';
+  const ofType = i => (i.listingType||'buy_now')===type && (type!=='auction' || (()=>{ const a = auctionForItem(i.id); return a && a.status==='active' && Date.now() < a.endTime; })());
   const stores = DB.businesses.filter(b=>!isPersonal(b) && (!fol || isFollowing(b.id)))
-    .map(b=>({ biz:b, items: DB.items.filter(i=>i.businessId===b.id && isApprovedItem(i)) }))
-    .filter(s=>s.items.length);
+    .map(b=>({ biz:b, items: DB.items.filter(i=>i.businessId===b.id && isApprovedItem(i) && ofType(i)) }))
+    .filter(s=>s.items.length)
+    .sort((a,b)=>b.items.length - a.items.length);
+  const typeWord = type==='auction' ? 'auctions' : type==='rental' ? 'rentals' : 'Buy now items';
   const nFol = Object.keys(state.follows||{}).length;
   document.getElementById('app').innerHTML = wrapShell('customer','custHome', `
-    ${topbar('Stores', `${stores.length} store${stores.length===1?'':'s'}`)}
+    ${topbar('Stores', `${stores.length} store${stores.length===1?'':'s'} with ${typeWord}`)}
     <div style="padding:4px 0 0;">
+      <div class="tabs biz-types stores-types" role="tablist" aria-label="Listing type">${Object.keys(LISTING_TYPE_META).map(k=>`<button class="tab bt ${k===type?'active on':''}" role="tab" aria-selected="${k===type}" onclick="state.homeListingType='${k}'; state.homeCategory='All'; render()"><span aria-hidden="true">${LISTING_TYPE_META[k].icon}</span><span>${LISTING_TYPE_META[k].label}</span></button>`).join('')}</div>
       ${nFol ? `<div class="chips stores-chips"><button class="chip ${fol?'':'active'}" onclick="state.storesFilter='all'; render()">All stores</button><button class="chip ${fol?'active':''}" onclick="state.storesFilter='following'; render()">Following (${nFol})</button></div>` : ''}
       ${stores.length ? stores.map(s=>`
         <div class="section">
           <div class="section-head">
-            <h2 class="store-head" style="cursor:pointer;" onclick="go('custStore', {browseBizId:'${s.biz.id}'})">${storeLogoHTML(s.biz, 34)}<span>${escapeAttr(s.biz.name)}</span></h2>
-            <span class="store-head-acts">${followBtnHTML(s.biz, 'sm')}<button class="link-btn" onclick="go('custStore', {browseBizId:'${s.biz.id}'})">See all →</button></span>
+            <h2 class="store-head" style="cursor:pointer;" onclick="go('custStore', {browseBizId:'${s.biz.id}', storeTab:'${storeTab}'})">${storeLogoHTML(s.biz, 34)}<span>${escapeAttr(s.biz.name)}</span></h2>
+            <span class="store-head-acts">${followBtnHTML(s.biz, 'sm')}<button class="link-btn" onclick="go('custStore', {browseBizId:'${s.biz.id}', storeTab:'${storeTab}'})">See all ${s.items.length} →</button></span>
           </div>
           <div class="featured-scroll">
             ${s.items.slice(0,8).map(i=>topSellingCardHTML(i)).join('')}
           </div>
         </div>
-      `).join('') : `<div class="empty"><span class="ic">🏪</span>No stores listed yet</div>`}
+      `).join('') : `<div class="empty"><span class="ic">🏪</span>No stores have ${typeWord} right now</div>`}
     </div>
   `);
   ensureCountdownTimer();
@@ -13254,6 +13312,49 @@ document.addEventListener('error', e=>{
 // PC shows the whole app at 90% (html zoom, 2026-12-10), so the page's own
 // width in CSS pixels is the screen width divided by that zoom.
 function pageZoom(){ const z = parseFloat(getComputedStyle(document.documentElement).zoom); return z > 0 ? z : 1; }
+// Mouse wheel on sideways rows (the owner's ask, 2026-12-10): on PC, rolling
+// the wheel while the mouse is over a side-scrolling row (Sponsored, Bestsellers,
+// For you, store rows, the gallery...) moves the row sideways instead of the page.
+// At either end of the row the page scrolls as usual. Snapping is off while the
+// wheel moves it and comes back ~220 ms after it stops.
+function wheelRowFor(t){
+  for(let el = t; el && el !== document.body; el = el.parentElement){
+    if(el.scrollWidth <= el.clientWidth + 1) continue;
+    const ox = getComputedStyle(el).overflowX;
+    if(ox !== 'auto' && ox !== 'scroll') continue;
+    if(el.scrollHeight > el.clientHeight + 1){ const oy = getComputedStyle(el).overflowY; if(oy === 'auto' || oy === 'scroll') return null; }
+    return el;
+  }
+  return null;
+}
+function wheelRowStep(el){
+  const max = el.scrollWidth - el.clientWidth;
+  el._wxTarget = Math.max(0, Math.min(max, el._wxTarget));
+  const d = el._wxTarget - el.scrollLeft;
+  if(Math.abs(d) < 2 || REDUCED_MOTION || el._wxLast === el.scrollLeft){ el.scrollLeft = el._wxTarget; el._wxRaf = 0; el._wxLast = null; wheelRowDone(el); return; }
+  el._wxLast = el.scrollLeft;
+  el.scrollLeft += d * .28;
+  el._wxRaf = requestAnimationFrame(()=>wheelRowStep(el));
+}
+function wheelRowDone(el){
+  clearTimeout(el._wxEnd);
+  el._wxEnd = setTimeout(()=>{ if(el._wxRaf) return; el.style.scrollSnapType = el._wxSnap || ''; el._wxSnap = null; el._wxTarget = null; }, 220);
+}
+document.addEventListener('wheel', e=>{
+  if(e.ctrlKey || e.shiftKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  if(!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const el = wheelRowFor(e.target); if(!el) return;
+  const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? el.clientWidth : 1;
+  const dy = e.deltaY * unit, max = el.scrollWidth - el.clientWidth;
+  const from = el._wxTarget != null ? el._wxTarget : el.scrollLeft;
+  if((dy < 0 && from <= 0) || (dy > 0 && from >= max - 1)) return;   // at the end: let the page scroll
+  e.preventDefault();
+  if(el.id && typeof _featLoop !== 'undefined' && _featLoop.st && _featLoop.st[el.id]) _featLoop.st[el.id].auto = false;
+  if(el._wxSnap == null){ el._wxSnap = el.style.scrollSnapType; el.style.scrollSnapType = 'none'; }
+  el._wxTarget = from + dy;
+  clearTimeout(el._wxEnd);
+  if(!el._wxRaf) el._wxRaf = requestAnimationFrame(()=>wheelRowStep(el));
+}, { passive:false });
 function setPageWidthVar(){ document.documentElement.style.setProperty('--vw', (document.documentElement.clientWidth / pageZoom()) + 'px'); }
 window.addEventListener('resize', setPageWidthVar); setPageWidthVar();
 // ===== PC right panel: Cart / Saved / Orders / Account (2026-12-01) =====
@@ -14633,7 +14734,7 @@ function featFewHTML(featured){
   </div>`;
 }
 function featuredCardHTML(item){
-  return topSellingCardHTML(item, false);
+  return topSellingCardHTML(item, true);   // small Sponsored cards show the name too, in small type (the owner's ask, 2026-12-10)
 }
 // Home's Featured carousel and Categories strip both reset to scrollLeft:0
 // on every re-render (renderCustHome() fully rebuilds the DOM, which fully
@@ -14995,10 +15096,7 @@ function itemActionsHTML(item){
         <button class="btn btn-outline" style="margin-top:8px;" onclick="closeSheet(); openBookRentalItem('${item.id}')">Book for a future date</button>
       `) : ''}
     ${isAuction && !ended && auction ? `
-      <div class="row" style="gap:8px; align-items:center;">
-        ${bidInputHTML(auction)}
-        <button class="btn btn-primary bid-go" onclick="askBid('${auction.id}')">Bid</button>
-      </div>
+      <div class="bid-bar">${bidInputHTML(auction)}<button class="btn btn-primary bid-go" onclick="askBid('${auction.id}')">Bid</button></div>
       ${bidInfoHTML(auction)}
       <button class="btn btn-outline" style="margin-top:8px;" onclick="closeSheet(); openFeedItem('${item.id}');">Visit ${biz?biz.name:'store'}</button>
     ` : ''}
@@ -15361,7 +15459,7 @@ if(DESK_MQ){ const onDeskChange = ()=>{ try{ render(); }catch(e){} }; DESK_MQ.ad
 function deskCartCount(){ return (sb && !state.authed) ? 0 : Object.values(state.cart||{}).reduce((a,b)=>a+b,0); }
 function deskSearch(v){ if(state.screen!=='custHome'){ state.screen='custHome'; } updateHomeSearch(v); }
 function deskPickCategory(c){ state.homeCategory = c; state.homeSubcat = ''; if(c==='All') state.deskCatExpanded = null; if(!isDesktop()) state.deskCatsOpen = false; if(state.screen!=='custHome') state.screen='custHome'; render(); const g=document.getElementById('deskGrid'); if(g && c!=='All') g.scrollIntoView({behavior:'smooth', block:'start'}); }
-function deskListing(t){ state.screen='custHome'; setHomeListingType(t); }
+function deskListing(t){ if(state.screen!=='custStores') state.screen='custHome'; setHomeListingType(t); }   // on All stores it stays there and shows stores with that type
 function deskScrollTo(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
 function siteHeaderHTML(active){
   const notifs = customerNotifications();
@@ -15411,7 +15509,7 @@ function siteHeaderHTML(active){
       ${Object.keys(LISTING_TYPE_META).map(k=>`<button class="sc-link type ${state.homeListingType===k && active==='custHome'?'on':''}" aria-pressed="${state.homeListingType===k && active==='custHome'}" onclick="deskListing('${k}')">${LISTING_TYPE_META[k].label}</button>`).join('')}
       <span class="sc-sep"></span>
       ${navCats.map(c=>`<button class="sc-link ${state.homeCategory===c && active==='custHome'?'on':''}" aria-pressed="${state.homeCategory===c && active==='custHome'}" onclick="deskPickCategory('${escapeAttr(c)}')">${c}</button>`).join('')}
-      <button class="sc-link sc-stores" onclick="go('custStores')">All stores</button>
+      <button class="sc-link sc-stores ${state.screen==='custStores'?'on':''}" aria-pressed="${state.screen==='custStores'}" onclick="go('custStores')">All stores</button>
     </div>
     </nav>
   </header>
@@ -16178,36 +16276,32 @@ async function sfSaveSection(){
 function auctionCard(item, auction){
   const now = Date.now();
   const ended = auction.status!=='active' || now>=auction.endTime;
-  const highBid = auction.currentHighestBid!=null ? auction.currentHighestBid : auction.startingPrice;
-  const highLabel = auction.currentHighestBid!=null ? 'Current bid' : 'Starting price';
-  const minBid = auctionMinNextBid(auction);
+  const hasBids = auction.currentHighestBid!=null;
+  const highBid = hasBids ? auction.currentHighestBid : auction.startingPrice;
   const wonByMe = ended && auction.currentHighestBidder && state.customerId===auction.currentHighestBidder;
+  const n = auction.bidCount||0;
   return `
-  <div class="glass item-card" style="align-items:flex-start; flex-wrap:wrap;">
-    <div class="item-thumb" onclick="openItemDetail('${item.id}')">${itemThumbHTML(item)}</div>
-    <div class="item-info" onclick="openItemDetail('${item.id}')">
-      <h3>${item.name}</h3>
-      <p class="muted" style="font-size:.8em; margin-top:2px;">${highLabel}</p>
-      <p class="price" style="font-size:1.1em;">${money(highBid)}</p>
-      <p class="muted" style="font-size:.78em; margin-top:2px;">+${money(auction.bidIncrement)} minimum increment</p>
-      <p class="muted" style="font-size:.78em; margin-top:2px;">🔨 ${auction.bidCount||0} bid${auction.bidCount===1?'':'s'} so far</p>
-      ${DELIVERY_ON && item.freeDelivery!==false?`<p class="muted deliv-note" style="font-size:.75em; margin-top:2px;">${lineIcon('truck')} Free delivery</p>`:''}
-    </div>
-    <div style="width:100%; margin-top:10px;">
-      <div class="row between" style="margin-bottom:8px;">
-        <span class="status-pill ${ended?'bad':'mid'}" ${ended?'':`data-auction-end="${auction.endTime}" data-auction-id="${auction.id}"`}>${ended ? (wonByMe?'You won!':'Ended') : fmtCountdown(auction.endTime-now)}</span>
+  <div class="glass auc-card">
+    <div class="auc-top">
+      <div class="auc-thumb" onclick="openItemDetail('${item.id}')">${itemThumbHTML(item)}</div>
+      <div class="auc-main">
+        <div class="auc-head">
+          <h3 onclick="openItemDetail('${item.id}')">${escapeAttr(item.name)}</h3>
+          <span class="auc-time ${ended?'over':''}" ${ended?'':`data-auction-end="${auction.endTime}" data-auction-id="${auction.id}"`}>${ended ? (wonByMe?'You won':'Ended') : fmtCountdown(auction.endTime-now)}</span>
+        </div>
+        <p class="auc-store muted">${escapeAttr((DB.businesses.find(b=>b.id===item.businessId)||{}).name||'')}</p>
       </div>
-      ${ended ? (
-        wonByMe ? `<p class="muted" style="font-size:.85em;">🎉 You won this auction for ${money(auction.currentHighestBid)}. Check My Orders.</p>`
-        : auction.currentHighestBidder ? `<p class="muted" style="font-size:.85em;">Auction ended — sold for ${money(auction.currentHighestBid)}.</p>`
-        : `<p class="muted" style="font-size:.85em;">Auction ended with no bids.</p>`
-      ) : `
-      <div class="row" style="gap:8px; align-items:center;">
-        ${bidInputHTML(auction)}
-        <button class="btn btn-primary bid-go" onclick="askBid('${auction.id}')">Bid</button>
-      </div>
-      ${bidInfoHTML(auction)}`}
     </div>
+    <div class="auc-stats">
+          <div><span>${hasBids ? 'Highest bid' : 'Starting price'}</span><strong class="price">${money(highBid)}</strong></div>
+          <div><span>Bids</span><strong>${n}</strong></div>
+          <div><span>Bid step</span><strong>+${money(auction.bidIncrement)}</strong></div>
+    </div>
+    ${ended ? `<p class="auc-end-note">${wonByMe ? `You won this auction for ${money(auction.currentHighestBid)}. Check My orders.` : auction.currentHighestBidder ? `Auction ended. Sold for ${money(auction.currentHighestBid)}.` : 'Auction ended with no bids.'}</p>` : `
+    <div class="auc-bid">
+      <div class="bid-bar">${bidInputHTML(auction)}<button class="btn btn-primary bid-go" onclick="askBid('${auction.id}')">Bid</button></div>
+      ${bidInfoHTML(auction)}
+    </div>`}
   </div>`;
 }
 // The cart can hold items from any number of stores at once - it's grouped by

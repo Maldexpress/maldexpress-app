@@ -5488,6 +5488,16 @@ function islandPlain(key){ return isGreaterMale(key) ? (key||'Malé') : String(k
 // orders are 'pickup' (delivery_target_type), with no route and no fee, and the
 // buyer and seller arrange the handover themselves. Set to true to bring it all back.
 const DELIVERY_ON = false;
+const PICKUP_ONLY_HELP = "Untick for pickup only: the buyer collects it from you. They see your pickup place only after you confirm their order.";
+// Pickup only = a Buy now / auction item with Free delivery unticked; rentals are always picked up while delivery is off.
+function itemPickupOnly(item){ return !!item && (item.listingType==='rental' ? (!DELIVERY_ON || item.rentalFulfillment==='pickup') : item.freeDelivery===false); }
+// The buyer sees the pickup place only once the seller has confirmed the order, and only when something in it is pickup only.
+function orderShowsPickup(o){
+  if(o.deliveryTargetType!=='pickup' || o.status==='declined' || o.cancelledAt) return false;
+  if(o.rentalItemId) return ['paid','settled','pending_cash'].includes(o.paymentStatus) || ['handed_over','delivered','returned'].includes(o.status);
+  if(o.paymentStatus==='awaiting_approval') return false;
+  return (o.items||[]).some(l=>itemPickupOnly((DB.items||[]).find(i=>i.id===l.itemId)));
+}
 function handoverNoteHTML(){ return ''; } // hidden from buyers (2026-12-10, the owner's ask)
 function bizIsland(biz){ return (biz && biz.island) || 'Malé'; }
 // 'male_zone' | 'boat_to_island' | 'local' | 'boat_to_male' | null (not possible)
@@ -9881,7 +9891,7 @@ function sheetBulkEdit(){
   <div class="field"><label for="be_stock">Stock quantity${buyNow<items.length?` (${buyNow} Buy now item${buyNow===1?'':'s'})`:''}</label><input id="be_stock" type="number" min="0" inputmode="numeric" placeholder="Keep current"></div>
   <div class="field"><label for="be_disc">Discount %</label><input id="be_disc" type="number" min="0" max="90" inputmode="numeric" placeholder="Keep current (0 removes it)"></div>
   <div class="field"><label for="be_price">Change price by %</label><input id="be_price" type="number" min="-90" max="500" inputmode="decimal" placeholder="e.g. 10 for +10%, -10 for -10%"></div>
-  <div class="field"${DELIVERY_ON?'':' style="display:none;"'}>${chkRowHTML('be_free', false, 'Free delivery for buyer')}<p class="muted" style="font-size:.78em; margin-top:4px;">Tick to turn free delivery on for all of them.</p></div>
+  ${DELIVERY_ON ? `<div class="field">${chkRowHTML('be_free', false, 'Free delivery for buyer')}<p class="muted" style="font-size:.78em; margin-top:4px;">Tick to turn free delivery on for all of them.</p></div>` : `<div class="field"><label for="be_handover">How buyers get it</label><select id="be_handover"><option value="">Keep current</option><option value="free">Free delivery</option><option value="pickup">Pickup only</option></select></div>`}
   <div class="field"><label for="be_offers">Price offers</label><select id="be_offers"><option value="">Keep current</option><option value="on">Accept offers</option><option value="off">Don't accept offers</option></select></div>` : ''}
   <div class="row" style="gap:8px; margin-top:6px;">
     ${buyNow ? `<button class="btn btn-ghost" style="flex:1;" onclick="bulkEditApply(true)">Mark out of stock</button>` : ''}
@@ -9893,6 +9903,7 @@ async function bulkEditApply(outOfStock){
   const cat = val('be_cat'), stockV = val('be_stock'), discV = val('be_disc'), priceV = val('be_price');
   const freeEl = document.getElementById('be_free');
   const offersV = val('be_offers');
+  const handoverV = val('be_handover');
   const before = items.map(i=>({...i}));
   for(const i of items){
     if(cat){ i.category = cat; if(cat!=='Other') i.categoryOtherName = ''; }
@@ -9902,6 +9913,7 @@ async function bulkEditApply(outOfStock){
     if(discV!=='' && discV!=null){ const d = Math.min(90, Math.max(0, Number(discV))); if(isFinite(d)) i.discountPercent = d; }
     if(priceV!=='' && priceV!=null){ const pct = Number(priceV); if(isFinite(pct) && pct>-90 && pct<=500) i.price = Math.max(0.01, Math.round(i.price*(1+pct/100)*100)/100); }
     if(freeEl && freeEl.checked) i.freeDelivery = true;
+    if(handoverV==='free') i.freeDelivery = true; else if(handoverV==='pickup') i.freeDelivery = false;
     if(offersV) i.offersEnabled = offersV==='on';
   }
   if(await saveDB('items', items) === false){ before.forEach(b=>{ const k = DB.items.findIndex(i=>i.id===b.id); if(k>=0) DB.items[k] = b; }); render(); return; }
@@ -10394,9 +10406,9 @@ function sheetAddItem(){
     ${chkRowHTML('i_offers', personal, 'Accept price offers')}
     <p class="muted" style="font-size:.78em; margin-top:6px;">Buyers can send you a private offer below your price. If you accept, that buyer can buy one at their price. Buy now items only.</p>
   </div>
-  <div class="field" id="freeDeliveryField"${DELIVERY_ON?'':' style="display:none;"'}>
+  <div class="field" id="freeDeliveryField">
     ${chkRowHTML('i_free_delivery', true, 'Free delivery for buyer')}
-    <p class="muted" style="font-size:.78em; margin-top:6px;">The buyer still picks a delivery zone at checkout — this just decides whether that zone's flat fee is added to what they pay, or covered by you.</p>
+    ${!DELIVERY_ON ? `<p class="muted" style="font-size:.78em; margin-top:6px;">${PICKUP_ONLY_HELP}</p>` : `<p class="muted" style="font-size:.78em; margin-top:6px;">The buyer still picks a delivery zone at checkout — this just decides whether that zone's flat fee is added to what they pay, or covered by you.</p>`}
   </div>
   <div class="field"${DELIVERY_ON?'':' style="display:none;"'}><label>Extra fee (optional)</label><input id="i_extra_fee" type="number" min="0" placeholder="0.00">
     <p class="muted" style="font-size:.78em; margin-top:6px;" id="extraFeeNoteNormal">The MVR 15–25 zone fee is fixed and goes to the delivery partner. Add an extra amount here — for a bulky, fragile, or heavy item — that's charged to the buyer on top and comes to you.</p>
@@ -11123,8 +11135,9 @@ function sheetEditItem(){
     <p class="muted" style="font-size:.78em; margin-top:6px;">Buyers can send you a private offer below your price. Offers already waiting can still be answered if you switch this off.</p>
   </div>` : ''}
   ${!isRental? `
-  <div class="field"${DELIVERY_ON?'':' style="display:none;"'}>
+  <div class="field">
     ${chkRowHTML('e_free_delivery', item.freeDelivery!==false, 'Free delivery for buyer')}
+    ${!DELIVERY_ON ? `<p class="muted" style="font-size:.78em; margin-top:6px;">${PICKUP_ONLY_HELP}</p>` : ''}
   </div>` : ''}
   <div class="field"${DELIVERY_ON?'':' style="display:none;"'}><label>Extra fee (optional)</label><input id="e_extra_fee" type="number" min="0" value="${item.extraDeliveryFee||0}">
     ${isRental
@@ -13967,7 +13980,8 @@ function itemPriceLine(item){
 // delivery" badge. Auctions/rentals never show this - they have no
 // concept of buyer-pays delivery.
 function itemDeliveryNoteHTML(item){
-  if(!DELIVERY_ON || item.listingType!=='buy_now') return '';
+  if(item.listingType!=='buy_now') return '';
+  if(!DELIVERY_ON) return `<p class="muted deliv-note" style="font-size:.72em; margin-top:2px;">${lineIcon(item.freeDelivery===false?'box':'truck')} ${item.freeDelivery===false?'Pickup only':'Free delivery'}</p>`;
   if(item.freeDelivery!==false) return `<p class="muted deliv-note" style="font-size:.72em; margin-top:2px;">${lineIcon('truck')} Free delivery</p>`;
   const fee = cardDeliveryFee(item);
   if(fee==null) return `<p class="muted" style="font-size:.72em; margin-top:2px;">+ delivery fee</p>`;
@@ -14930,7 +14944,7 @@ function itemDetailRowsHTML(item){
     add('Units to rent', item.stock!=null ? String(item.stock) : '');
     add('Availability', soon ? `Available from ${fmtDateShort(item.availableFrom)}` : booked ? `Booked until ${fmtDateShort(isoDateStr(booked.end))}` : isOutOfStock(item) ? 'Not available right now' : 'Available now');
     add('How you get it', item.rentalFulfillment==='pickup' ? 'Pick up from the store' : 'Delivered by the store');
-    if(item.rentalFulfillment==='pickup') add(item.category==='Home & Living' ? 'Location' : 'Pickup location', escapeAttr(item.pickupLocation||''));
+    if(item.rentalFulfillment==='pickup') add(item.category==='Home & Living' ? 'Location' : 'Pickup location', 'Shared once the seller confirms your order');
   }
   if(isAuction && auction){
     add('Starting price', money(auction.startingPrice));
@@ -14941,6 +14955,7 @@ function itemDetailRowsHTML(item){
     if(!ended) add('Time left', `<span data-auction-end="${auction.endTime}" data-auction-id="${auction.id}">${fmtCountdown(auction.endTime-Date.now())}</span>`);
   }
   if(!isRental){
+    if(!DELIVERY_ON) add('Delivery', item.freeDelivery===false ? 'Pickup only. The seller shares the pickup place once they confirm your order' : 'Free delivery by the seller');
     if(DELIVERY_ON) add('Delivery', !isGreaterMale(from) ? 'Charge set by the store when it confirms your order' : item.freeDelivery!==false ? 'Free delivery in Greater Malé zones' : 'Delivery fee by zone at checkout');
     if(item.extraDeliveryFee>0) add('Extra delivery fee', `+${money(item.extraDeliveryFee)}`);
     add('Ships from', escapeAttr(from));
@@ -17231,9 +17246,8 @@ function sheetRentItem(){
   </div>
   ${fulfillment==='pickup' ? `
   <div class="glass card tight" style="margin-bottom:14px;">
-    <p class="muted" style="font-size:.78em; margin-bottom:4px;">${item.category==='Home & Living'?'📍 Location':'📦 Pickup from'}</p>
-    <p style="font-weight:700;">${escapeAttr(item.pickupLocation||'Contact the store for details')}</p>
-    <p class="muted" style="font-size:.8em; margin-top:6px;">This item is for pickup only — the store doesn't deliver it.</p>
+    <p class="muted handover-lbl" style="font-size:.78em; margin-bottom:4px;">${lineIcon('box')}<span>Pickup only</span></p>
+    <p style="font-size:.86em;">The store doesn't deliver this item. You'll see the pickup place in your order once the seller confirms it.</p>
   </div>` : deliveryTargetFieldsHTML()}
   ${canDeferFee ? `
   <div class="field">
@@ -18083,7 +18097,7 @@ async function placeStoreOrder(bizId){
     itemsTotal, deliveryFee: buyerPaysFee ? fee : 0, extraDeliveryFee: extraFee, total, zone: zoneRoute ? _selectedZone : null,
     deliveryType: buyerPaysFee ? 'zone' : 'free',
     route, originIsland, destIsland,
-    ...(DELIVERY_ON ? {} : { pickupLocation: biz.address || bizIsland(biz) }),
+    ...(DELIVERY_ON ? {} : { pickupLocation: cartLines.some(l=>itemPickupOnly(l.it)) ? (biz.address || bizIsland(biz)) : null }),
     // The delivery partner is always paid the zone's flat fee, regardless of
     // whether the buyer was charged for it.
     deliveryPartnerPayout: DELIVERY_ON ? fee : 0, payoutStatus: null,
@@ -18548,7 +18562,7 @@ function sheetCustOrderDetail(){
   ${biz && biz.phone ? contactHTML(biz.phone, biz.name) : ''}
   ${o.route && o.route!=='male_zone' ? `<p class="route-note">⛴️ ${routeLabel(o)}${routeNeedsStoreCharge(o.route) && o.paymentStatus==='awaiting_approval' ? '. The store will add the delivery charge when it confirms' : ''}</p>` : ''}
   ${o.status==='out_for_delivery' ? `<div class="status-pill mid" style="display:inline-block; margin-bottom:10px;">🚚 Out for delivery</div>` : ''}
-  ${o.deliveryTargetType==='pickup' && (DELIVERY_ON || o.rentalItemId) ? `
+  ${orderShowsPickup(o) ? `
   <div class="glass card tight" style="margin-bottom:12px;">
     <p class="muted handover-lbl">${lineIcon('box')}<span>Pickup from</span></p>
     <p style="font-weight:700;">${o.pickupLocation||'Contact the store for pickup details'}</p>

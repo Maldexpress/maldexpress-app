@@ -3102,6 +3102,10 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   body.site-desk .desk-banner .hdr-ad-go{font-size:1em; padding:10px 20px;}
   /* Buying an ad (store side) and the admin section */
   .biz-quick.one{grid-template-columns:1fr;}
+  .chips-row{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; padding:4px; border-radius:16px; background:#F3EAD6; box-shadow:inset 0 0 0 1px rgba(138,101,18,.14);}
+  .chips-row .chip{font:inherit; font-size:.9em; font-weight:600; min-height:42px; padding:6px 8px; border:0; border-radius:12px; background:transparent; color:var(--ink-700, #5A4620); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:background .2s, color .2s, box-shadow .2s;}
+  .chips-row .chip:hover{background:#FBF6EA;}
+  .chips-row .chip.active{background:linear-gradient(135deg,#F3D27A,#C9962E); color:var(--on-gold); box-shadow:0 4px 12px rgba(138,101,18,.25), inset 0 0 0 1px rgba(255,255,255,.5);}
   .had-list{display:flex; flex-direction:column; gap:8px; margin-top:12px;}
   .had-row{display:flex; gap:10px; align-items:center; padding:8px; border-radius:14px; background:rgba(255,255,255,.7); box-shadow:var(--shadow);}
   .had-row img{width:72px; height:36px; object-fit:cover; border-radius:8px; flex:none;}
@@ -7615,9 +7619,8 @@ function sheetHeaderAd(){
   </div>
   <div class="field"><label for="had_title">Words on the picture (optional)</label><input id="had_title" maxlength="60" value="${escapeAttr(d.title)}" placeholder="e.g. 20% off all fishing gear" oninput="_hdrAdDraft.title=this.value"></div>
   <div class="field"><label>When someone taps it</label>
-    <div class="chips-row">${[['store','Open my store'],['item','Open one item'],['url','Open a website'],['none','Nothing']].map(([k,l])=>`<button type="button" class="chip${d.linkType===k?' active':''}" aria-pressed="${d.linkType===k}" onclick="_hdrAdDraft.linkType='${k}'; hdrAdRedraw()">${l}</button>`).join('')}</div>
+    <div class="chips-row">${[['store','Open my store'],['item','Open one item']].map(([k,l])=>`<button type="button" class="chip${d.linkType===k?' active':''}" aria-pressed="${d.linkType===k}" onclick="_hdrAdDraft.linkType='${k}'; hdrAdRedraw()">${l}</button>`).join('')}</div>
     ${d.linkType==='item' ? `<select id="had_item" style="margin-top:8px;" onchange="_hdrAdDraft.item=this.value"><option value="">Pick an item…</option>${items.map(i=>`<option value="${i.id}" ${d.item===i.id?'selected':''}>${escapeAttr(i.name)}</option>`).join('')}</select>` : ''}
-    ${d.linkType==='url' ? `<input id="had_link" type="url" style="margin-top:8px;" value="${escapeAttr(d.link)}" placeholder="https://…" oninput="_hdrAdDraft.link=this.value">` : ''}
   </div>
   <div class="field"><label>How long</label>
     <div class="chips-row">${HDR_AD_PERIODS.map(p=>`<button type="button" class="chip${d.periods===p?' active':''}" aria-pressed="${d.periods===p}" onclick="_hdrAdDraft.periods=${p}; hdrAdRedraw()">${p*st.headerAdDays} days</button>`).join('')}</div>

@@ -15559,7 +15559,7 @@ function renderCustStore(){
   const rentalItems = items.filter(i=>i.listingType==='rental');
   if(!state.storeTab) state.storeTab = 'buyNow';
   const canEdit = sfCanEdit(biz), editing = canEdit && state.sfLive === biz.id;
-  if(editing){ state.storeTab = 'buyNow'; if(state.activeBizId !== biz.id) state.activeBizId = biz.id; }
+  if(editing && state.activeBizId !== biz.id) state.activeBizId = biz.id;   // tabs stay free while editing; sections are on Buy now
   const activeItems = state.storeTab==='buyNow' ? buyNowItems : state.storeTab==='auction' ? auctionItems : rentalItems;
   const categoriesForTab = storeCategoriesForItems(activeItems);
   const catFilter = categoriesForTab.includes(state.storeCategoryFilter) ? state.storeCategoryFilter : 'All';
@@ -15591,6 +15591,7 @@ function renderCustStore(){
       ${!editing && followBtnHTML(biz) ? `<div class="store-follow-row"><span class="muted">${followerCount(biz.id) ? `${likeCountText(followerCount(biz.id))} follower${followerCount(biz.id)===1?'':'s'}` : 'Follow to see their new items first'}</span>${followBtnHTML(biz, '', true)}</div>` : ''}
       <div class="tabs biz-types" role="tablist" aria-label="Listing type">${[['buyNow','Buy now','bag',buyNowItems],['auction','Auction','gavel',auctionItems],['rental','Rental','repeat',rentalItems]].map(([k,l,ic,list])=>{ const on = state.storeTab===k;
         return `<button class="tab bt ${on?'active on':''}" role="tab" aria-selected="${on}" onclick="setStoreTab('${k}')">${lineIcon(ic)}<span>${l}</span><b>${list.length}</b></button>`; }).join('')}</div>
+      ${editing && state.storeTab!=='buyNow' ? `<div class="card notice-info" style="margin:10px 0;"><p style="font-size:.88em;">Page sections (rows, grids, banners) show on the <strong>Buy now</strong> tab. Here customers see your ${state.storeTab==='auction'?'auctions':'rentals'} as listed.</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="setStoreTab('buyNow')">Edit Buy now sections</button></div>` : ''}
       ${sfBody ? sfBody + `<div class="section-head" id="storeAll" style="margin-top:8px;"><h2>All items</h2></div>` : '<div id="storeAll"></div>'}
       ${storeCategoryChipsHTML(categoriesForTab, catFilter, activeItems)}
       <div class="${catFilter!=='All'?'store-grid-expanded':''}">

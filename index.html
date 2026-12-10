@@ -3142,6 +3142,35 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .section-head .sa-edit{width:34px; height:34px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:#fff; border:1px solid rgba(138,101,18,.22); color:var(--lagoon-700); box-shadow:var(--shadow); cursor:pointer;}
   .section-head .sa-edit svg{width:16px; height:16px;}
   .section-head .sa-edit:hover{background:#FBF3DF;}
+
+  /* Auction card and bid bar (2026-12-10, the owner's ask: a smaller, tidier bid box) */
+  .auc-card{padding:14px; border-radius:22px; display:flex; flex-direction:column; gap:12px;}
+  .auc-top{display:flex; gap:12px; align-items:flex-start; min-width:0;}
+  .auc-thumb{flex:none; width:64px; height:64px; border-radius:16px; overflow:hidden; cursor:pointer; background:#F6EEDC;}
+  .auc-thumb img, .auc-thumb > *{width:100%; height:100%; object-fit:cover; display:block;}
+  .auc-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:8px;}
+  .auc-head{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
+  .auc-head h3{font-size:1em; line-height:1.25; margin:0; cursor:pointer; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+  .auc-time{flex:none; display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; font-size:.74em; font-weight:700; background:#FBEBD0; color:#7A4E0C; white-space:nowrap;}
+  .auc-time.over{background:#F6DEDC; color:#9B2C24;}
+  .auc-stats{display:grid; grid-template-columns:1.25fr .7fr 1.05fr; gap:6px; max-width:560px;}
+  .auc-store{margin:0; font-size:.78em;}
+  .auc-stats > div{min-width:0; padding:6px 9px; border-radius:12px; background:rgba(243,234,214,.6);}
+  .auc-stats span{display:block; font-size:.68em; color:var(--ink-600, #6B5A38); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .auc-stats strong{display:block; font-size:.86em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .auc-end-note{margin:0; font-size:.86em; color:var(--ink-600, #6B5A38);}
+  .auc-bid{border-top:1px solid rgba(138,101,18,.14); padding-top:12px;}
+  .bid-bar{display:flex; gap:8px; align-items:stretch; max-width:440px;}
+  .bid-bar .bid-step{flex:1; min-width:0; height:42px; display:flex; align-items:stretch; border:1px solid rgba(138,101,18,.28); border-radius:12px; background:#fff; overflow:hidden;}
+  .bid-bar .bs-btn{flex:none; width:38px; border:0; background:#F7F0E1; color:var(--ink-900); font-size:1.15em; font-weight:700; cursor:pointer;}
+  .bid-bar .bs-btn:hover{background:#F1E4C6;} .bid-bar .bs-btn:active{background:#EAD9B0;}
+  .bid-bar .bs-field{flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:5px; padding:0 6px; cursor:text;}
+  .bid-bar .bs-cur{font-size:.74em; font-weight:700; color:var(--ink-600, #6B5A38);}
+  .bid-bar .bid-step input{flex:0 1 auto; width:8ch; min-width:0; height:100%; border:0 !important; box-shadow:none !important; background:transparent !important; text-align:left; font-weight:700; font-size:max(16px, 1em); padding:0 !important; border-radius:0 !important; -moz-appearance:textfield;}
+  .bid-bar .bid-step input::-webkit-outer-spin-button, .bid-bar .bid-step input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+  .bid-bar .bid-step:has(input:focus){border-color:var(--lagoon-500); box-shadow:0 0 0 3px rgba(201,150,46,.2);}
+  .bid-bar .bid-go{flex:none; width:auto !important; height:42px; min-height:42px; padding:0 22px !important; margin:0 !important; border-radius:12px !important;}
+  .bid-bar + .bid-info{margin:7px 2px 0; font-size:.76em;}
 </style>
 </head>
 <body>
@@ -6014,9 +6043,19 @@ async function declineAuctionOffer(id){
 function bidInputHTML(auction){
   const min = auctionMinNextBid(auction), d = _bidDraft[auction.id];
   const val = d && d >= min ? d : min;
+  const inc = Number(auction.bidIncrement) || 0;
   return `<div class="bid-step">
-    <input type="number" inputmode="decimal" id="bidInput_${auction.id}" min="${min}" step="any" value="${val}" aria-label="Your bid (at least ${money(min)})" placeholder="Min ${money(min)}" oninput="_bidDraft['${auction.id}']=Number(this.value)||0">
+    ${inc > 0 ? `<button type="button" class="bs-btn" aria-label="Lower by ${money(inc)}" onclick="stepBid('${auction.id}', -1)">−</button>` : ''}
+    <label class="bs-field"><span class="bs-cur" aria-hidden="true">MVR</span><input type="number" inputmode="decimal" id="bidInput_${auction.id}" min="${min}" step="any" value="${val}" aria-label="Your bid (at least ${money(min)})" placeholder="${min}" oninput="_bidDraft['${auction.id}']=Number(this.value)||0"></label>
+    ${inc > 0 ? `<button type="button" class="bs-btn" aria-label="Raise by ${money(inc)}" onclick="stepBid('${auction.id}', 1)">+</button>` : ''}
   </div>`;
+}
+// − / + beside the bid box: one bid step down or up, never below the lowest accepted bid.
+function stepBid(auctionId, dir){
+  const a = DB.auctions.find(x=>x.id===auctionId), el = document.getElementById('bidInput_'+auctionId); if(!a || !el) return;
+  const min = auctionMinNextBid(a), inc = Number(a.bidIncrement) || 1;
+  const v = Math.max(min, Math.round(((Number(el.value) || min) + dir * inc) * 100) / 100);
+  el.value = v; _bidDraft[auctionId] = v;
 }
 // Under the bid box: the lowest bid accepted now and the step bids go up by.
 function bidInfoHTML(auction){
@@ -15004,10 +15043,7 @@ function itemActionsHTML(item){
         <button class="btn btn-outline" style="margin-top:8px;" onclick="closeSheet(); openBookRentalItem('${item.id}')">Book for a future date</button>
       `) : ''}
     ${isAuction && !ended && auction ? `
-      <div class="row" style="gap:8px; align-items:center;">
-        ${bidInputHTML(auction)}
-        <button class="btn btn-primary bid-go" onclick="askBid('${auction.id}')">Bid</button>
-      </div>
+      <div class="bid-bar">${bidInputHTML(auction)}<button class="btn btn-primary bid-go" onclick="askBid('${auction.id}')">Bid</button></div>
       ${bidInfoHTML(auction)}
       <button class="btn btn-outline" style="margin-top:8px;" onclick="closeSheet(); openFeedItem('${item.id}');">Visit ${biz?biz.name:'store'}</button>
     ` : ''}
@@ -16187,36 +16223,32 @@ async function sfSaveSection(){
 function auctionCard(item, auction){
   const now = Date.now();
   const ended = auction.status!=='active' || now>=auction.endTime;
-  const highBid = auction.currentHighestBid!=null ? auction.currentHighestBid : auction.startingPrice;
-  const highLabel = auction.currentHighestBid!=null ? 'Current bid' : 'Starting price';
-  const minBid = auctionMinNextBid(auction);
+  const hasBids = auction.currentHighestBid!=null;
+  const highBid = hasBids ? auction.currentHighestBid : auction.startingPrice;
   const wonByMe = ended && auction.currentHighestBidder && state.customerId===auction.currentHighestBidder;
+  const n = auction.bidCount||0;
   return `
-  <div class="glass item-card" style="align-items:flex-start; flex-wrap:wrap;">
-    <div class="item-thumb" onclick="openItemDetail('${item.id}')">${itemThumbHTML(item)}</div>
-    <div class="item-info" onclick="openItemDetail('${item.id}')">
-      <h3>${item.name}</h3>
-      <p class="muted" style="font-size:.8em; margin-top:2px;">${highLabel}</p>
-      <p class="price" style="font-size:1.1em;">${money(highBid)}</p>
-      <p class="muted" style="font-size:.78em; margin-top:2px;">+${money(auction.bidIncrement)} minimum increment</p>
-      <p class="muted" style="font-size:.78em; margin-top:2px;">🔨 ${auction.bidCount||0} bid${auction.bidCount===1?'':'s'} so far</p>
-      ${DELIVERY_ON && item.freeDelivery!==false?`<p class="muted deliv-note" style="font-size:.75em; margin-top:2px;">${lineIcon('truck')} Free delivery</p>`:''}
-    </div>
-    <div style="width:100%; margin-top:10px;">
-      <div class="row between" style="margin-bottom:8px;">
-        <span class="status-pill ${ended?'bad':'mid'}" ${ended?'':`data-auction-end="${auction.endTime}" data-auction-id="${auction.id}"`}>${ended ? (wonByMe?'You won!':'Ended') : fmtCountdown(auction.endTime-now)}</span>
+  <div class="glass auc-card">
+    <div class="auc-top">
+      <div class="auc-thumb" onclick="openItemDetail('${item.id}')">${itemThumbHTML(item)}</div>
+      <div class="auc-main">
+        <div class="auc-head">
+          <h3 onclick="openItemDetail('${item.id}')">${escapeAttr(item.name)}</h3>
+          <span class="auc-time ${ended?'over':''}" ${ended?'':`data-auction-end="${auction.endTime}" data-auction-id="${auction.id}"`}>${ended ? (wonByMe?'You won':'Ended') : fmtCountdown(auction.endTime-now)}</span>
+        </div>
+        <p class="auc-store muted">${escapeAttr((DB.businesses.find(b=>b.id===item.businessId)||{}).name||'')}</p>
       </div>
-      ${ended ? (
-        wonByMe ? `<p class="muted" style="font-size:.85em;">🎉 You won this auction for ${money(auction.currentHighestBid)}. Check My Orders.</p>`
-        : auction.currentHighestBidder ? `<p class="muted" style="font-size:.85em;">Auction ended — sold for ${money(auction.currentHighestBid)}.</p>`
-        : `<p class="muted" style="font-size:.85em;">Auction ended with no bids.</p>`
-      ) : `
-      <div class="row" style="gap:8px; align-items:center;">
-        ${bidInputHTML(auction)}
-        <button class="btn btn-primary bid-go" onclick="askBid('${auction.id}')">Bid</button>
-      </div>
-      ${bidInfoHTML(auction)}`}
     </div>
+    <div class="auc-stats">
+          <div><span>${hasBids ? 'Highest bid' : 'Starting price'}</span><strong class="price">${money(highBid)}</strong></div>
+          <div><span>Bids</span><strong>${n}</strong></div>
+          <div><span>Bid step</span><strong>+${money(auction.bidIncrement)}</strong></div>
+    </div>
+    ${ended ? `<p class="auc-end-note">${wonByMe ? `You won this auction for ${money(auction.currentHighestBid)}. Check My orders.` : auction.currentHighestBidder ? `Auction ended. Sold for ${money(auction.currentHighestBid)}.` : 'Auction ended with no bids.'}</p>` : `
+    <div class="auc-bid">
+      <div class="bid-bar">${bidInputHTML(auction)}<button class="btn btn-primary bid-go" onclick="askBid('${auction.id}')">Bid</button></div>
+      ${bidInfoHTML(auction)}
+    </div>`}
   </div>`;
 }
 // The cart can hold items from any number of stores at once - it's grouped by

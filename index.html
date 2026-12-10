@@ -3175,6 +3175,27 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .bid-bar + .bid-info{margin:7px 2px 0; font-size:.76em;}
 
   .stores-types{margin:0 0 14px;}
+
+  /* Slip upload (2026-12-10, the owner's ask): Submit stays in view at the
+     bottom of the popup, and once a slip is picked the big chooser makes way
+     for the picture (tap it, or Change image, to pick another). */
+  .sheet-cta{position:sticky; bottom:-24px; margin:14px -4px -24px; padding:12px 4px 24px; background:linear-gradient(to bottom, rgba(251,247,238,0), #FBF7EE 14px); z-index:3;}
+  .sheet-cta .btn{width:100%; margin:0;}
+  .field.has-slip > .filebtn{display:none;}
+  .field.has-slip .slip-preview-wrap{margin-top:0 !important;}
+  .slip-change{display:block; margin-top:6px; text-align:center; font-size:.84em; font-weight:700; color:var(--lagoon-700); cursor:pointer;}
+
+  /* Slip check (2026-12-10) */
+  .btn.is-off{opacity:.45; filter:grayscale(.4); box-shadow:none !important;}
+  .slip-check{margin-top:8px; padding:10px 12px; border-radius:12px; font-size:.84em; line-height:1.4;}
+  .slip-check.wait{background:#F7F0E1; color:#4A3A1A; display:flex; align-items:center; gap:8px;}
+  .slip-check.soft{background:#F7F0E1; color:#4A3A1A;}
+  .slip-check.good{background:#E6F4EC; color:#0E6B48; font-weight:700;}
+  .slip-check.bad{background:#FBE9E7; color:#A2271B;}
+  .slip-check.bad ul{margin:6px 0 4px 18px; padding:0;}
+  .slip-check .sc-hint{display:block; font-size:.92em; opacity:.9;}
+  .sc-spin{flex:none; width:14px; height:14px; border-radius:50%; border:2px solid rgba(138,101,18,.25); border-top-color:var(--lagoon-500); animation:scSpin .8s linear infinite;}
+  @keyframes scSpin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -7551,6 +7572,7 @@ function sheetFeatureItem(){
     ${SWIPE_ON ? `<div class="pay-option" style="opacity:.55;" aria-disabled="true"><div class="ic swipe-ic">S</div><div class="txt"><h3>Swipe</h3><small>Coming soon: Maarukeytu's Swipe payments aren't set up yet</small></div></div>` : ''}
   </div>
   ${hasBank ? `
+  ${(_slipExpect = { amount: Number(st.featuredPrice), account: st.bankAccountNumber }, '')}
   <div class="acct-box" style="margin-top:12px;"><div class="lbl">Transfer ${money(st.featuredPrice)} to</div><div class="val">${acctValHTML(st.bankAccountName, st.bankAccountNumber)}</div></div>
   <div class="field" style="margin-top:14px;">
     <label>Slip / screenshot</label>
@@ -7560,13 +7582,15 @@ function sheetFeatureItem(){
       <img id="slipPreview" style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);">
       <button type="button" class="slip-remove-btn" onclick="removeSlip()" title="Remove image">✕</button>
     </div>
+    ${slipCheckHTML()}
   </div>
-  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitFeaturedRequest('${item.id}')">Send for approval</button>`
+  <button class="btn btn-primary slip-send${slipBlocked()?' is-off':''}" style="margin-top:14px;" onclick="submitFeaturedRequest('${item.id}')">Send for approval</button>`
   : `<div class="card tight notice-warn" style="margin-top:12px;"><p style="font-size:.88em;">Maarukeytu hasn't added its bank account yet, so featured payments can't be made right now. Please try again later.</p></div>`}`;
 }
 async function submitFeaturedRequest(itemId){
   const item = DB.items.find(i=>i.id===itemId); if(!item) return;
   if(!_slipData){ toast('Choose your transfer slip first','bad'); return; }
+  if(!slipGate()) return;
   const req = { id:uid('feat'), item_id:item.id, business_id:item.businessId, amount:DB.settings.featuredPrice, days:DB.settings.featuredDays, payment_method:'bank_transfer', slip_url:_slipData };
   if(!sb){ DB.featuredRequests.unshift(featReqFromRow({ ...req, status:'pending', created_at:new Date().toISOString() })); _slipData=null; closeSheet(); toast('Sent. Maarukeytu will check your payment'); render(); return; }
   if(!requireOnline()) return;
@@ -7734,6 +7758,7 @@ function sheetHeaderAd(){
   </div>
   ${free<=0 ? `<p class="muted" style="font-size:.84em; margin-top:8px;">All spots are taken right now. Maarukeytu approves your ad when one frees up; it runs from then.</p>` : ''}
   ${hasBank ? `
+  ${(_slipExpect = { amount: Number(total), account: st.bankAccountNumber }, '')}
   <div class="acct-box" style="margin-top:12px;"><div class="lbl">Transfer ${money(total)} to</div><div class="val">${acctValHTML(st.bankAccountName, st.bankAccountNumber)}</div></div>
   <div class="field" style="margin-top:14px;">
     <label>Slip / screenshot</label>
@@ -7743,8 +7768,9 @@ function sheetHeaderAd(){
       <img id="slipPreview" ${_slipData?`src="${_slipData}"`:''} style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);">
       <button type="button" class="slip-remove-btn" onclick="removeSlip()" title="Remove image">✕</button>
     </div>
+    ${slipCheckHTML()}
   </div>
-  <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="submitHeaderAd()">Send for approval</button>
+  <button class="btn btn-primary btn-block slip-send${slipBlocked()?' is-off':''}" style="margin-top:14px;" onclick="submitHeaderAd()">Send for approval</button>
   <p class="muted" style="font-size:.8em; margin-top:8px;">Your ad starts when Maarukeytu has checked the payment and the picture.</p>`
   : `<div class="card tight notice-warn" style="margin-top:12px;"><p style="font-size:.88em;">Maarukeytu hasn't added its bank account yet, so ads can't be paid right now. Please try again later.</p></div>`}`}`;
 }
@@ -7763,6 +7789,7 @@ async function submitHeaderAd(){
   if(d.linkType==='item' && !d.item){ toast('Pick the item to open','bad'); return; }
   if(d.linkType==='url' && !/^https?:\/\/\S+\.\S+/i.test(d.link.trim())){ toast('The website link must start with https://','bad'); return; }
   if(!_slipData){ toast('Choose your transfer slip first','bad'); return; }
+  if(!slipGate()) return;
   const row = { id:uid('hdad'), business_id:biz.id, image_url:d.url, title:d.title.trim().slice(0,60)||null, link_type:d.linkType, link_value:d.linkType==='item'?d.item:d.linkType==='url'?d.link.trim():null, periods:d.periods, payment_method:'bank_transfer', slip_url:_slipData };
   if(!sb){ DB.headerAds.unshift(hdrAdFromRow({ ...row, status:'pending', amount:d.periods*DB.settings.headerAdPrice, days:d.periods*DB.settings.headerAdDays, created_at:new Date().toISOString() })); }
   else {
@@ -8475,7 +8502,7 @@ function confirmSwitchOverlayHTML(){
 // meantime a moment after it appeared. Every open/close bumps the generation;
 // a pending close only actually clears the sheet if nothing newer has happened.
 let _sheetGen = 0;
-function openSheet(name, data=null){ _sheetGen++; if(window.resetIosZoom) resetIosZoom(); if(name!==state.sheet){ _revDraft = 0; _revPhotos = null; _logoDraft.url = undefined; _addrDefaultsApplied = false; _deliverTargetMode = 'person'; _boatAuto = false; _targetByUser = false; } state.sheet = name; state.sheetData = data; state.sheetClosing = false; render(); const el=document.getElementById('sheetWrap'); if(el) requestAnimationFrame(()=>el.classList.add('show')); }
+function openSheet(name, data=null){ _sheetGen++; if(window.resetIosZoom) resetIosZoom(); if(name!==state.sheet){ _revDraft = 0; _revPhotos = null; _logoDraft.url = undefined; _addrDefaultsApplied = false; _deliverTargetMode = 'person'; _boatAuto = false; _targetByUser = false; _slipData = null; _slipOcr = { state:'idle', text:'', token:_slipOcr.token + 1 }; } state.sheet = name; state.sheetData = data; state.sheetClosing = false; render(); const el=document.getElementById('sheetWrap'); if(el) requestAnimationFrame(()=>el.classList.add('show')); }
 function closeSheet(){ if(state.sheet==='verifyEmail' || state.sheet==='setupMobile') return; if(state.sheet==='bulkItems' && _bulkSaving){ toast('Still saving your items. Keep this open until it finishes','bad'); return; } const myGen = ++_sheetGen; const el=document.getElementById('sheetWrap'); if(el){ el.classList.remove('show'); state.sheetClosing = true; setTimeout(()=>{ if(_sheetGen!==myGen) return; state.sheet=null; state.sheetData=null; state.sheetClosing=false; render(); if(window.resetIosZoom) resetIosZoom(); },180);} else { state.sheet=null; render(); } }
 
 function sheetHTML(){
@@ -18559,6 +18586,7 @@ function sheetUploadSlip(){
   const o = DB.orders.find(x=>x.id===state.sheetData);
   if(!o) return `<p class="muted">Order not found.</p>`;
   const biz = o ? DB.businesses.find(b=>b.id===o.businessId) : null;
+  _slipExpect = { amount: Number(o.total), account: biz ? biz.accountNumber : '' };
   return `
   <h2>Upload transfer slip</h2>
   <p class="muted">Order #${o.id.slice(-5).toUpperCase()} · ${money(o.total)}</p>
@@ -18571,17 +18599,120 @@ function sheetUploadSlip(){
     <label>Account number to be transferred</label>
     <input id="slipAccountUpload" value="${escapeAttr(biz?biz.accountNumber||'':'')}" readonly aria-readonly="true" tabindex="-1" class="locked-field">
   </div>
-  <div class="field" style="margin-top:14px;">
+  <div class="field${_slipData?' has-slip':''}" style="margin-top:14px;">
     <label>Slip / screenshot</label>
     <input type="file" accept="image/*" id="slipFile" style="display:none;" onchange="previewSlip(event)">
     <label for="slipFile" class="filebtn">📎 Tap to choose an image</label>
-    <div class="slip-preview-wrap" id="slipPreviewWrap" style="display:none; margin-top:10px;">
-      <img id="slipPreview" style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);">
+    <div class="slip-preview-wrap" id="slipPreviewWrap" style="display:${_slipData?'block':'none'}; margin-top:10px;">
+      <label for="slipFile" title="Change image" style="display:block; cursor:pointer;"><img id="slipPreview" alt="Your slip" ${_slipData?`src="${_slipData}"`:''} style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);"></label>
+      <label for="slipFile" class="slip-change">Change image</label>
       <button type="button" class="slip-remove-btn" onclick="removeSlip()" title="Remove image">✕</button>
     </div>
+    ${slipCheckHTML()}
   </div>
   <p class="muted" style="font-size:.78em; margin-top:8px;">The amount and account number are filled in from this order and can't be changed. Transfer exactly this amount to this account, then add the slip.</p>
-  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitSlip('${o.id}')">Submit for approval</button>`;
+  <div class="sheet-cta"><button class="btn btn-primary${slipBlocked()?' is-off':''}" onclick="submitSlip('${o.id}')">Submit for approval</button></div>`;
+}
+// ---------- Slip check (2026-12-10, the owner's ask: "Transfer slips must have
+// the same account number and amount that is to be transferred") ----------
+// Every slip picture is read in the browser (Tesseract OCR, loaded from the CDN
+// only when a slip is picked, ~7 MB the first time, then cached) and must show
+// the account number and the exact amount the sheet asks for (_slipExpect, set
+// by each slip sheet: order, rental booking, featured, header ad). A slip that
+// is read but doesn't show both can't be sent. If the reader can't load (no
+// connection to the CDN) the slip goes through and the receiver checks it.
+let _slipExpect = { amount:0, account:'' };
+let _slipOcr = { state:'idle', text:'', token:0 };
+const OCR_CDN = 'https://cdn.jsdelivr.net/npm/';
+let _ocrScriptP = null, _ocrWorkerP = null;
+function ocrWorker(){
+  if(_ocrWorkerP) return _ocrWorkerP;
+  _ocrScriptP = _ocrScriptP || new Promise((res, rej)=>{
+    if(window.Tesseract) return res();
+    const sc = document.createElement('script'); sc.src = OCR_CDN+'tesseract.js@5.1.1/dist/tesseract.min.js';
+    sc.onload = ()=>res(); sc.onerror = ()=>{ _ocrScriptP = null; rej(new Error('ocr_load')); };
+    document.head.appendChild(sc);
+  });
+  _ocrWorkerP = _ocrScriptP.then(()=>Tesseract.createWorker('eng', 1, {
+    workerPath: OCR_CDN+'tesseract.js@5.1.1/dist/worker.min.js',
+    corePath: OCR_CDN+'tesseract.js-core@5.1.1',
+    langPath: OCR_CDN+'@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
+  })).catch(err=>{ _ocrWorkerP = null; throw err; });
+  return _ocrWorkerP;
+}
+// Grey, and at least ~1800 px wide, so the small print on a phone screenshot reads.
+async function slipCanvas(file){
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(3, Math.max(1, 1800 / bmp.width));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+  const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.25)'; g.drawImage(bmp, 0, 0, c.width, c.height);
+  return c;
+}
+async function readSlip(file){
+  const token = _slipOcr.token + 1;
+  _slipOcr = { state:'checking', text:'', token };
+  updateSlipCheck();
+  try{
+    const w = await ocrWorker();
+    const { data } = await w.recognize(await slipCanvas(file));
+    if(_slipOcr.token !== token) return;
+    _slipOcr = { state:'done', text: data.text || '', token };
+  }catch(err){
+    if(_slipOcr.token !== token) return;
+    _slipOcr = { state:'error', text:'', token };
+  }
+  updateSlipCheck();
+}
+// Common misreads next to digits: O → 0, l / I / | → 1.
+function slipFixDigits(t){ return String(t||'').replace(/(?<=\d)[Oo]|[Oo](?=\d)/g,'0').replace(/(?<=\d)[lI|]|[lI|](?=\d)/g,'1'); }
+// Numbers on the slip: "1,500.00", "1500,00" and "1500.00" all read as 1500 with decimals.
+function slipNumbers(text){
+  return (slipFixDigits(text).match(/\d[\d,.]*\d|\d/g)||[]).map(tok=>{
+    const m = tok.match(/^(.*)[.,](\d{2})$/);
+    if(m) return { v: Number(m[1].replace(/[.,]/g,'') + '.' + m[2]), dec:true };
+    return { v: Number(tok.replace(/[.,]/g,'')), dec:false };
+  }).filter(n=>isFinite(n.v));
+}
+function slipMatch(text, amount, account){
+  const fix = slipFixDigits(text);
+  const acc = String(account||'').replace(/\D/g,'');
+  let accOk = !acc || fix.replace(/\D/g,'').includes(acc);
+  if(!accOk){   // a masked account such as 7715****0001 or 7715XXXX0001
+    for(const m of fix.matchAll(/(\d{3,})\s*[*xX•·]{2,}\s*(\d{3,})/g)) if(acc.startsWith(m[1]) && acc.endsWith(m[2])){ accOk = true; break; }
+  }
+  const nums = slipNumbers(text), want = Math.round(Number(amount)*100);
+  const decs = nums.filter(n=>n.dec);
+  const amtOk = (decs.length ? decs : nums).some(n=>Math.round(n.v*100) === want);
+  return { accOk, amtOk, ok: accOk && amtOk };
+}
+function slipCheckHTML(){
+  if(!_slipData) return '<div id="slipCheck"></div>';
+  const ex = _slipExpect, st = _slipOcr.state, acc = escapeAttr(ex.account||'');
+  if(st === 'checking' || st === 'idle') return `<div id="slipCheck" class="slip-check wait"><span class="sc-spin" aria-hidden="true"></span>Checking the slip for ${money(ex.amount)} to ${acc}…</div>`;
+  if(st === 'error') return `<div id="slipCheck" class="slip-check soft">We couldn't check this slip here. It will be checked by hand before the payment is accepted.</div>`;
+  const m = slipMatch(_slipOcr.text, ex.amount, ex.account);
+  if(m.ok) return `<div id="slipCheck" class="slip-check good">✓ The slip shows ${money(ex.amount)} to ${acc}</div>`;
+  return `<div id="slipCheck" class="slip-check bad" role="alert"><strong>This slip doesn't match.</strong> It must show a transfer of <strong>${money(ex.amount)}</strong> to account <strong>${acc}</strong>.
+    <ul>${m.accOk?'':`<li>Account ${acc} isn't on the slip</li>`}${m.amtOk?'':`<li>The amount ${money(ex.amount)} isn't on the slip</li>`}</ul>
+    <span class="sc-hint">Add the slip for this exact transfer: a clear screenshot of the whole slip.</span></div>`;
+}
+function slipBlocked(){ if(!_slipData) return false; const st = _slipOcr.state; if(st === 'error') return false; if(st !== 'done') return true; return !slipMatch(_slipOcr.text, _slipExpect.amount, _slipExpect.account).ok; }
+function updateSlipCheck(){
+  const el = document.getElementById('slipCheck'); if(!el) return;
+  el.outerHTML = slipCheckHTML();
+  const off = slipBlocked();
+  document.querySelectorAll('.sheet-cta .btn, .slip-send').forEach(b=>{ b.classList.toggle('is-off', off); b.setAttribute('aria-disabled', off ? 'true' : 'false'); });
+  const n = document.getElementById('slipCheck');
+  if(n && _slipOcr.state === 'done') setTimeout(()=>n.scrollIntoView({ block:'center', behavior: REDUCED_MOTION ? 'auto' : 'smooth' }), 30);
+}
+// Called by every slip submit: true when the slip may be sent.
+function slipGate(){
+  const st = _slipOcr.state;
+  if(st === 'checking' || st === 'idle'){ toast('Checking your slip. One moment','bad'); return false; }
+  if(st === 'error') return true;
+  const m = slipMatch(_slipOcr.text, _slipExpect.amount, _slipExpect.account);
+  if(!m.ok){ toast(`This slip doesn't show ${money(_slipExpect.amount)} to ${_slipExpect.account}`,'bad'); return false; }
+  return true;
 }
 let _slipData = null;
 async function previewSlip(e){
@@ -18589,13 +18720,14 @@ async function previewSlip(e){
   try{
     _slipData = await blobToDataURL(await compressImage(f, { maxSide: 1600, quality: 0.8, keepUnder: 120*1024 }));
   }catch(err){ toast('Could not read that photo. Try another one','bad'); return; }
+  readSlip(f);
   const img=document.getElementById('slipPreview'); if(img) img.src=_slipData;
-  const wrap=document.getElementById('slipPreviewWrap'); if(wrap) wrap.style.display='block';
+  const wrap=document.getElementById('slipPreviewWrap'); if(wrap){ wrap.style.display='block'; const fld = wrap.closest('.field'); if(fld && fld.querySelector('.slip-change')) fld.classList.add('has-slip'); }
 }
 function removeSlip(){
-  _slipData = null;
+  _slipData = null; _slipOcr = { state:'idle', text:'', token:_slipOcr.token + 1 }; updateSlipCheck();
   const input = document.getElementById('slipFile'); if(input) input.value = '';
-  const wrap = document.getElementById('slipPreviewWrap'); if(wrap) wrap.style.display = 'none';
+  const wrap = document.getElementById('slipPreviewWrap'); if(wrap){ wrap.style.display = 'none'; const fld = wrap.closest('.field'); if(fld) fld.classList.remove('has-slip'); }
   const img = document.getElementById('slipPreview'); if(img) img.src = '';
 }
 // Same amount/account match requirement as the multi-store cart checkout (see
@@ -18606,6 +18738,7 @@ async function submitSlip(id){
   const biz = o ? DB.businesses.find(b=>b.id===o.businessId) : null;
   const slipData = _slipData;
   if(!slipData){ toast('Choose a slip image first','bad'); return; }
+  if(!slipGate()) return;
   // The amount and account are locked to the order (customers can't edit them); the server still checks both.
   const enteredAmount = o ? Number(o.total) : Number(val('slipAmountUpload'));
   const enteredAccount = biz ? String(biz.accountNumber||'') : val('slipAccountUpload');
@@ -18634,6 +18767,7 @@ function sheetUploadBookingSlip(){
   const bk = DB.bookings.find(x=>x.id===state.sheetData);
   const biz = bk ? DB.businesses.find(b=>b.id===bk.businessId) : null;
   if(!bk) return `<p class="muted">Booking not found.</p>`;
+  _slipExpect = { amount: Number(bk.bookingCharge), account: biz ? biz.accountNumber : '' };
   return `
   <h2>Upload transfer slip</h2>
   <p class="muted">${bk.itemName} · booking charge ${money(bk.bookingCharge)}</p>
@@ -18646,23 +18780,26 @@ function sheetUploadBookingSlip(){
     <label>Account number to be transferred</label>
     <input id="slipAccountUpload" value="${escapeAttr(biz?biz.accountNumber||'':'')}" readonly aria-readonly="true" tabindex="-1" class="locked-field">
   </div>
-  <div class="field" style="margin-top:14px;">
+  <div class="field${_slipData?' has-slip':''}" style="margin-top:14px;">
     <label>Slip / screenshot</label>
     <input type="file" accept="image/*" id="slipFile" style="display:none;" onchange="previewSlip(event)">
     <label for="slipFile" class="filebtn">📎 Tap to choose an image</label>
-    <div class="slip-preview-wrap" id="slipPreviewWrap" style="display:none; margin-top:10px;">
-      <img id="slipPreview" style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);">
+    <div class="slip-preview-wrap" id="slipPreviewWrap" style="display:${_slipData?'block':'none'}; margin-top:10px;">
+      <label for="slipFile" title="Change image" style="display:block; cursor:pointer;"><img id="slipPreview" alt="Your slip" ${_slipData?`src="${_slipData}"`:''} style="width:100%; border-radius:14px; display:block; max-height:200px; object-fit:contain; background:#fff; border:1px solid var(--glass-brd);"></label>
+      <label for="slipFile" class="slip-change">Change image</label>
       <button type="button" class="slip-remove-btn" onclick="removeSlip()" title="Remove image">✕</button>
     </div>
+    ${slipCheckHTML()}
   </div>
   <p class="muted" style="font-size:.78em; margin-top:8px;">The amount and account number are filled in from this booking and can't be changed. Transfer exactly this amount to this account, then add the slip.</p>
-  <button class="btn btn-primary" style="margin-top:14px;" onclick="submitBookingSlip('${bk.id}')">Submit for approval</button>`;
+  <div class="sheet-cta"><button class="btn btn-primary${slipBlocked()?' is-off':''}" onclick="submitBookingSlip('${bk.id}')">Submit for approval</button></div>`;
 }
 async function submitBookingSlip(id){
 const bk = DB.bookings.find(x=>x.id===id);
 const biz = bk ? DB.businesses.find(b=>b.id===bk.businessId) : null;
 const slipData = _slipData;
 if(!slipData){ toast('Choose a slip image first','bad'); return; }
+  if(!slipGate()) return;
 // Locked to the booking (customers can't edit them).
 const enteredAmount = bk ? Number(bk.bookingCharge) : Number(val('slipAmountUpload'));
 const enteredAccount = biz ? String(biz.accountNumber||'') : val('slipAccountUpload');

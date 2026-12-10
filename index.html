@@ -8234,7 +8234,7 @@ function drawerHTML(role){
     items = `
       <button class="drawer-item" onclick="go('bizHome')"><span class="ic">🏠</span> Dashboard</button>
       <button class="drawer-item" onclick="go('bizItems')"><span class="ic">📦</span> My items</button>
-      ${isPersonal(currentBiz()) ? '' : `<button class="drawer-item" onclick="go('bizStorefront')"><span class="ic">🎨</span> Store page</button>`}
+      ${isPersonal(currentBiz()) ? '' : `<button class="drawer-item" onclick="toggleDrawer(false); sfViewAsCustomer()"><span class="ic">🎨</span> Store page</button>`}
       <button class="drawer-item" onclick="toggleDrawer(false); openSheet('sellerComments')"><span class="ic">💬</span> Questions and offers${(()=>{ const n = currentBiz() ? sellerOpenComments(currentBiz().id).length : 0; return n ? ` <span class="sup-badge">${n}</span>` : ''; })()}</button>
       <button class="drawer-item" onclick="go('bizOrders')"><span class="ic">🧾</span> Orders & payments</button>
       <button class="drawer-item" onclick="go('bizPayouts')"><span class="ic">💸</span> Payouts</button>
@@ -9565,7 +9565,7 @@ function renderBizHome(biz,t){
       ${trialBanner}
       <div class="biz-quick">
         <button class="bq" onclick="openShare('store','${biz.id}')"><span class="bq-ic" aria-hidden="true">${ICON_SHARE}</span><span class="bq-t"><strong>${isPersonal(biz) ? 'Share your items' : 'Share your store'}</strong><small>WhatsApp, Viber, Instagram…</small></span></button>
-        ${isPersonal(biz) ? `<button class="bq" onclick="startAddItem()"><span class="bq-ic" aria-hidden="true">🏷️</span><span class="bq-t"><strong>Sell another item</strong><small>Photos, price and condition</small></span></button>` : `<button class="bq" onclick="go('bizStorefront')"><span class="bq-ic" aria-hidden="true">🎨</span><span class="bq-t"><strong>Store page</strong><small>${storefrontOf(biz).length || sfSlidesOf(biz).length ? `${sfSlidesOf(biz).length} slide${sfSlidesOf(biz).length===1?'':'s'} · ${storefrontOf(biz).length} section${storefrontOf(biz).length===1?'':'s'}` : 'Slides, banners and rows'}</small></span></button>`}
+        ${isPersonal(biz) ? `<button class="bq" onclick="startAddItem()"><span class="bq-ic" aria-hidden="true">🏷️</span><span class="bq-t"><strong>Sell another item</strong><small>Photos, price and condition</small></span></button>` : `<button class="bq" onclick="sfViewAsCustomer()"><span class="bq-ic" aria-hidden="true">🎨</span><span class="bq-t"><strong>Store page</strong><small>${storefrontOf(biz).length || sfSlidesOf(biz).length ? `${sfSlidesOf(biz).length} slide${sfSlidesOf(biz).length===1?'':'s'} · ${storefrontOf(biz).length} section${storefrontOf(biz).length===1?'':'s'}` : 'Slides, banners and rows'}</small></span></button>`}
       </div>
       <div class="biz-quick one">${headerAdCardHTML(biz)}</div>
       ${isPersonal(biz) && personalListingBlocked(biz) ? `<div style="margin-top:12px;">${auctionFeeNoticeHTML(biz)}</div>` : ''}
@@ -15892,7 +15892,7 @@ async function sfSlideRemove(id){
 }
 
 // --- Owner side ---
-function openStorefrontEditor(){ toggleDrawer(false); go('bizStorefront'); }
+function openStorefrontEditor(){ toggleDrawer(false); sfViewAsCustomer(); }   // every edit is made on the store page itself (2026-12-10)
 async function saveStorefront(biz, sections, slides){
   const before = biz.storefront;
   biz.storefront = { sections: sections || storefrontOf(biz), slides: slides || sfSlidesOf(biz) };
@@ -15925,9 +15925,7 @@ function renderBizStorefront(biz){
     ${topbar('Store page', 'Arrange what customers see in your store')}
     <div style="padding:4px 0 0;">
       <div class="row" style="gap:8px; margin-bottom:14px; flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" ${secs.length>=SF_MAX_SECTIONS?'disabled':''} onclick="sfNewSection()">+ Add section</button>
-        ${cats.length && !secs.length ? `<button class="btn btn-ghost btn-sm" onclick="sfQuickStart()">✨ Make rows from my categories</button>` : ''}
-        <button class="btn btn-ghost btn-sm" onclick="sfViewAsCustomer()">✎ Edit on my store page</button>
+        <button class="btn btn-primary btn-sm" onclick="sfViewAsCustomer()">✎ Edit on my store page</button>
       </div>
       ${sfSlidesEditorHTML(biz)}
       <div class="section-head" style="margin-top:18px;"><h2>Sections</h2></div>

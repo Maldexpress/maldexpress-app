@@ -3123,6 +3123,21 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
      look on PC): everything (text, spacing, page width) is drawn at 90%.
      The browser's own zoom and the Settings text size still work on top. */
   @media (min-width:1024px){ html{zoom:.9;} }
+
+  /* Popups in the centre on every screen (2026-12-10, the owner's ask): a
+     rounded card in the middle instead of a sheet from the bottom on phones
+     and tablets. The sign-in / sign-up page keeps its own layout. */
+  .sheet-wrap:not(.auth-wrap){align-items:center; padding:max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));}
+  .sheet-wrap:not(.auth-wrap) .sheet{max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding-bottom:24px; transform:translateY(14px) scale(.97);}
+  .sheet-wrap:not(.auth-wrap) .sheet.glass{border-radius:24px; box-shadow:0 24px 70px rgba(42,31,10,.28);}
+  .sheet-wrap.show:not(.auth-wrap) .sheet{transform:none;}
+  .sheet-wrap:not(.auth-wrap) .sheet .handle{display:none;}
+
+  /* Store home stat tiles open their list (2026-12-10) */
+  .stat-btn{font:inherit; color:inherit; cursor:pointer; border:0; transition:transform .15s ease, box-shadow .2s ease;}
+  .stat-btn:hover{box-shadow:var(--shadow-lift, 0 10px 26px rgba(42,31,10,.14));}
+  .stat-btn:active{transform:scale(.97);}
+  .chip-clear{font:inherit; font-size:.82em; font-weight:600; padding:6px 12px; border-radius:999px; border:1px solid rgba(138,101,18,.3); background:#fff; color:var(--lagoon-700); cursor:pointer;}
 </style>
 </head>
 <body>
@@ -6362,7 +6377,8 @@ function go(screen, extra={}){
     try{ history.pushState({ mx:_histDepth + 1 }, ''); _histDepth++; }catch(e){}
     _screenHistory.push({ role:state.role, screen:state.screen, activeBizId:state.activeBizId, activeDelId:state.activeDelId, browseBizId:state.browseBizId, storeTab:state.storeTab, homeListingType:state.homeListingType, homeCategory:state.homeCategory, homeSearch:state.homeSearch, viewItemId:state.viewItemId });
   }
-  if(screen !== 'custStore' && !('sfLive' in extra)) state.sfLive = null;   // edit mode is only for the store page it was opened on
+  if(screen !== 'custStore' && !('sfLive' in extra)) state.sfLive = null;
+  if(!('bizOrdersFilter' in extra)) state.bizOrdersFilter = '';   // the Awaiting approval view is only from its tile   // edit mode is only for the store page it was opened on
   Object.assign(state, extra);
   state.screen = screen;
   state.drawerOpen = false;
@@ -9551,7 +9567,7 @@ function logoNeededCardHTML(biz){
 }
 function renderBizHome(biz,t){
   const myOrders = DB.orders.filter(o=>o.businessId===biz.id);
-  const pendingApproval = myOrders.filter(o=>o.paymentStatus==='slip_uploaded' || (o.paymentStatus==='awaiting_approval' && o.status!=='declined')).length;
+  const pendingApproval = myOrders.filter(bizAwaitingApproval).length;
   const activeOrders = myOrders.filter(o=>o.status!=='delivered' && o.status!=='declined').length;
   const feesDue = round2(myOrders.filter(o=>o.platformFeeDue!=null && !o.feeSettledAt).reduce((s,o)=>s+o.platformFeeDue,0));
   // A normal order sits here until you pick how it's getting delivered (see
@@ -9581,9 +9597,9 @@ function renderBizHome(biz,t){
       ${isPersonal(biz) ? `<div class="card notice-info" style="margin-top:12px;"><p style="font-size:.88em;">${DB.items.filter(i=>i.businessId===biz.id).length} of ${storeItemLimit(biz)} items listed. Personal sellers can list up to ${PERSONAL_ITEM_LIMIT}; register a store to list up to ${STORE_ITEM_LIMIT} free.</p><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="openSheet('upgradeStore')">Register a store</button></div>` : ''}
       ${sellerQACardHTML(biz)}
       <div class="row" style="gap:10px; margin:14px 0 18px;">
-        <div class="glass card tight stat-tile" style="flex:1; text-align:center;"><h1 style="font-size:1.5em;">${myItems.length}</h1><div class="muted" style="font-size:.78em;">Items listed</div></div>
-        <div class="glass card tight stat-tile" style="flex:1; text-align:center;"><h1 style="font-size:1.5em;">${activeOrders}</h1><div class="muted" style="font-size:.78em;">Active orders</div></div>
-        <div class="glass card tight stat-tile" style="flex:1; text-align:center;"><h1 style="font-size:1.5em; color:${pendingApproval?'var(--warn)':'inherit'};">${pendingApproval}</h1><div class="muted" style="font-size:.78em;">Awaiting approval</div></div>
+        <button class="glass card tight stat-tile stat-btn" style="flex:1; text-align:center;" onclick="go('bizItems', { bizType:'all' })"><h1 style="font-size:1.5em;">${myItems.length}</h1><div class="muted" style="font-size:.78em;">Items listed</div></button>
+        <button class="glass card tight stat-tile stat-btn" style="flex:1; text-align:center;" onclick="go('bizOrders', { bizOrdersFilter:'' })"><h1 style="font-size:1.5em;">${activeOrders}</h1><div class="muted" style="font-size:.78em;">Active orders</div></button>
+        <button class="glass card tight stat-tile stat-btn" style="flex:1; text-align:center;" onclick="go('bizOrders', { bizOrdersFilter:'approval' })"><h1 style="font-size:1.5em; color:${pendingApproval?'var(--warn)':'inherit'};">${pendingApproval}</h1><div class="muted" style="font-size:.78em;">Awaiting approval</div></button>
       </div>
 
       <div class="dash-2">
@@ -11136,9 +11152,12 @@ function renderBizOrders(biz){
         <div class="section-head"><h2>Rental bookings</h2></div>
         <div class="card-list">${myBookings.map(bk=>bookingCardBiz(bk)).join('')}</div>
       </div>` : ''}
+      ${state.bizOrdersFilter==='approval' ? (()=>{ const wait = myOrders.filter(bizAwaitingApproval); return `
+      <div class="section-head"><h2>Awaiting your approval</h2><button class="chip-clear" onclick="state.bizOrdersFilter=''; render();">All orders ✕</button></div>
+      ${wait.length ? `<div class="card-list">${wait.map(o=>orderCardBiz(o)).join('')}</div>` : `<div class="empty"><span class="ic">✅</span>Nothing waiting for your approval</div>`}`; })() : `
       <div class="section-head"><h2>Active</h2></div>
-      ${activeOrders.length? `<div class="card-list">${activeOrders.map(o=>orderCardBiz(o)).join('')}</div>` : `<div class="empty"><span class="ic">🧾</span>No active orders</div>`}
-      ${completedOrders.length? `
+      ${activeOrders.length? `<div class="card-list">${activeOrders.map(o=>orderCardBiz(o)).join('')}</div>` : `<div class="empty"><span class="ic">🧾</span>No active orders</div>`}`}
+      ${completedOrders.length && state.bizOrdersFilter!=='approval' ? `
       <div class="section-head" style="margin-top:18px;"><h2>Orders</h2></div>
       <div class="card-list">${completedOrders.map(o=>orderCardBiz(o)).join('')}</div>` : ''}
     </div>
@@ -11151,6 +11170,8 @@ function renderBizOrders(biz){
 // (same shape as an order's transfer - see sheetUploadBookingSlip()) before
 // this shows anything to approve; "Mark charge collected" only appears once
 // that slip is actually in.
+// Orders waiting for the store: a new order to accept, or a slip to check.
+function bizAwaitingApproval(o){ return o.paymentStatus==='slip_uploaded' || (o.paymentStatus==='awaiting_approval' && o.status!=='declined'); }
 function bookingCardBiz(bk){
   const pill = bk.status==='pending' ? `<span class="status-pill wait">Pending</span>`
     : bk.status==='declined' ? `<span class="status-pill bad">Declined</span>`

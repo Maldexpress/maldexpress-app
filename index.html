@@ -5488,7 +5488,7 @@ function islandPlain(key){ return isGreaterMale(key) ? (key||'Malé') : String(k
 // orders are 'pickup' (delivery_target_type), with no route and no fee, and the
 // buyer and seller arrange the handover themselves. Set to true to bring it all back.
 const DELIVERY_ON = false;
-function handoverNoteHTML(){ return `<div class="card tight notice-info handover-note"><p style="font-size:.86em;"><strong>Pickup or the seller's own delivery.</strong> Once the seller confirms, arrange the handover with them by call, WhatsApp or Viber from your order.</p></div>`; }
+function handoverNoteHTML(){ return ''; } // hidden from buyers (2026-12-10, the owner's ask)
 function bizIsland(biz){ return (biz && biz.island) || 'Malé'; }
 // 'male_zone' | 'boat_to_island' | 'local' | 'boat_to_male' | null (not possible)
 function routeFor(originKey, destKey){
@@ -15039,7 +15039,7 @@ function renderCustItem(){
           ${!isAuction && !isRental && saleCountdownHTML(item) ? `<p class="ip-sale-end">Sale ends in ${saleCountdownHTML(item, 'ip')}</p>` : ''}
           <p class="ip-stock">${isAuction ? '' : isOutOfStock(item) ? '<span class="status-pill bad">Out of stock</span>' : isRental ? '' : `<span class="status-pill ok">In stock${item.stock!=null?` · ${item.stock} left`:''}</span>`}</p>
           <div class="ip-actions">${itemActionsHTML(item)}</div>
-          <div class="ip-ship">⛴️ ${!DELIVERY_ON ? (isRental ? `Pick up from ${escapeAttr(biz?biz.name:'the seller')}` : `Pickup or the seller's own delivery. You arrange it with ${escapeAttr(biz?biz.name:'the seller')} after ordering.`) : isRental ? (item.rentalFulfillment==='pickup' ? `Pick up from ${escapeAttr(biz?biz.name:'the store')}` : `Delivered by ${escapeAttr(biz?biz.name:'the store')}`) : (isGreaterMale(bizIsland(biz)) ? `Ships from ${escapeAttr(bizIsland(biz))}. ${item.freeDelivery!==false?'Free delivery in Greater Malé zones; boat and island delivery is set by the store.':'Delivery fee is added at checkout.'}` : `Ships from ${escapeAttr(bizIsland(biz))}. Delivered on ${escapeAttr(bizIsland(biz))}, or by boat to Malé. The store sets the delivery charge when it confirms your order.`)}</div>
+          ${DELIVERY_ON || isRental ? `<div class="ip-ship">⛴️ ${!DELIVERY_ON ? (isRental ? `Pick up from ${escapeAttr(biz?biz.name:'the seller')}` : `Pickup or the seller's own delivery. You arrange it with ${escapeAttr(biz?biz.name:'the seller')} after ordering.`) : isRental ? (item.rentalFulfillment==='pickup' ? `Pick up from ${escapeAttr(biz?biz.name:'the store')}` : `Delivered by ${escapeAttr(biz?biz.name:'the store')}`) : (isGreaterMale(bizIsland(biz)) ? `Ships from ${escapeAttr(bizIsland(biz))}. ${item.freeDelivery!==false?'Free delivery in Greater Malé zones; boat and island delivery is set by the store.':'Delivery fee is added at checkout.'}` : `Ships from ${escapeAttr(bizIsland(biz))}. Delivered on ${escapeAttr(bizIsland(biz))}, or by boat to Malé. The store sets the delivery charge when it confirms your order.`)}</div>` : ''}
         </div>
       </div>
       <div class="ip-lower">

@@ -3108,15 +3108,15 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .chips-row .chip.active{background:linear-gradient(135deg,#F3D27A,#C9962E); color:var(--on-gold); box-shadow:0 4px 12px rgba(138,101,18,.25), inset 0 0 0 1px rgba(255,255,255,.5);}
   .had-list{display:flex; flex-direction:column; gap:8px; margin-top:12px;}
   .had-row{display:flex; gap:10px; align-items:center; padding:8px; border-radius:14px; background:rgba(255,255,255,.7); box-shadow:var(--shadow);}
-  .had-row img{width:72px; height:36px; object-fit:cover; border-radius:8px; flex:none;}
+  .had-row img, .had-row video{width:72px; height:36px; object-fit:cover; border-radius:8px; flex:none;}
   .had-row strong{display:block; font-size:.9em;}
   .had-row small{font-size:.8em; color:var(--ink-600);}
   .had-row small.ok{color:var(--ok, #1E7B3C);} .had-row small.bad{color:var(--bad, #B3261E);}
   .had-prev{position:relative; aspect-ratio:2 / 1; border-radius:16px; overflow:hidden; display:flex; align-items:center; justify-content:center; padding:14px; text-align:center; font-size:.84em; color:var(--ink-600); background:linear-gradient(135deg, rgba(243,210,122,.35), rgba(201,150,46,.18)); border:1.5px solid rgba(138,101,18,.35);}
   .had-prev.has{padding:0; border:0;}
-  .had-prev img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+  .had-prev img, .had-prev video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
   .had-admin-img{position:relative; aspect-ratio:2 / 1; border-radius:14px; overflow:hidden; background:#2A1F0A;}
-  .had-admin-img img{width:100%; height:100%; object-fit:cover; display:block;}
+  .had-admin-img img, .had-admin-img video{width:100%; height:100%; object-fit:cover; display:block;}
   .had-admin-title{position:absolute; left:10px; right:10px; bottom:8px; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.6);}
 </style>
 </head>
@@ -7534,6 +7534,36 @@ function hdrAdsDue(){
   return liveHeaderAds().filter(a=>!(s[a.id] && now - s[a.id] < every))
     .sort((a,b)=>seededRank(a.id, _hdrAd.seed) - seededRank(b.id, _hdrAd.seed));
 }
+// An ad can be a picture or a video of up to headerAdSeconds (10 s). Uploads
+// keep their extension, so the link says which it is (a local preview is a
+// blob: link, so the draft also remembers the type).
+const HDR_VIDEO_RE = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
+function hdrAdIsVideo(url, type){ return type==='video' || HDR_VIDEO_RE.test(String(url||'')); }
+function hdrAdMediaHTML(url, cls, opts={}){
+  const u = escapeAttr(url||'');
+  if(!hdrAdIsVideo(url, opts.type)) return `<img class="${cls}" src="${u}" alt="${escapeAttr(opts.alt||'')}">`;
+  return `<video class="${cls}" src="${u}" muted playsinline loop ${opts.still?'preload="metadata"':'autoplay preload="auto"'} ${opts.at?`data-t="${opts.at}" onloadedmetadata="this.currentTime=(+this.dataset.t||0)%(this.duration||1)"`:''} aria-label="${escapeAttr(opts.alt||'Advertisement video')}"></video>`;
+}
+// Reads a video file's length (seconds), or null if the browser can't.
+function videoSeconds(file){
+  return new Promise(res=>{ const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+    const u = URL.createObjectURL(file); const done = d=>{ URL.revokeObjectURL(u); res(d); };
+    v.onloadedmetadata = ()=>done(isFinite(v.duration) ? v.duration : null); v.onerror = ()=>done(null);
+    setTimeout(()=>done(null), 8000); v.src = u; });
+}
+// Checks and uploads an ad picture or video; returns { url, type } or null.
+async function uploadAdMedia(f){
+  const isVideo = /^video\//.test(f.type) || /\.(mp4|webm|mov|m4v)$/i.test(f.name);
+  if(!isVideo && !/^image\//.test(f.type)){ toast('Choose a picture or an MP4 video','bad'); return null; }
+  if(isVideo){
+    if(f.size > 25*1024*1024){ toast('The video is over 25 MB. Use a shorter or smaller video','bad'); return null; }
+    const max = Math.max(3, Number(DB.settings.headerAdSeconds)||10), d = await videoSeconds(f);
+    if(d != null && d > max + 0.5){ toast(`The video is ${Math.round(d)} seconds. It can be up to ${max} seconds`,'bad'); return null; }
+  } else if(f.size > 20*1024*1024){ toast('The picture is over 20 MB','bad'); return null; }
+  toast(isVideo ? 'Uploading video…' : 'Uploading picture…');
+  const url = sb ? await uploadItemPhoto(f) : URL.createObjectURL(f);
+  return url ? { url, type: isVideo ? 'video' : 'image' } : null;
+}
 function hdrAdMs(){ return Math.max(3, Number(DB.settings.headerAdSeconds)||10) * 1000; }
 function hdrAdHost(){ return document.querySelector('.ph-banner') || document.querySelector('.desk-banner'); }
 function hdrAdPaused(){ return document.hidden || !!state.sheet || !!state.drawerOpen || !!document.querySelector('.open-ad'); }
@@ -7545,7 +7575,7 @@ function hdrAdLayerHTML(){
   const ms = hdrAdMs(), tap = a.linkType && a.linkType!=='none';
   const who = biz ? biz.name : '';
   return `<div class="hdr-ad${hdrAdPaused()?' paused':''}" data-ad="${a.id}" ${tap?`role="link" tabindex="0" onclick="hdrAdOpen('${a.id}')" onkeydown="if(event.key==='Enter')hdrAdOpen('${a.id}')"`:''} aria-label="Advertisement${who?': '+escapeAttr(who):''}${a.title?' · '+escapeAttr(a.title):''}">
-    <img class="hdr-ad-img" src="${escapeAttr(a.imageUrl)}" alt="">
+    ${hdrAdMediaHTML(a.imageUrl, 'hdr-ad-img', { at: Math.round(_hdrAd.shown)/1000 })}
     <span class="hdr-ad-tag">Ad${who?` · ${escapeAttr(who)}`:''}</span>
     ${a.title || tap ? `<div class="hdr-ad-copy">${a.title?`<strong>${escapeAttr(a.title)}</strong>`:''}${tap?`<span class="hdr-ad-go">${a.linkType==='store'?'Visit the store':a.linkType==='item'?'See the item':'Learn more'} ›</span>`:''}</div>` : ''}
     <span class="hdr-ad-bar" aria-hidden="true"><span style="animation-duration:${ms}ms; animation-delay:-${Math.min(ms, _hdrAd.shown)}ms"></span></span>
@@ -7555,7 +7585,7 @@ function hdrAdSync(){
   const host = hdrAdHost(); if(!host) return;
   const el = host.querySelector('.hdr-ad');
   const want = _hdrAd.cur ? _hdrAd.cur.id : null;
-  if(el && el.dataset.ad === want){ el.classList.toggle('paused', hdrAdPaused()); return; }
+  if(el && el.dataset.ad === want){ const p = hdrAdPaused(); el.classList.toggle('paused', p); const v = el.querySelector('video'); if(v){ if(p && !v.paused) v.pause(); else if(!p && v.paused) v.play().catch(()=>{}); } return; }
   if(el){ el.classList.add('out'); setTimeout(()=>el.remove(), 400); }
   if(want){ const t = document.createElement('div'); t.innerHTML = hdrAdLayerHTML().trim(); const nu = t.firstElementChild; nu.classList.add('in'); host.appendChild(nu); }
 }
@@ -7604,18 +7634,18 @@ function sheetHeaderAd(){
   const stateRow = a => {
     const live = liveHeaderAds().includes(a);
     const txt = live ? `On now until ${fmtDateTime(a.endsAt)}` : a.status==='pending' ? 'Waiting for Maarukeytu approval' : a.status==='rejected' ? `Not approved${a.note?': '+escapeAttr(a.note):''}` : `Ended ${a.endsAt?fmtDateTime(a.endsAt):''}`;
-    return `<div class="had-row"><img src="${escapeAttr(a.imageUrl)}" alt=""><div><strong>${a.title?escapeAttr(a.title):'Your ad'}</strong><small class="${live?'ok':a.status==='rejected'?'bad':''}">${txt}</small></div></div>`;
+    return `<div class="had-row">${hdrAdMediaHTML(a.imageUrl, '', { still:true })}<div><strong>${a.title?escapeAttr(a.title):'Your ad'}</strong><small class="${live?'ok':a.status==='rejected'?'bad':''}">${txt}</small></div></div>`;
   };
   return `
   <h2>Advertise in the app header</h2>
-  <p class="muted" style="font-size:.9em;">Your picture fills the main header of the app for <strong>${st.headerAdSeconds} seconds</strong>, every <strong>${st.headerAdEveryMin} minutes</strong>, for everyone using the app. Ads take turns in a shuffled order.</p>
+  <p class="muted" style="font-size:.9em;">Your picture or video fills the main header of the app for <strong>${st.headerAdSeconds} seconds</strong>, every <strong>${st.headerAdEveryMin} minutes</strong>, for everyone using the app. Ads take turns in a shuffled order.</p>
   ${mine.length ? `<div class="had-list">${mine.slice(0,4).map(stateRow).join('')}</div>` : ''}
   ${wait ? `<div class="card tight notice-info" style="margin-top:12px;"><p style="font-size:.88em;">Your ad (${money(wait.amount)}) is waiting for Maarukeytu to check the payment. It starts once approved.</p></div>` : `
   <div class="field" style="margin-top:14px;">
-    <label>Picture</label>
-    <div class="had-prev${d.url?' has':''}">${d.url ? `<img src="${escapeAttr(d.url)}" alt="Your ad picture"><span class="hdr-ad-tag">Ad · ${escapeAttr(biz.name)}</span>` : `<span>A wide picture, about 2 : 1 (for example 1600 × 800). Keep words near the middle: the edges are cut on some screens.</span>`}</div>
-    <input type="file" id="hadFile" accept="image/*" style="display:none;" onchange="onHdrAdFile(event)">
-    <label for="hadFile" class="filebtn" style="margin-top:8px;">${d.url?'Change the picture':'Choose a picture'}</label>
+    <label>Picture or video</label>
+    <div class="had-prev${d.url?' has':''}">${d.url ? `${hdrAdMediaHTML(d.url, '', { type:d.type, alt:'Your ad' })}<span class="hdr-ad-tag">Ad · ${escapeAttr(biz.name)}</span>` : `<span>A wide picture or a video of up to ${st.headerAdSeconds} seconds, about 2 : 1 (for example 1600 × 800). Keep words near the middle: the edges are cut on some screens. Videos play without sound.</span>`}</div>
+    <input type="file" id="hadFile" accept="image/*,video/mp4,video/webm,video/quicktime" style="display:none;" onchange="onHdrAdFile(event)">
+    <label for="hadFile" class="filebtn" style="margin-top:8px;">${d.url?'Change the picture or video':'Choose a picture or video'}</label>
   </div>
   <div class="field"><label for="had_title">Words on the picture (optional)</label><input id="had_title" maxlength="60" value="${escapeAttr(d.title)}" placeholder="e.g. 20% off all fishing gear" oninput="_hdrAdDraft.title=this.value"></div>
   <div class="field"><label>When someone taps it</label>
@@ -7648,12 +7678,8 @@ function sheetHeaderAd(){
 }
 async function onHdrAdFile(e){
   const f = (e.target.files||[])[0]; e.target.value = ''; if(!f) return;
-  if(!/^image\//.test(f.type)){ toast('Choose a picture (JPG, PNG or WebP)','bad'); return; }
-  if(f.size > 20*1024*1024){ toast('The picture is over 20 MB','bad'); return; }
-  toast('Uploading picture…');
-  const url = sb ? await uploadItemPhoto(f) : URL.createObjectURL(f);
-  if(!url) return;
-  _hdrAdDraft.url = url; hdrAdRedraw();
+  const m = await uploadAdMedia(f); if(!m) return;
+  _hdrAdDraft.url = m.url; _hdrAdDraft.type = m.type; hdrAdRedraw();
 }
 // Redraw the open sheet where it was scrolled to.
 function hdrAdRedraw(){ const sh = document.querySelector('.sheet'), y = sh ? sh.scrollTop : 0; render(); const n = document.querySelector('.sheet'); if(n) n.scrollTop = y; }
@@ -7661,7 +7687,7 @@ function hdrAdErr(m){ return /ad_request_pending/.test(m) ? 'You already have an
 async function submitHeaderAd(){
   const biz = currentBiz(); if(!biz) return;
   const d = _hdrAdDraft;
-  if(!d.url){ toast('Choose a picture for your ad','bad'); return; }
+  if(!d.url){ toast('Choose a picture or video for your ad','bad'); return; }
   if(d.linkType==='item' && !d.item){ toast('Pick the item to open','bad'); return; }
   if(d.linkType==='url' && !/^https?:\/\/\S+\.\S+/i.test(d.link.trim())){ toast('The website link must start with https://','bad'); return; }
   if(!_slipData){ toast('Choose your transfer slip first','bad'); return; }
@@ -7702,7 +7728,7 @@ function adminHeaderAdsTab(){
   <h3 style="grid-column:1/-1;">Ads to approve${pending.length?` (${pending.length})`:''}</h3>
   ${pending.length ? pending.map(a=>`
     <div class="glass card">
-      <div class="had-admin-img"><img src="${escapeAttr(a.imageUrl)}" alt="Ad picture"><span class="hdr-ad-tag">Ad · ${escapeAttr(bizName(a))}</span>${a.title?`<strong class="had-admin-title">${escapeAttr(a.title)}</strong>`:''}</div>
+      <div class="had-admin-img">${hdrAdMediaHTML(a.imageUrl, '', { alt:'Ad' })}<span class="hdr-ad-tag">Ad · ${escapeAttr(bizName(a))}</span>${a.title?`<strong class="had-admin-title">${escapeAttr(a.title)}</strong>`:''}</div>
       <p class="muted" style="font-size:.86em; margin-top:8px;">${escapeAttr(bizName(a))} paid <strong>${money(a.amount)}</strong> by bank transfer for ${a.days} days · ${linkTxt(a)} · ${fmtDateTime(a.createdAt)}</p>
       ${a.slipUrl ? `<img src="${a.slipUrl}" alt="Transfer slip" style="width:100%; border-radius:12px; margin-top:10px; max-height:220px; object-fit:contain; background:#fff; border:1px solid var(--edge);">` : ''}
       <div class="field" style="margin:10px 0 0;"><input id="hadNote_${a.id}" placeholder="Reason if you reject (optional)"></div>
@@ -7714,16 +7740,16 @@ function adminHeaderAdsTab(){
   <h3 style="grid-column:1/-1;">On the header now (${live.length})</h3>
   ${live.length ? live.map(a=>`
     <div class="glass card tight">
-      <div class="had-admin-img"><img src="${escapeAttr(a.imageUrl)}" alt="Ad picture">${a.title?`<strong class="had-admin-title">${escapeAttr(a.title)}</strong>`:''}</div>
+      <div class="had-admin-img">${hdrAdMediaHTML(a.imageUrl, '', { alt:'Ad' })}${a.title?`<strong class="had-admin-title">${escapeAttr(a.title)}</strong>`:''}</div>
       <p class="muted" style="font-size:.84em; margin-top:6px;">${escapeAttr(bizName(a))} · ${linkTxt(a)} · until ${fmtDateTime(a.endsAt)}</p>
       <div class="row" style="gap:8px; margin-top:8px;"><button class="btn btn-ghost btn-sm" onclick="adminExtendHeaderAd('${a.id}', ${st.headerAdDays})">+${st.headerAdDays} days</button><button class="btn btn-outline btn-sm" onclick="adminExtendHeaderAd('${a.id}', 0)">End now</button></div>
     </div>`).join('') : `<div class="empty" style="padding:22px;">No ads on now. Everyone sees the app's own header</div>`}
   <h3 style="grid-column:1/-1;">Add an ad yourself</h3>
   <div class="glass card" style="grid-column:1/-1; max-width:640px;">
     <p class="muted" style="font-size:.86em;">For an advertiser outside the app, or your own news. It goes on at once.</p>
-    <div class="had-prev${_admAdDraft.url?' has':''}" style="margin-top:10px;">${_admAdDraft.url ? `<img src="${escapeAttr(_admAdDraft.url)}" alt="Ad picture">` : `<span>A wide picture, about 2 : 1 (for example 1600 × 800)</span>`}</div>
-    <input type="file" id="admAdFile" accept="image/*" style="display:none;" onchange="onAdmAdFile(event)">
-    <label for="admAdFile" class="filebtn" style="margin-top:8px;">${_admAdDraft.url?'Change the picture':'Choose a picture'}</label>
+    <div class="had-prev${_admAdDraft.url?' has':''}" style="margin-top:10px;">${_admAdDraft.url ? hdrAdMediaHTML(_admAdDraft.url, '', { type:_admAdDraft.type, alt:'Ad' }) : `<span>A wide picture or a video of up to ${st.headerAdSeconds} seconds, about 2 : 1 (for example 1600 × 800)</span>`}</div>
+    <input type="file" id="admAdFile" accept="image/*,video/mp4,video/webm,video/quicktime" style="display:none;" onchange="onAdmAdFile(event)">
+    <label for="admAdFile" class="filebtn" style="margin-top:8px;">${_admAdDraft.url?'Change the picture or video':'Choose a picture or video'}</label>
     <div class="field" style="margin-top:10px;"><label for="adm_ad_title">Words on the picture (optional)</label><input id="adm_ad_title" maxlength="60" value="${escapeAttr(_admAdDraft.title)}" oninput="_admAdDraft.title=this.value"></div>
     <div class="field"><label for="adm_ad_link">Website when tapped (optional)</label><input id="adm_ad_link" type="url" value="${escapeAttr(_admAdDraft.link)}" placeholder="https://…" oninput="_admAdDraft.link=this.value"></div>
     <div class="field"><label for="adm_ad_days">Days</label><select id="adm_ad_days" onchange="_admAdDraft.days=Number(this.value)">${[1,3,5,7,10,14,30].map(n=>`<option value="${n}" ${n===_admAdDraft.days?'selected':''}>${n} day${n===1?'':'s'}</option>`).join('')}</select></div>
@@ -7732,11 +7758,8 @@ function adminHeaderAdsTab(){
 }
 async function onAdmAdFile(e){
   const f = (e.target.files||[])[0]; e.target.value = ''; if(!f) return;
-  if(!/^image\//.test(f.type)){ toast('Choose a picture (JPG, PNG or WebP)','bad'); return; }
-  toast('Uploading picture…');
-  const url = sb ? await uploadItemPhoto(f) : URL.createObjectURL(f);
-  if(!url) return;
-  _admAdDraft.url = url; keepScroll(()=>{});
+  const m = await uploadAdMedia(f); if(!m) return;
+  _admAdDraft.url = m.url; _admAdDraft.type = m.type; keepScroll(()=>{});
 }
 function adminApplyHeaderAds(rows){ (rows||[]).forEach(r=>{ const a = hdrAdFromRow(r); const k = DB.headerAds.findIndex(x=>x.id===a.id); if(k>=0) DB.headerAds[k] = a; else DB.headerAds.unshift(a); }); }
 async function adminApproveHeaderAd(id){
@@ -7754,7 +7777,7 @@ async function adminExtendHeaderAd(id, days){
 }
 async function adminAddHeaderAd(){
   const d = _admAdDraft;
-  if(!d.url){ toast('Choose a picture first','bad'); return; }
+  if(!d.url){ toast('Choose a picture or video first','bad'); return; }
   const link = d.link.trim();
   if(link && !/^https?:\/\/\S+\.\S+/i.test(link)){ toast('The link must start with https://','bad'); return; }
   const perDays = Math.max(1, DB.settings.headerAdDays||5);

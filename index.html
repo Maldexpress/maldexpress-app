@@ -9569,7 +9569,9 @@ function starsHTML(v, size){
 }
 function canReviewItem(item){
   if(!state.authed) return false;
-  return DB.orders.some(o=>o.customerId===state.customerId && o.status==='delivered' && (o.items||[]).some(l=>l.itemId===item.id));
+  // A finished purchase: handed over / delivered AND paid (not a "handed over, not paid yet" order).
+  return DB.orders.some(o=>o.customerId===state.customerId && o.status==='delivered' && ['paid','settled'].includes(o.paymentStatus)
+    && (o.items||[]).some(l=>l.itemId===item.id));
 }
 function myReviewFor(itemId){ return ((_reviews[itemId]||{}).list||[]).find(r=>r.userId===state.customerId); }
 function reviewSummaryChipHTML(item){
@@ -9607,6 +9609,7 @@ let _revDraft = 0;
 function sheetWriteReview(){
   const item = DB.items.find(i=>i.id===state.sheetData); if(!item) return `<h2>Item not found</h2>`;
   const mine = myReviewFor(item.id);
+  if(!mine && !canReviewItem(item)) return `<h2>Write a review</h2><p class="muted" style="margin-top:8px;">You can review this item once you've bought it, paid for it and received it.</p>`;
   if(!_revDraft) _revDraft = mine ? mine.rating : 0;
   return `<h2>${mine?'Edit your review':'Write a review'}</h2>
   <p class="muted" style="margin-bottom:12px;">${escapeAttr(item.name)}</p>
@@ -9665,7 +9668,7 @@ async function submitReview(itemId){
   const row = { item_id:itemId, rating:_revDraft, comment:comment||null, reviewer_name:name, photos: photos.length ? photos : null };
   if(sb){
     const res = mine ? await sb.from('item_reviews').update(row).eq('id', mine.id) : await sb.from('item_reviews').insert({ id:uid('rv'), ...row });
-    if(res.error){ toast(/review_needs_purchase/.test(res.error.message) ? 'Only customers who received this item can review it' : /review_photos_invalid/.test(res.error.message) ? 'One of the photos could not be used. Remove it and add it again' : 'Could not post: '+res.error.message,'bad'); return; }
+    if(res.error){ toast(/review_needs_purchase/.test(res.error.message) ? 'Only customers who bought, paid for and received this item can review it' : /review_photos_invalid/.test(res.error.message) ? 'One of the photos could not be used. Remove it and add it again' : 'Could not post: '+res.error.message,'bad'); return; }
     await loadItemReviews(itemId, true);
   } else {
     const c = _reviews[itemId] || (_reviews[itemId] = { list:[], loaded:true });
@@ -13055,7 +13058,7 @@ function openProfile(){
 function myOrders(){ return sb ? DB.orders.filter(o=>o.customerId===state.customerId) : DB.orders; }
 function itemsToReview(){
   const seen = new Set(), out = [];
-  myOrders().filter(o=>o.status==='delivered').sort((a,b)=>b.createdAt-a.createdAt).forEach(o=>(o.items||[]).forEach(l=>{
+  myOrders().filter(o=>o.status==='delivered' && ['paid','settled'].includes(o.paymentStatus)).sort((a,b)=>b.createdAt-a.createdAt).forEach(o=>(o.items||[]).forEach(l=>{
     const it = DB.items.find(i=>i.id===l.itemId);
     if(it && !seen.has(it.id)){ seen.add(it.id); if(!(_reviews[it.id] && myReviewFor(it.id))) out.push(it); }
   }));

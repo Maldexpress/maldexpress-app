@@ -3071,6 +3071,14 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
 .bid-go{width:auto !important; flex-shrink:0; align-self:stretch; min-height:48px; padding:0 26px !important; margin:0 !important;}
 .bid-info{margin:6px 2px 10px; font-size:.82em; color:var(--ink-600,#5a4a2a);}
 .bid-info strong{color:var(--ink-900,#2A1F0A);}
+
+/* PC category row: the picked one is clearly selected (2026-12-10, the owner's ask:
+   "can't know which one is selected"). Gold pill like other selected chips. */
+@media (min-width:1024px){
+  .site-cats .sc-link.on{background:linear-gradient(180deg,#E9C46A,#D8A93F); color:var(--on-gold, #2A1F0A); font-weight:700; box-shadow:0 3px 10px -2px rgba(138,101,18,.45), inset 0 1px 0 rgba(255,255,255,.55);}
+  .site-cats .sc-link.on:hover{background:linear-gradient(180deg,#EDCB78,#DCAE45);}
+  .site-cats .sc-link.type:not(.on){color:var(--ink-600, var(--ink));}
+}
 </style>
 </head>
 <body>
@@ -15005,9 +15013,9 @@ function siteHeaderHTML(active){
     </div></div>
     <nav class="site-cats" aria-label="Categories"><div class="site-wrap ${_sideAnim.cs==='out'?'back-in':''}">
       <button class="sc-allcats ${state.deskCatsOpen?'on':''}" aria-expanded="${!!state.deskCatsOpen}" onclick="toggleDeskCats(event)"><span aria-hidden="true">☰</span> All categories</button>
-      ${Object.keys(LISTING_TYPE_META).map(k=>`<button class="sc-link type ${state.homeListingType===k && active==='custHome'?'on':''}" onclick="deskListing('${k}')">${LISTING_TYPE_META[k].label}</button>`).join('')}
+      ${Object.keys(LISTING_TYPE_META).map(k=>`<button class="sc-link type ${state.homeListingType===k && active==='custHome'?'on':''}" aria-pressed="${state.homeListingType===k && active==='custHome'}" onclick="deskListing('${k}')">${LISTING_TYPE_META[k].label}</button>`).join('')}
       <span class="sc-sep"></span>
-      ${navCats.map(c=>`<button class="sc-link ${state.homeCategory===c && active==='custHome'?'on':''}" onclick="deskPickCategory('${escapeAttr(c)}')">${c}</button>`).join('')}
+      ${navCats.map(c=>`<button class="sc-link ${state.homeCategory===c && active==='custHome'?'on':''}" aria-pressed="${state.homeCategory===c && active==='custHome'}" onclick="deskPickCategory('${escapeAttr(c)}')">${c}</button>`).join('')}
       <button class="sc-link sc-stores" onclick="go('custStores')">All stores</button>
     </div>
     </nav>

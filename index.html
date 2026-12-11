@@ -6610,11 +6610,17 @@ function go(screen, extra={}){
   if(screen !== 'custStore' && !('sfLive' in extra)) state.sfLive = null;
   if(!('bizOrdersFilter' in extra)) state.bizOrdersFilter = '';   // the Awaiting approval view is only from its tile   // edit mode is only for the store page it was opened on
   if(screen==='custCart' && state.screen!=='custCart' && !('cartType' in extra)) state.cartType = null;   // the Cart opens on a type that has something
+  // Opening the full Cart / Favourites / My orders / Profile page closes the
+  // right-hand panel (2026-12-11, the owner's ask: the panel showed the same
+  // thing beside the page and covered its checkout bar).
+  const closePanel = !!state.deskPanel && PANEL_SCREENS.includes(screen);
+  if(closePanel){ _sideAnim.rp = 'out'; state.deskPanel = null; }
   Object.assign(state, extra);
   state.screen = screen;
   state.drawerOpen = false;
   state.notifOpen = false;
   render();
+  if(closePanel) sideAnimDone();
   window.scrollTo(0,0);
 }
 // Closes whatever's on top - an open sheet, then the notification dropdown,
@@ -13630,7 +13636,13 @@ let _rpScroll = 0;
 // buttons it replaced slide back into the header when it closes.
 let _sideAnim = { rp:null, cs:null };
 function sideAnimDone(){ setTimeout(()=>{ _sideAnim = { rp:null, cs:null }; }, 0); }
-function toggleDeskPanel(k){ const was = !!state.deskPanel; state.deskPanel = state.deskPanel===k ? null : k; _rpScroll = 0; if(state.deskPanel==='cart') state.cartType = null;
+// The full pages the right-hand panel's tabs stand for (see go()).
+const PANEL_SCREEN = { cart:'custCart', saved:'custFavourites', orders:'custOrders', account:'custProfile' };
+const PANEL_SCREENS = Object.values(PANEL_SCREEN);
+function toggleDeskPanel(k){
+  // Already on that page: no panel showing the same thing beside it.
+  if(!state.deskPanel && PANEL_SCREEN[k] && state.screen===PANEL_SCREEN[k] && state.role==='customer'){ window.scrollTo({ top:0, behavior:'smooth' }); return; }
+  const was = !!state.deskPanel; state.deskPanel = state.deskPanel===k ? null : k; _rpScroll = 0; if(state.deskPanel==='cart') state.cartType = null;
   _sideAnim.rp = !was && state.deskPanel ? 'in' : was && !state.deskPanel ? 'out' : null; render(); sideAnimDone(); }
 // Saved, sorted by listing type (2026-12-09, the owner's ask: "Saved must be
 // categorized rental auction or buy now"): All / Buy now / Auctions / Rentals

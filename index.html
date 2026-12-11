@@ -6597,6 +6597,7 @@ function go(screen, extra={}){
   }
   if(screen !== 'custStore' && !('sfLive' in extra)) state.sfLive = null;
   if(!('bizOrdersFilter' in extra)) state.bizOrdersFilter = '';   // the Awaiting approval view is only from its tile   // edit mode is only for the store page it was opened on
+  if(screen==='custCart' && state.screen!=='custCart' && !('cartType' in extra)) state.cartType = null;   // the Cart opens on a type that has something
   Object.assign(state, extra);
   state.screen = screen;
   state.drawerOpen = false;
@@ -13583,7 +13584,7 @@ let _rpScroll = 0;
 // buttons it replaced slide back into the header when it closes.
 let _sideAnim = { rp:null, cs:null };
 function sideAnimDone(){ setTimeout(()=>{ _sideAnim = { rp:null, cs:null }; }, 0); }
-function toggleDeskPanel(k){ const was = !!state.deskPanel; state.deskPanel = state.deskPanel===k ? null : k; _rpScroll = 0;
+function toggleDeskPanel(k){ const was = !!state.deskPanel; state.deskPanel = state.deskPanel===k ? null : k; _rpScroll = 0; if(state.deskPanel==='cart') state.cartType = null;
   _sideAnim.rp = !was && state.deskPanel ? 'in' : was && !state.deskPanel ? 'out' : null; render(); sideAnimDone(); }
 // Saved, sorted by listing type (2026-12-09, the owner's ask: "Saved must be
 // categorized rental auction or buy now"): All / Buy now / Auctions / Rentals
@@ -13671,7 +13672,7 @@ function deskPanelHTML(){
       : `<div class="rp-empty">Sign in to see your orders, addresses and settings<button class="btn btn-primary" onclick="openSheet('signIn')">Sign in</button><button class="btn btn-ghost" onclick="openSheet('signUp')">Create an account</button></div>`;
   }
   return `<aside class="desk-panel ${_sideAnim.rp==='in'?'enter':''}" aria-label="${DESK_PANELS[k]}">
-    <div class="rp-head"><div class="rp-tabs" role="tablist">${Object.entries(DESK_PANELS).map(([key,label])=>`<button role="tab" aria-selected="${key===k}" class="${key===k?'on':''}" onclick="state.deskPanel='${key}'; _rpScroll=0; render()">${label}${key==='cart' && deskCartCount() ? ` <b>${deskCartCount()}</b>` : ''}</button>`).join('')}</div>
+    <div class="rp-head"><div class="rp-tabs" role="tablist">${Object.entries(DESK_PANELS).map(([key,label])=>`<button role="tab" aria-selected="${key===k}" class="${key===k?'on':''}" onclick="state.deskPanel='${key}'; _rpScroll=0; if('${key}'==='cart') state.cartType=null; render()">${label}${key==='cart' && deskCartCount() ? ` <b>${deskCartCount()}</b>` : ''}</button>`).join('')}</div>
       <button class="rp-close" aria-label="Close panel" onclick="toggleDeskPanel(null)">✕</button></div>
     <div class="rp-body" id="rpBody" onscroll="_rpScroll=this.scrollTop">${body}</div>
   </aside>`;
@@ -16906,7 +16907,13 @@ function cartOtherTypeHTML(d, k){
   return d[k].length ? `<p class="muted cart-type-note">${k==='auction' ? 'Auctions you won and still have to pay for.' : 'Rentals you ordered and still have to pay for.'}</p><div class="rp-list">${d[k].map(cartOrderRowHTML).join('')}</div>`
     : `<div class="rp-empty">${k==='auction' ? 'No auction wins to pay for. Items you win show here.' : 'No rentals to pay for. Rentals you order show here.'}</div>`;
 }
-function cartCurType(d){ const k = state.cartType||'buy_now'; return CART_TYPES.includes(k) ? k : 'buy_now'; }
+// No tab picked since the Cart was opened: open on the first type that has
+// something (Buy now → Auctions → Rentals), not an empty one (2026-12-11).
+function cartCurType(d){
+  const k = state.cartType;
+  if(CART_TYPES.includes(k)) return k;
+  return CART_TYPES.find(t=>cartTypeCount(d,t)>0) || 'buy_now';
+}
 function renderCustCart(){
   if(sb && !state.authed){
     document.getElementById('app').innerHTML = wrapShell('customer','custCart', `

@@ -3297,6 +3297,9 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .cust-rent.next{background:rgba(201,150,46,.14); color:var(--lagoon-700);}
   .cust-rent.done{background:rgba(31,140,90,.12); color:#1B6B47;}
   .cust-rent svg{width:16px; height:16px; flex:0 0 auto; margin-top:1px;}
+
+  .cust-rent.ao-rent{margin:5px 0 0; padding:4px 8px; font-size:.78em; display:inline-flex;}
+  .cust-rent.ao-rent svg{width:13px; height:13px;}
 </style>
 </head>
 <body>
@@ -7131,9 +7134,21 @@ function adminSalesChartHTML(orders){
     </div>`}`;
 }
 
+// Rental status in Admin → Orders (2026-12-11, the owner's ask).
+function adminRentalLineHTML(o){
+  const h = bizRentalStatusHTML(o); if(!h) return '';
+  return h.replace('class="cust-rent ', 'class="cust-rent ao-rent ');
+}
+function adminRentalSecHTML(o, row){
+  if(!o.rentalItemId) return '';
+  const d = t => fmtDateTime(t), st = bizRentalStatusHTML(o);
+  return `<div class="adm-sec"><h3>Rental</h3>${st}
+    ${row('Days', String(o.rentalDays||1))}${row('Handed over', o.status==='delivered' ? (o.rentalHandedAt ? d(o.rentalHandedAt) : 'Yes (time not recorded)') : 'Not yet')}
+    ${o.status==='delivered' && !o.rentalReturnedAt ? row('Due back', fmtDateShort(isoDateStr(new Date(rentalDueBack(o))))+(o.rentalHandedAt?'':' (about)')) : ''}${o.rentalReturnedAt ? row('Returned', d(o.rentalReturnedAt)) : ''}</div>`;
+}
 function adminOrderRowHTML(o){
   return `<button class="adm-ord" onclick="openSheet('adminOrder','${o.id}')">
-    <span class="ao-main"><strong>${orderRef(o)} · ${escapeAttr(o.businessName||'Store')}</strong><small>${escapeAttr(o.customerName||'Customer')} · ${orderKind(o)} · ${fmtDateTime(o.createdAt)}</small></span>
+    <span class="ao-main"><strong>${orderRef(o)} · ${escapeAttr(o.businessName||'Store')}</strong><small>${escapeAttr(o.customerName||'Customer')} · ${orderKind(o)} · ${fmtDateTime(o.createdAt)}</small>${adminRentalLineHTML(o)}</span>
     <span class="ao-side"><strong>${money(o.total)}</strong>${adminOrderPill(o)}</span></button>`;
 }
 
@@ -7165,6 +7180,7 @@ function sheetAdminOrder(){
       <div class="divider"></div>
       ${row('Items', money(o.itemsTotal||0))}${o.discountAmount?row('Discount','−'+money(o.discountAmount)):''}${row('Delivery', o.deliveryFee ? money(o.deliveryFee) : 'Free')}
       <div class="adm-kv total"><span>Total</span><span>${money(o.total)}</span></div></div>
+    ${adminRentalSecHTML(o, row)}
     <div class="adm-sec"><h3>Payment</h3>
       ${row('Method', pm)}${row('Status', PAY_STATUS_LABEL[o.paymentStatus] || escapeAttr(String(o.paymentStatus||'').replace(/_/g,' ')))}${o.paidAt?row('Paid', fmtDateTime(o.paidAt)):''}
       ${o.platformFeeDue!=null ? row('Maarukeytu fee', money(o.platformFeeDue)+(o.feeSettledAt?' · received':' · not received yet')) : ''}

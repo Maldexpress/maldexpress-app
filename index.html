@@ -3300,6 +3300,16 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
 
   .cust-rent.ao-rent{margin:5px 0 0; padding:4px 8px; font-size:.78em; display:inline-flex;}
   .cust-rent.ao-rent svg{width:13px; height:13px;}
+
+/* My orders on wider screens (2026-12-11, the owner's ask: cards stretched
+   across the whole PC screen). Cards sit in columns of a readable width. */
+@media (min-width:768px){
+  .ord-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap:16px; align-items:start; }
+  .ord-grid > *{ margin:0 !important; min-width:0; }
+}
+@media (min-width:1600px){
+  .ord-grid{ grid-template-columns:repeat(auto-fill, minmax(420px, 1fr)); }
+}
 </style>
 </head>
 <body>
@@ -18501,19 +18511,19 @@ function renderCustOrders(){
       ${myBookings.length? `
       <div class="section" style="margin-bottom:22px;">
         <div class="section-head"><h2>Booking requests</h2></div>
-        ${myBookings.map(bk=>bookingCardCust(bk)).join('')}
+        <div class="ord-grid">${myBookings.map(bk=>bookingCardCust(bk)).join('')}</div>
       </div>` : ''}
       ${myBidAuctions.length? `
       <div class="section" style="margin-bottom:22px;">
         <div class="section-head"><h2>Your bids</h2></div>
-        ${myBidAuctions.map(a=>bidCardCust(a)).join('')}
+        <div class="ord-grid">${myBidAuctions.map(a=>bidCardCust(a)).join('')}</div>
       </div>` : ''}
       ${hasOtherSections? `<div class="section-head"><h2>Orders</h2></div>` : ''}
       ${sorted.length? `<div class="tabs">${ORDERS_TABS.map(t=>`<button class="tab ${activeTab===t.id?'active':''}" onclick="setOrdersTab('${t.id}')">${t.label}</button>`).join('')}</div>` : ''}
       ${state.ordersStatus ? `<div style="margin:-4px 0 12px;"><button class="cat-chip" onclick="state.ordersStatus=null; render();" aria-label="Show all orders">${ORDER_STAGES[state.ordersStatus].icon} ${ORDER_STAGES[state.ordersStatus].label} <span aria-hidden="true">✕</span></button></div>` : ''}
       ${tabFiltered.length ? `
-        ${ongoing.length?`<div class="section-head" style="margin-top:2px;"><h2>In progress</h2></div>${ongoing.map(o=>custOrderCard(o)).join('')}`:''}
-        ${completed.length?`<div class="section-head" style="margin-top:${ongoing.length?'18px':'2px'};"><h2>Completed and cancelled</h2></div>${completed.map(o=>custOrderCard(o)).join('')}`:''}
+        ${ongoing.length?`<div class="section-head" style="margin-top:2px;"><h2>In progress</h2></div><div class="ord-grid">${ongoing.map(o=>custOrderCard(o)).join('')}</div>`:''}
+        ${completed.length?`<div class="section-head" style="margin-top:${ongoing.length?'18px':'2px'};"><h2>Completed and cancelled</h2></div><div class="ord-grid">${completed.map(o=>custOrderCard(o)).join('')}</div>`:''}
       ` : `<div class="empty"><span class="ic">🧾</span>${sorted.length?`No ${ORDERS_TABS.find(t=>t.id===activeTab).label.toLowerCase()} orders`:'No orders yet — go browse a store!'}</div>`}
     </div>
   `);

@@ -3253,6 +3253,22 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .ip-owner{margin:8px 0 10px; padding:10px 12px; border-radius:14px; background:rgba(201,150,46,.10); border:1px solid rgba(138,101,18,.2); display:flex; flex-direction:column; gap:8px; align-items:flex-start;}
   .ip-owner-st{display:flex; gap:8px; align-items:center;}
   .ip-owner .item-status{margin:0;}
+
+  /* Owner: who has the rental now (2026-12-11) */
+  .rent-now-wrap{display:flex; flex-direction:column; gap:8px; margin:0 0 12px;}
+  .rent-now{display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:12px 14px; border-radius:18px; border:1px solid rgba(29,109,237,.25); background:linear-gradient(135deg, rgba(29,109,237,.10), rgba(255,255,255,.85)); color:inherit; font:inherit; cursor:pointer; box-shadow:0 6px 18px rgba(58,42,12,.08);}
+  .rent-now.late{border-color:rgba(200,70,65,.4); background:linear-gradient(135deg, rgba(200,70,65,.12), rgba(255,255,255,.85));}
+  .rent-now.next{border-color:rgba(138,101,18,.25); background:linear-gradient(135deg, rgba(201,150,46,.12), rgba(255,255,255,.85));}
+  .rn-ic{flex:0 0 40px; height:40px; border-radius:12px; display:grid; place-items:center; background:#1D6DED; color:#fff;}
+  .rent-now.late .rn-ic{background:#B23A35;} .rent-now.next .rn-ic{background:var(--lagoon-700);}
+  .rn-ic svg{width:20px; height:20px;}
+  .rn-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+  .rn-k{font-size:.76em; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:#1D5FCC;}
+  .rent-now.late .rn-k{color:#B23A35;} .rent-now.next .rn-k{color:var(--lagoon-700);}
+  .rn-sub{font-size:.86em; color:var(--ink-600, #6b5a3a);}
+  .rn-due{font-size:.9em; font-weight:700;}
+  .rent-now.late .rn-due{color:#B23A35;}
+  .rn-go{font-size:1.4em; color:var(--lagoon-700);}
 </style>
 </head>
 <body>
@@ -4992,7 +5008,7 @@ function fromDbRow(part, r){
   if(part==='items') return { id:r.id, businessId:r.business_id, name:r.name, price:Number(r.price), stock:r.stock, category:r.category, categoryOtherName:r.category_other_name||'', imageUrl:r.image_url||null, listingType:r.listing_type||'buy_now', freeDelivery:r.free_delivery!==false, extraDeliveryFee:Number(r.extra_delivery_fee||0), discountPercent:Number(r.discount_percent||0), rentalDeposit:Number(r.rental_deposit||0), rentalFulfillment:r.rental_fulfillment||'deliver', pickupLocation:r.pickup_location||'', rentalAvailability:r.rental_availability||'now', availableFrom:r.available_from||'', description:r.description||'', rentalRatePeriod:r.rental_rate_period||'day' , approvalStatus:r.approval_status||'approved', approvalNote:r.approval_note||'', submittedAt:r.submitted_at?new Date(r.submitted_at).getTime():null, featuredUntil:r.featured_until?new Date(r.featured_until).getTime():null, featuredSource:r.featured_source||null , options: parseOptions(r.options), images: Array.isArray(r.images) ? r.images.filter(Boolean).slice(0,5) : (r.image_url ? [r.image_url] : []), paused: !!r.paused , heldAt: r.held_at ? new Date(r.held_at).getTime() : null, createdAt: r.created_at ? new Date(r.created_at).getTime() : null, photoPrints: !('photo_prints' in r) ? undefined : Array.isArray(r.photo_prints) ? r.photo_prints : null, photoHashes: !('photo_hashes' in r) ? undefined : Array.isArray(r.photo_hashes) ? r.photo_hashes : null, condition: !('condition' in r) ? undefined : (r.condition||null), offersEnabled: !('offers_enabled' in r) ? undefined : !!r.offers_enabled, discountUntil: !('discount_until' in r) ? undefined : (r.discount_until ? new Date(r.discount_until).getTime() : null) };
   if(part==='delivery') return { id:r.id, userId:r.user_id, name:r.name, phone:r.phone, island:r.island||null, online:!!r.online, lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null, locationUpdatedAt:r.location_updated_at?new Date(r.location_updated_at).getTime():null };
   if(part==='orders') return { id:r.id, businessId:r.business_id, businessName:r.business_name, customerId:r.customer_id, customerEmail:r.customer_email, customerName:r.customer_name, customerPhone:r.customer_phone, items:r.items, itemsTotal:Number(r.items_total), deliveryFee:Number(r.delivery_fee), extraDeliveryFee:Number(r.extra_delivery_fee||0), total:Number(r.total), zone:r.zone, deliveryPersonId:r.delivery_person_id, deliveryPersonName:r.delivery_person_name, paymentMethod:r.payment_method, paymentStatus:r.payment_status, status:r.status, slipDataUrl:r.slip_url, createdAt:new Date(r.created_at).getTime(), deliveryType:r.delivery_type||'zone', deliveryPartnerPayout:r.delivery_partner_payout!=null?Number(r.delivery_partner_payout):Number(r.delivery_fee), payoutStatus:r.payout_status||null, deliveryTargetType:r.delivery_target_type||'person', receiverName:r.receiver_name||null, receiverPhone:r.receiver_phone||null, receiverAddress:r.receiver_address||null, boatDepartureAt:r.boat_departure_at?new Date(r.boat_departure_at).getTime():null, rentalItemId:r.rental_item_id||null, rentalDays:r.rental_days||null, rentalFulfillment:r.rental_fulfillment||null, pickupLocation:r.pickup_location||null, needsDeliveryPartner:!!r.needs_delivery_partner, rentalPayoutTiming:r.rental_payout_timing||null, readyForPickup:!!r.ready_for_pickup, selfDelivery:!!r.self_delivery, handoffPhotoUrl:r.handoff_photo_url||null, rentalFeeAmount:r.rental_fee_amount!=null?Number(r.rental_fee_amount):null, rentalFeeTiming:r.rental_fee_timing||null, rentalReturnedAt:r.rental_returned_at?new Date(r.rental_returned_at).getTime():null, rentalReturnFeeStatus:r.rental_return_fee_status||null, pendingRiderId:r.pending_rider_id||null, discountAmount:Number(r.discount_amount||0), slipConfirmedAt:r.slip_confirmed_at?new Date(r.slip_confirmed_at).getTime():null, slipArchivedAt:r.slip_archived_at?new Date(r.slip_archived_at).getTime():null,
-    swipeReference:r.swipe_reference||null, swipePaymentLink:r.swipe_payment_link||null, paidAt:r.paid_at?new Date(r.paid_at).getTime():null,
+    swipeReference:r.swipe_reference||null, swipePaymentLink:r.swipe_payment_link||null, paidAt:r.paid_at?new Date(r.paid_at).getTime():null, rentalHandedAt:r.rental_handed_at?new Date(r.rental_handed_at).getTime():null,
     swipeFee:r.swipe_fee!=null?Number(r.swipe_fee):null, platformFee:r.platform_fee!=null?Number(r.platform_fee):null,
     platformFeeDue:r.platform_fee_due!=null?Number(r.platform_fee_due):null, feeSettledAt:r.fee_settled_at?new Date(r.fee_settled_at).getTime():null,
     originIsland:r.origin_island||null, destIsland:r.dest_island||null, route:r.route||null , billId:r.bill_id||null, cancelledAt: r.cancelled_at ? new Date(r.cancelled_at).getTime() : null, expiredAt: r.expired_at ? new Date(r.expired_at).getTime() : null, refundDueAt: r.refund_due_at ? new Date(r.refund_due_at).getTime() : null, refundedAt: r.refunded_at ? new Date(r.refunded_at).getTime() : null };
@@ -15166,6 +15182,7 @@ function renderCustItem(){
         <button class="iconbtn ip-back" aria-label="Back" title="Back" onclick="goBack()">${ICON_BACK}</button>
         <nav class="ip-crumbs" aria-label="Breadcrumb"><button onclick="goHomeFromLogo()">Home</button><span>›</span><button onclick="deskPickCategory('${escapeAttr(item.category||'General')}')">${escapeAttr(item.category||'General')}</button><span>›</span><span class="ip-crumb-cur">${escapeAttr(item.name)}</span></nav>
       </div>
+      ${ownerRentalCardsHTML(item)}
       <div class="ip-main">
         <div class="ip-media">
           ${itemGalleryHTML(item)}
@@ -18722,6 +18739,33 @@ function itemLinkCardHTML(itemId, fallbackName, sub){
     <span class="il-main"><span class="il-name">${name}</span>${sub ? `<span class="il-sub">${sub}</span>` : ''}<span class="status-pill ${st.c} il-st">${st.t}</span></span>${ok ? '<span class="il-go" aria-hidden="true">›</span>' : ''}`;
   return ok ? `<button type="button" class="item-link" onclick="event.stopPropagation(); openItemDetail('${escapeAttr(item.id)}')" aria-label="Open ${name}">${inner}</button>`
     : `<div class="item-link off">${inner}</div>`;
+}
+// Store owner on their own rental's page: who has it now, since when and when
+// it's due back, plus rentals paid / waiting to be handed over; tapping one
+// opens the order (2026-12-11, the owner's ask).
+function rentalDueBack(o){ const from = o.rentalHandedAt || o.paidAt || o.createdAt; return from + (o.rentalDays||1) * 864e5; }
+function ownerRentalCardsHTML(item){
+  if(!itemIsMine(item) || item.listingType!=='rental') return '';
+  const live = DB.orders.filter(o=>o.rentalItemId===item.id && !o.rentalReturnedAt && !['declined','cancelled'].includes(o.status) && o.paymentStatus!=='refund_due' && o.paymentStatus!=='refunded');
+  if(!live.length) return '';
+  const out = live.filter(o=>o.status==='delivered').sort((a,b)=>rentalDueBack(a)-rentalDueBack(b));
+  const next = live.filter(o=>o.status!=='delivered').sort((a,b)=>a.createdAt-b.createdAt);
+  const who = o => escapeAttr(o.customerName||'A customer');
+  const card = o => {
+    const isOut = o.status==='delivered', due = rentalDueBack(o), late = isOut && Date.now() > due;
+    const days = `${o.rentalDays||1} day${(o.rentalDays||1)>1?'s':''}`;
+    const sub = isOut
+      ? `Since ${fmtDateShort(isoDateStr(new Date(o.rentalHandedAt||o.paidAt||o.createdAt)))} · ${days}`
+      : `${days} · ${['paid','settled','pending_cash'].includes(o.paymentStatus) ? 'Paid. Hand it over when they come' : 'Waiting for payment'}`;
+    return `<button type="button" class="rent-now ${isOut?(late?'late':'out'):'next'}" onclick="openOrderDetailBiz('${o.id}')">
+      <span class="rn-ic">${lineIcon(isOut?'repeat':'clock')}</span>
+      <span class="rn-main"><span class="rn-k">${isOut ? (late ? 'Overdue' : 'Rented out') : 'Booked next'} · #${o.id.slice(-5).toUpperCase()}</span>
+        <strong>${isOut ? 'Rented to' : 'For'} ${who(o)}</strong>
+        <span class="rn-sub">${sub}</span>
+        ${isOut ? `<span class="rn-due">${late ? 'Was due back' : 'Due back'} ${fmtDateShort(isoDateStr(new Date(due)))}${o.rentalHandedAt?'':' (about)'}</span>` : ''}</span>
+      <span class="rn-go" aria-hidden="true">›</span></button>`;
+  };
+  return `<div class="rent-now-wrap" aria-label="Rental status">${out.concat(next).map(card).join('')}</div>`;
 }
 function ownerEditItem(id){ const it = DB.items.find(i=>i.id===id); if(!it) return; state.activeBizId = it.businessId; startEditItem(id); }
 function custOrderLineHTML(it, o){

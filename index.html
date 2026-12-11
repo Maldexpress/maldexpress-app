@@ -3277,6 +3277,19 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .rent-line.next{background:rgba(201,150,46,.14); color:var(--lagoon-700);}
   .rent-line svg{width:14px; height:14px; flex:0 0 auto;}
   .rent-line > span:first-of-type{flex:1; min-width:0; line-height:1.35;}
+
+  /* Store home: Rentals card (2026-12-11) */
+  .srent .row h3{margin:0;}
+  .srent-row{display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:0; border-top:1px solid var(--edge); padding:10px 0; color:inherit; font:inherit; cursor:pointer;}
+  .srent .row + .srent-row{border-top:0; margin-top:6px;}
+  .srent-thumb{flex:0 0 40px; width:40px; height:40px; border-radius:10px; overflow:hidden; display:grid; place-items:center; background:rgba(201,150,46,.12); box-shadow:inset 3px 0 0 #1D6DED;}
+  .srent-row.late .srent-thumb{box-shadow:inset 3px 0 0 #B23A35;} .srent-row.next .srent-thumb{box-shadow:inset 3px 0 0 var(--lagoon-700);}
+  .srent-thumb img{width:100%; height:100%; object-fit:cover;}
+  .srent-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+  .srent-main strong{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .srent-main span{font-size:.84em; color:#1D4FA8;}
+  .srent-row.late .srent-main span{color:#A3322D; font-weight:700;} .srent-row.next .srent-main span{color:var(--lagoon-700);}
+  .srent-go{font-size:1.3em; color:var(--lagoon-700);}
 </style>
 </head>
 <body>
@@ -9795,6 +9808,7 @@ function renderBizHome(biz,t){
       ${bizHasBank(biz) ? '' : bankNeededCardHTML('store')}
       ${billNoticeHTML(biz)}
       ${auctionSellerNoticeHTML(biz)}
+      ${storeRentalsCardHTML(biz)}
       ${bizHasBank(biz) ? logoNeededCardHTML(biz) : ''}
       ${extensionNoticeHTML(biz)}
       ${trialBanner}
@@ -18767,6 +18781,31 @@ function rentalStatusLinesHTML(item){
     return line(o, late?'late':'out', `${lineIcon('repeat')}<span>${late?'Overdue':'Rented'} · <strong>${who(o)}</strong> · ${late?'was due':'due back'} ${fmtDateShort(isoDateStr(new Date(due)))}</span>`); });
   next.forEach(o=>rows.push(line(o, 'next', `${lineIcon('clock')}<span>Booked next · <strong>${who(o)}</strong> · ${o.rentalDays||1} day${(o.rentalDays||1)>1?'s':''}</span>`)));
   return rows.length ? `<div class="rent-lines">${rows.join('')}</div>` : '';
+}
+// Store home: every rental of this store that's out or booked next, overdue
+// first (2026-12-11, the owner's ask). Each line opens the order.
+function storeRentalsCardHTML(biz){
+  if(!biz) return '';
+  const now = Date.now(), rows = [];
+  DB.items.filter(i=>i.businessId===biz.id && i.listingType==='rental').forEach(it=>{
+    const { out, next } = rentalOrdersOf(it);
+    out.forEach(o=>{ const due = rentalDueBack(o); rows.push({ o, it, kind: now>due?'late':'out', due, sort: now>due ? due - 1e15 : due }); });
+    next.forEach(o=>rows.push({ o, it, kind:'next', sort: 1e15 + o.createdAt }));
+  });
+  if(!rows.length) return '';
+  rows.sort((a,b)=>a.sort-b.sort);
+  const late = rows.filter(r=>r.kind==='late').length, outN = rows.filter(r=>r.kind!=='next').length, nextN = rows.length - outN;
+  const MAX = 6, shown = rows.slice(0, MAX);
+  const who = o => escapeAttr(o.customerName||'A customer');
+  const line = r => `<button type="button" class="srent-row ${r.kind}" onclick="openOrderDetailBiz('${r.o.id}')">
+      <span class="srent-thumb">${itemThumbHTML(r.it)}</span>
+      <span class="srent-main"><strong>${escapeAttr(r.it.name)}</strong>
+        <span>${r.kind==='next' ? `Booked next · ${who(r.o)} · ${r.o.rentalDays||1} day${(r.o.rentalDays||1)>1?'s':''}` : `${r.kind==='late'?'Overdue':'Rented'} · ${who(r.o)} · ${r.kind==='late'?'was due':'due back'} ${fmtDateShort(isoDateStr(new Date(r.due)))}`}</span></span>
+      <span class="srent-go" aria-hidden="true">›</span></button>`;
+  const summary = [outN ? `${outN} out` : '', late ? `${late} overdue` : '', nextN ? `${nextN} booked next` : ''].filter(Boolean).join(' · ');
+  return `<div class="glass card srent"><div class="row between"><h3>Rentals</h3><span class="muted" style="font-size:.82em;">${summary}</span></div>
+    ${shown.map(line).join('')}
+    ${rows.length > MAX ? `<button class="btn btn-ghost btn-sm" style="width:100%; margin-top:6px;" onclick="go('bizItems', { bizType:'rental' })">See all ${rows.length} in My items ›</button>` : ''}</div>`;
 }
 function ownerRentalCardsHTML(item){
   if(!itemIsMine(item) || item.listingType!=='rental') return '';

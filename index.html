@@ -9336,7 +9336,7 @@ const APP_URL = location.origin + location.pathname;
 // still opens through 404.html. Ids outside [A-Za-z0-9_-] keep the old ?link.
 function shareLink(kind, id){
   const base = APP_URL.replace(/index\.html$/, '');
-  if(/^[A-Za-z0-9_-]+$/.test(String(id)) && (kind==='item' || kind==='store')) return `${base}${kind==='item'?'i':'s'}/${id}/`;
+  if(/^[A-Za-z0-9_-]+$/.test(String(id)) && (kind==='item' || kind==='store') && _sharePage[kind+':'+id]!==false) return `${base}${kind==='item'?'i':'s'}/${id}/`;
   return `${base}?${kind}=${encodeURIComponent(id)}`;
 }
 function applyDeepLink(){
@@ -9373,7 +9373,22 @@ function shareData(kind, id){
   return { title: b.name, text: `Shop ${b.name} on Maarukeytu${n?` · ${n} item${n===1?'':'s'}`:''}${b.island?` · ${bizIsland(b)}`:''}`, url: shareLink('store', id), image: b.logoUrl || '', logo: true };
 }
 let _shareTarget = null;
-function openShare(kind, id){ _shareTarget = { kind, id }; openSheet('share'); }
+// A shared link must always show a picture (2026-12-11, the owner's ask). The
+// item / store preview page (i/<id>/, s/<id>/) is built by the share-page
+// builder; until it exists the link would show no preview, so the share sheet
+// checks it and, if it's missing, shares the app link (?item= / ?store=),
+// whose preview is the Maarukeytu logo.
+const _sharePage = {};
+function checkSharePage(kind, id){
+  const k = kind+':'+id;
+  if(k in _sharePage || !/^https?:/.test(location.protocol) || !/^[A-Za-z0-9_-]+$/.test(String(id)) || !(kind==='item' || kind==='store')) return;
+  _sharePage[k] = null;
+  const base = APP_URL.replace(/index\.html$/, '');
+  fetch(`${base}${kind==='item'?'i':'s'}/${id}/`, { method:'HEAD', cache:'no-store' })
+    .then(r=>{ _sharePage[k] = r.ok; if(!r.ok && state.sheet==='share') render(); })
+    .catch(()=>{ delete _sharePage[k]; });
+}
+function openShare(kind, id){ _shareTarget = { kind, id }; checkSharePage(kind, id); openSheet('share'); }
 function sheetShare(){
   const d = _shareTarget && shareData(_shareTarget.kind, _shareTarget.id);
   if(!d) return `<h2>Share</h2><p class="muted">Nothing to share.</p>`;

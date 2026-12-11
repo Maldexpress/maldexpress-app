@@ -21,6 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - run: npm i --no-save --no-package-lock sharp@0.33.5
       - run: node tools/build-share-pages.mjs
       - name: Commit changed pages
         run: |

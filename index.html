@@ -9884,6 +9884,7 @@ function orderCardBiz(o){
   <div class="glass card" onclick="openOrderDetailBiz('${o.id}')">
     <div class="row between"><h3>#${o.id.slice(-5).toUpperCase()}</h3>${pillHtml}</div>
     <p class="muted" style="font-size:.85em; margin-top:4px;">${o.receiverName && o.receiverName!==o.customerName ? `${o.customerName} → ${o.receiverName}` : o.customerName} · ${pm} · ${fulfilmentTag}</p>
+    ${bizRentalStatusHTML(o)}
     <div class="row between" style="margin-top:8px;"><span class="price">${money(o.total)}${o.rentalItemId && o.rentalFeeTiming==='on_return' && o.rentalReturnFeeStatus!=='collected' ? ` <span class="muted" style="font-size:.7em; font-weight:600;">+ ${money(o.rentalFeeAmount||0)} on return</span>` : ''}</span><span class="muted" style="font-size:.8em;">${new Date(o.createdAt).toLocaleDateString()}</span></div>
   </div>`;
 }
@@ -18700,6 +18701,20 @@ async function cancelOrderByCustomer(id){
 }
 // The customer's own rental: whether they have it and when it goes back
 // (2026-12-11, the owner's ask). Shown on the order card and in the detail.
+// The same on the store's Orders list (2026-12-11, the owner's ask): its own
+// customer's rental, so the name shown is the order's own customer.
+function bizRentalStatusHTML(o){
+  if(!o.rentalItemId || ['declined','cancelled'].includes(o.status) || ['refund_due','refunded'].includes(o.paymentStatus)) return '';
+  const d = t => fmtDateShort(isoDateStr(new Date(t)));
+  let cls, ic, text;
+  if(o.rentalReturnedAt){ cls='done'; ic='check'; text=`<strong>Returned</strong> on ${d(o.rentalReturnedAt)}`; }
+  else if(o.status==='delivered'){
+    const due = rentalDueBack(o), late = Date.now() > due;
+    cls = late ? 'late' : 'out'; ic = 'repeat';
+    text = late ? `<strong>Overdue.</strong> Was due back ${d(due)}` : `<strong>Rented out</strong> · due back <strong>${d(due)}</strong>`;
+  } else { cls='next'; ic='clock'; text = `<strong>Not handed over yet</strong> · ${o.rentalDays||1} day${(o.rentalDays||1)>1?'s':''}`; }
+  return `<div class="cust-rent ${cls}">${lineIcon(ic)}<span>${text}</span></div>`;
+}
 function custRentalStatusHTML(o){
   if(!o.rentalItemId || ['declined','cancelled'].includes(o.status) || ['refund_due','refunded'].includes(o.paymentStatus)) return '';
   const days = `${o.rentalDays||1} day${(o.rentalDays||1)>1?'s':''}`;

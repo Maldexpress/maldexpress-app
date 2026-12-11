@@ -3301,14 +3301,15 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .cust-rent.ao-rent{margin:5px 0 0; padding:4px 8px; font-size:.78em; display:inline-flex;}
   .cust-rent.ao-rent svg{width:13px; height:13px;}
 
-/* My orders on wider screens (2026-12-11, the owner's ask: cards stretched
-   across the whole PC screen). Cards sit in columns of a readable width. */
+/* My orders and the store's Orders on wider screens (2026-12-11, the owner's
+   ask: cards stretched across the whole PC screen). Cards sit in columns of a
+   readable width. */
 @media (min-width:768px){
-  .ord-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap:16px; align-items:start; }
+  .ord-grid, .card-list.ord-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap:16px; align-items:start; }
   .ord-grid > *{ margin:0 !important; min-width:0; }
 }
 @media (min-width:1600px){
-  .ord-grid{ grid-template-columns:repeat(auto-fill, minmax(420px, 1fr)); }
+  .ord-grid, .card-list.ord-grid{ grid-template-columns:repeat(auto-fill, minmax(420px, 1fr)); }
 }
 </style>
 </head>
@@ -11456,16 +11457,16 @@ function renderBizOrders(biz){
       ${myBookings.length? `
       <div class="section" style="margin-bottom:22px;">
         <div class="section-head"><h2>Rental bookings</h2></div>
-        <div class="card-list">${myBookings.map(bk=>bookingCardBiz(bk)).join('')}</div>
+        <div class="card-list ord-grid">${myBookings.map(bk=>bookingCardBiz(bk)).join('')}</div>
       </div>` : ''}
       ${state.bizOrdersFilter==='approval' ? (()=>{ const wait = myOrders.filter(bizAwaitingApproval); return `
       <div class="section-head"><h2>Awaiting your approval</h2><button class="chip-clear" onclick="state.bizOrdersFilter=''; render();">All orders ✕</button></div>
-      ${wait.length ? `<div class="card-list">${wait.map(o=>orderCardBiz(o)).join('')}</div>` : `<div class="empty"><span class="ic">✅</span>Nothing waiting for your approval</div>`}`; })() : `
+      ${wait.length ? `<div class="card-list ord-grid">${wait.map(o=>orderCardBiz(o)).join('')}</div>` : `<div class="empty"><span class="ic">✅</span>Nothing waiting for your approval</div>`}`; })() : `
       <div class="section-head"><h2>Active</h2></div>
-      ${activeOrders.length? `<div class="card-list">${activeOrders.map(o=>orderCardBiz(o)).join('')}</div>` : `<div class="empty"><span class="ic">🧾</span>No active orders</div>`}`}
+      ${activeOrders.length? `<div class="card-list ord-grid">${activeOrders.map(o=>orderCardBiz(o)).join('')}</div>` : `<div class="empty"><span class="ic">🧾</span>No active orders</div>`}`}
       ${completedOrders.length && state.bizOrdersFilter!=='approval' ? `
       <div class="section-head" style="margin-top:18px;"><h2>Orders</h2></div>
-      <div class="card-list">${completedOrders.map(o=>orderCardBiz(o)).join('')}</div>` : ''}
+      <div class="card-list ord-grid">${completedOrders.map(o=>orderCardBiz(o)).join('')}</div>` : ''}
     </div>
   `);
 }

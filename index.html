@@ -5080,7 +5080,7 @@ async function loadDB(opts){
       cc: selectAll('custom_categories', 'name'), au: selectAll('auction_listings'), d: selectAll('delivery_persons'),
       fr: selectAll('featured_requests'), ha: selectAll('header_ads'),
       o: selectAll('orders'), bk: selectAll('rental_bookings'), bd: selectAll('auction_bids'),
-      cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(), bills: loadStoreBills(), cm: loadMyComments(), lk: loadLikes(),
+      cr: selectAll('category_requests'), ad: selectAll('customer_addresses'), banks: loadRiderBanks(), bills: loadStoreBills(), cm: loadMyComments(), lk: loadLikes(), nr: loadNotifReads(),
     };
     Object.values(q).forEach(pr=>Promise.resolve(pr).catch(()=>{}));   // no unhandled rejections while stage 1 runs
     // Promise.all only rejects on a thrown/network-level failure - a query that
@@ -5123,7 +5123,7 @@ async function loadDB(opts){
     // Home only needs the first batch, and needAllItems() fetches the rest the
     // moment something needs it (search, a category, a store, the cart, PC...).
     if(_itemsPartial && fullCatalogueNeeded()) needAllItems();
-    const [o,bk,bd,cr,ad] = await Promise.all([q.o,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills,q.cm,q.lk,q.fol]);
+    const [o,bk,bd,cr,ad] = await Promise.all([q.o,q.bk,q.bd,q.cr,q.ad,q.banks,q.bills,q.cm,q.lk,q.fol,q.nr]);
     reportFailed([['orders',o],['rental bookings',bk],['auction bids',bd],['category requests',cr],['addresses',ad]]);
     DB.orders = await Promise.all((o.data||[]).map(async r=>{ const ord=fromDbRow('orders',r); await decryptOrderRow(ord, r); return ord; }));
     DB.orders.sort((a,b2)=>b2.createdAt-a.createdAt);
@@ -5132,6 +5132,7 @@ async function loadDB(opts){
     DB.bids = (bd.data||[]).map(r=>fromDbRow('bids',r));
     DB.categoryRequests = (cr.data||[]).map(r=>fromDbRow('categoryRequests',r)).sort((a,b2)=>b2.createdAt-a.createdAt);
     DB.addresses = (ad.data||[]).map(r=>fromDbRow('addresses',r));
+    notifReadsBaseline();   // first time on this account: what's there now counts as read
     loadPersonalRows();   // recently viewed, follows and the items they need (redraws when done)
   }catch(e){ console.error(e); toast('Could not reach Supabase — check your config', 'bad'); }
   storageReady = true;
@@ -14260,8 +14261,37 @@ function notifSeenMap(){
 }
 function notifIsSeen(n){ return !!notifSeenMap()[notifKey(n)]; }
 function markNotifsSeen(list){
-  const m = notifSeenMap(); list.forEach(n=>{ m[notifKey(n)] = true; });
+  const m = notifSeenMap(), fresh = [];
+  list.forEach(n=>{ const k = notifKey(n); if(!m[k]){ m[k] = true; fresh.push(k); } });
   try { localStorage.setItem('mx_notif_seen_'+(state.customerId||'guest'), JSON.stringify(Object.keys(m).slice(-400))); } catch(e){}
+  saveNotifReads(fresh);
+}
+// Read notifications are saved to the account (notif_reads, 2026-12-11), so a
+// notification read on one device or browser (WhatsApp's, Safari, the
+// home-screen app) is read on all of them. localStorage stays as a quick copy.
+let _notifDb = { ok:false, empty:false };
+async function loadNotifReads(){
+  _notifDb = { ok:false, empty:false };
+  if(!sb || !state.authed || !state.customerId) return;
+  const { data, error } = await sb.from('notif_reads').select('key').eq('user_id', state.customerId);
+  if(error){ console.error('loadNotifReads:', error); return; }
+  const m = notifSeenMap(); (data||[]).forEach(r=>{ m[r.key] = true; });
+  _notifDb = { ok:true, empty:!(data||[]).length };
+}
+function saveNotifReads(keys){
+  if(!keys.length || !_notifDb.ok || !sb || !state.authed || !state.customerId) return;
+  const rows = keys.map(key=>({ user_id:state.customerId, key }));
+  sb.from('notif_reads').upsert(rows, { onConflict:'user_id,key', ignoreDuplicates:true }).then(({error})=>{ if(error) console.error('saveNotifReads:', error); });
+}
+// The first time an account loads with nothing saved yet, everything it has
+// now (and anything read before on this device) counts as read; only what
+// comes after shows as new.
+function notifReadsBaseline(){
+  if(!_notifDb.ok || !_notifDb.empty) return;
+  _notifDb.empty = false;
+  const m = notifSeenMap(); customerNotifications().forEach(n=>{ m[notifKey(n)] = true; });
+  try { localStorage.setItem('mx_notif_seen_'+(state.customerId||'guest'), JSON.stringify(Object.keys(m).slice(-400))); } catch(e){}
+  saveNotifReads(Object.keys(m).slice(-400));
 }
 function markAllNotifsRead(){ markNotifsSeen(customerNotifications()); render(); }
 function tapNotif(i){

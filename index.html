@@ -3269,6 +3269,14 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .rn-due{font-size:.9em; font-weight:700;}
   .rent-now.late .rn-due{color:#B23A35;}
   .rn-go{font-size:1.4em; color:var(--lagoon-700);}
+
+  /* Rental status on My items cards (2026-12-11) */
+  .rent-lines{display:flex; flex-direction:column; gap:4px; margin:6px 0 2px;}
+  .rent-line{display:flex; align-items:center; gap:6px; width:100%; text-align:left; padding:5px 8px; border-radius:10px; border:0; font:inherit; font-size:.78em; cursor:pointer; background:rgba(29,109,237,.10); color:#1D4FA8;}
+  .rent-line.late{background:rgba(200,70,65,.12); color:#A3322D;}
+  .rent-line.next{background:rgba(201,150,46,.14); color:var(--lagoon-700);}
+  .rent-line svg{width:14px; height:14px; flex:0 0 auto;}
+  .rent-line > span:first-of-type{flex:1; min-width:0; line-height:1.35;}
 </style>
 </head>
 <body>
@@ -10064,6 +10072,7 @@ function bizItemCardInner(i){
     <div class="glass item-card" onclick="bizItemTap('${i.id}')">
       <div class="item-thumb">${thumb}</div>
       <div class="item-info"><h3>${i.name}</h3><p class="muted" style="font-size:.82em;">${i.rentalAvailability==='soon'?`🕒 Available soon${i.availableFrom?` (from ${fmtDateShort(i.availableFrom)})`:''}`:`${i.stock} available to rent`}${i.rentalDeposit?` · ${money(i.rentalDeposit)} deposit`:''} · ${i.rentalFulfillment==='pickup'?'📦 Pickup':'🚚 You deliver'}</p>
+      ${rentalStatusLinesHTML(i)}
       ${bookedNow?`<p class="muted" style="font-size:.78em; color:var(--red); margin-top:2px;">🔒 Booked until ${fmtDateShort(isoDateStr(bookedNow.end))}</p>`:windows.length?`<p class="muted" style="font-size:.78em; margin-top:2px;">📌 ${windows.length} upcoming booking${windows.length>1?'s':''}</p>`:''}
       ${itemCatPendingNoteHTML(i)}</div>
       <div class="price">${money(i.price)}<span style="font-size:.65em; font-weight:600;">/${rentalRateSuffix(i)}</span></div>
@@ -18744,12 +18753,25 @@ function itemLinkCardHTML(itemId, fallbackName, sub){
 // it's due back, plus rentals paid / waiting to be handed over; tapping one
 // opens the order (2026-12-11, the owner's ask).
 function rentalDueBack(o){ const from = o.rentalHandedAt || o.paidAt || o.createdAt; return from + (o.rentalDays||1) * 864e5; }
+function rentalOrdersOf(item){
+  const live = DB.orders.filter(o=>o.rentalItemId===item.id && !o.rentalReturnedAt && !['declined','cancelled'].includes(o.status) && o.paymentStatus!=='refund_due' && o.paymentStatus!=='refunded');
+  return { out: live.filter(o=>o.status==='delivered').sort((a,b)=>rentalDueBack(a)-rentalDueBack(b)),
+           next: live.filter(o=>o.status!=='delivered').sort((a,b)=>a.createdAt-b.createdAt) };
+}
+// The same, small, on the store's My items card (2026-12-11, the owner's ask).
+function rentalStatusLinesHTML(item){
+  const { out, next } = rentalOrdersOf(item);
+  const who = o => escapeAttr(o.customerName||'A customer');
+  const line = (o, cls, html) => `<button type="button" class="rent-line ${cls}" onclick="event.stopPropagation(); openOrderDetailBiz('${o.id}')">${html}<span aria-hidden="true">›</span></button>`;
+  const rows = out.map(o=>{ const due = rentalDueBack(o), late = Date.now() > due;
+    return line(o, late?'late':'out', `${lineIcon('repeat')}<span>${late?'Overdue':'Rented'} · <strong>${who(o)}</strong> · ${late?'was due':'due back'} ${fmtDateShort(isoDateStr(new Date(due)))}</span>`); });
+  next.forEach(o=>rows.push(line(o, 'next', `${lineIcon('clock')}<span>Booked next · <strong>${who(o)}</strong> · ${o.rentalDays||1} day${(o.rentalDays||1)>1?'s':''}</span>`)));
+  return rows.length ? `<div class="rent-lines">${rows.join('')}</div>` : '';
+}
 function ownerRentalCardsHTML(item){
   if(!itemIsMine(item) || item.listingType!=='rental') return '';
-  const live = DB.orders.filter(o=>o.rentalItemId===item.id && !o.rentalReturnedAt && !['declined','cancelled'].includes(o.status) && o.paymentStatus!=='refund_due' && o.paymentStatus!=='refunded');
-  if(!live.length) return '';
-  const out = live.filter(o=>o.status==='delivered').sort((a,b)=>rentalDueBack(a)-rentalDueBack(b));
-  const next = live.filter(o=>o.status!=='delivered').sort((a,b)=>a.createdAt-b.createdAt);
+  const { out, next } = rentalOrdersOf(item);
+  if(!out.length && !next.length) return '';
   const who = o => escapeAttr(o.customerName||'A customer');
   const card = o => {
     const isOut = o.status==='delivered', due = rentalDueBack(o), late = isOut && Date.now() > due;

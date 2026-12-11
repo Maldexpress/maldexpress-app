@@ -9336,7 +9336,7 @@ const APP_URL = location.origin + location.pathname;
 // still opens through 404.html. Ids outside [A-Za-z0-9_-] keep the old ?link.
 function shareLink(kind, id){
   const base = APP_URL.replace(/index\.html$/, '');
-  if(/^[A-Za-z0-9_-]+$/.test(String(id)) && (kind==='item' || kind==='store') && _sharePage[kind+':'+id]!==false) return `${base}${kind==='item'?'i':'s'}/${id}/`;
+  if(/^[A-Za-z0-9_-]+$/.test(String(id)) && (kind==='item' || kind==='store')) return `${base}${kind==='item'?'i':'s'}/${id}/`;
   return `${base}?${kind}=${encodeURIComponent(id)}`;
 }
 function applyDeepLink(){
@@ -9373,22 +9373,32 @@ function shareData(kind, id){
   return { title: b.name, text: `Shop ${b.name} on Maarukeytu${n?` · ${n} item${n===1?'':'s'}`:''}${b.island?` · ${bizIsland(b)}`:''}`, url: shareLink('store', id), image: b.logoUrl || '', logo: true };
 }
 let _shareTarget = null;
-// A shared link must always show a picture (2026-12-11, the owner's ask). The
-// item / store preview page (i/<id>/, s/<id>/) is built by the share-page
-// builder; until it exists the link would show no preview, so the share sheet
-// checks it and, if it's missing, shares the app link (?item= / ?store=),
-// whose preview is the Maarukeytu logo.
-const _sharePage = {};
-function checkSharePage(kind, id){
-  const k = kind+':'+id;
-  if(k in _sharePage || !/^https?:/.test(location.protocol) || !/^[A-Za-z0-9_-]+$/.test(String(id)) || !(kind==='item' || kind==='store')) return;
-  _sharePage[k] = null;
-  const base = APP_URL.replace(/index\.html$/, '');
-  fetch(`${base}${kind==='item'?'i':'s'}/${id}/`, { method:'HEAD', cache:'no-store' })
-    .then(r=>{ _sharePage[k] = r.ok; if(!r.ok && state.sheet==='share') render(); })
-    .catch(()=>{ delete _sharePage[k]; });
+// A shared item / store always sends its own link (i/<id>/, s/<id>/) (2026-12-11,
+// the owner's ask). The preview page behind it is built by the share-page
+// builder every 10 minutes; until then 404.html sends the link to the item.
+// So the item's photo always goes along, the share sheet fetches the photo
+// as a file when it opens (_shareFile) and, on phones that can share files,
+// "Share with photo" and the WhatsApp / Viber / Telegram tiles hand the photo
+// + text + link to the phone's own share menu (navigator.share needs the tap,
+// so the file must already be fetched).
+let _shareFile = null;
+function prefetchShareFile(d){
+  _shareFile = null;
+  if(!d || !d.image || !navigator.canShare) return;
+  const want = d.image;
+  fetch(want, { mode:'cors' }).then(r=>r.ok ? r.blob() : null).then(b=>{
+    if(!b || !/^image\//.test(b.type) || !_shareTarget) return;
+    const ext = (b.type.split('/')[1]||'jpg').replace('jpeg','jpg').replace(/[^a-z0-9]/g,'');
+    const name = String(d.title||'photo').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'photo';
+    const f = new File([b], `${name}.${ext}`, { type:b.type });
+    try{ if(!navigator.canShare({ files:[f] })) return; }catch(e){ return; }
+    const cur = shareData(_shareTarget.kind, _shareTarget.id);
+    if(!cur || cur.image!==want) return;
+    _shareFile = f;
+    if(state.sheet==='share') render();
+  }).catch(()=>{});
 }
-function openShare(kind, id){ _shareTarget = { kind, id }; checkSharePage(kind, id); openSheet('share'); }
+function openShare(kind, id){ _shareTarget = { kind, id }; openSheet('share'); prefetchShareFile(shareData(kind, id)); }
 function sheetShare(){
   const d = _shareTarget && shareData(_shareTarget.kind, _shareTarget.id);
   if(!d) return `<h2>Share</h2><p class="muted">Nothing to share.</p>`;
@@ -9404,14 +9414,23 @@ function sheetShare(){
   ];
   return `<h2>Share ${_shareTarget.kind==='item'?'this item':'this store'}</h2>
   <div class="share-card">${d.image ? `<img src="${escapeAttr(d.image)}" alt=""${d.logo?' class="share-logo"':''}>` : `<span class="share-ic">${_shareTarget.kind==='item'?'🛍️':'🏪'}</span>`}<div style="min-width:0;"><strong>${escapeAttr(d.title)}</strong><p class="muted">${escapeAttr(d.text)}</p></div></div>
-  ${navigator.share ? `<button class="btn btn-primary" style="margin-bottom:12px;" onclick="nativeShare()">📤 Share to any app (Instagram, Snapchat, …)</button>` : ''}
-  <div class="share-grid">${opts.map(([n,c,href,ic])=>`<a class="share-opt" href="${escapeAttr(href)}" target="_blank" rel="noopener" onclick="setTimeout(closeSheet, 300)"><span class="share-dot" style="background:${c};">${ic}</span><span>${n}</span></a>`).join('')}
+  ${navigator.share ? `<button class="btn btn-primary" style="margin-bottom:12px;" onclick="nativeShare()">📤 ${_shareFile ? 'Share with photo (WhatsApp, Instagram, …)' : 'Share to any app (Instagram, Snapchat, …)'}</button>` : ''}
+  <div class="share-grid">${opts.map(([n,c,href,ic])=>`<a class="share-opt" href="${escapeAttr(href)}" target="_blank" rel="noopener" onclick="${_shareFile && /^(WhatsApp|Viber|Telegram)$/.test(n) ? 'event.preventDefault();nativeShare()' : 'setTimeout(closeSheet, 300)'}"><span class="share-dot" style="background:${c};">${ic}</span><span>${n}</span></a>`).join('')}
     <button class="share-opt" onclick="copyShareLink()"><span class="share-dot" style="background:#5B6B70;">${ICON_LINK}</span><span>Copy link</span></button></div>
   <div class="share-link"><input readonly value="${escapeAttr(d.url)}" aria-label="Share link" onclick="this.select()"><button class="btn btn-ghost btn-sm" onclick="copyShareLink()">Copy</button></div>`;
 }
 async function nativeShare(){
   const d = _shareTarget && shareData(_shareTarget.kind, _shareTarget.id); if(!d) return;
-  try{ await navigator.share({ title:d.title, text:d.text, url:d.url }); closeSheet(); }catch(e){ /* cancelled */ }
+  // With the photo: the link goes inside the text, since many apps (WhatsApp)
+  // drop the url field when files are shared.
+  const f = _shareFile;
+  try{
+    if(f) await navigator.share({ files:[f], title:d.title, text:d.text + '\n' + d.url });
+    else await navigator.share({ title:d.title, text:d.text, url:d.url });
+    closeSheet();
+  }catch(e){
+    if(f && e && e.name!=='AbortError'){ try{ await navigator.share({ title:d.title, text:d.text, url:d.url }); closeSheet(); }catch(e2){} }
+  }
 }
 async function copyShareLink(){
   const d = _shareTarget && shareData(_shareTarget.kind, _shareTarget.id); if(!d) return;

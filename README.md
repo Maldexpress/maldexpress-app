@@ -12,7 +12,7 @@ Currently a single static file (`index.html`) — plain HTML/CSS/JS, no build st
 
 - Frontend: vanilla HTML/CSS/JS (mobile-first)
 - Backend: [Supabase](https://supabase.com) (Postgres + Auth), free tier
-- Hosting: **GitHub Pages**, built from `main` (root folder): https://maldexpress.github.io/maldexpress-app/
+- Hosting: **GitHub Pages**, built from `main` (root folder): https://maarukeytu.github.io/
 
 ## Setup
 
@@ -26,7 +26,7 @@ Currently a single static file (`index.html`) — plain HTML/CSS/JS, no build st
    ```
    Replace both with the values from Supabase → Settings → API.
 5. **Run it locally** — just open `index.html` in a browser, or serve the folder with any static server (e.g. `npx serve .`).
-6. **Deploy** — merging into `main` publishes to GitHub Pages automatically (Settings → Pages: deploy from branch `main`, folder `/ (root)`). Live at https://maldexpress.github.io/maldexpress-app/. Keep `maldexpress.github.io` in Firebase → Authentication → Settings → Authorized domains.
+6. **Deploy** — merging into `main` publishes to GitHub Pages automatically (Settings → Pages: deploy from branch `main`, folder `/ (root)`). Live at https://maarukeytu.github.io/. Keep `maldexpress.github.io` in Firebase → Authentication → Settings → Authorized domains.
 
 ## Swipe payments for orders
 

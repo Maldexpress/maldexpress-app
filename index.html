@@ -3290,6 +3290,13 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
   .srent-main span{font-size:.84em; color:#1D4FA8;}
   .srent-row.late .srent-main span{color:#A3322D; font-weight:700;} .srent-row.next .srent-main span{color:var(--lagoon-700);}
   .srent-go{font-size:1.3em; color:var(--lagoon-700);}
+
+  /* Customer: rental status on orders (2026-12-11) */
+  .cust-rent{display:flex; align-items:flex-start; gap:8px; margin:8px 0 2px; padding:8px 10px; border-radius:12px; font-size:.84em; line-height:1.4; background:rgba(29,109,237,.10); color:#1D4FA8;}
+  .cust-rent.late{background:rgba(200,70,65,.12); color:#A3322D;}
+  .cust-rent.next{background:rgba(201,150,46,.14); color:var(--lagoon-700);}
+  .cust-rent.done{background:rgba(31,140,90,.12); color:#1B6B47;}
+  .cust-rent svg{width:16px; height:16px; flex:0 0 auto; margin-top:1px;}
 </style>
 </head>
 <body>
@@ -18691,6 +18698,22 @@ async function cancelOrderByCustomer(id){
   giveRentalUnitBack(updated);
   toast('Order cancelled'); render();
 }
+// The customer's own rental: whether they have it and when it goes back
+// (2026-12-11, the owner's ask). Shown on the order card and in the detail.
+function custRentalStatusHTML(o){
+  if(!o.rentalItemId || ['declined','cancelled'].includes(o.status) || ['refund_due','refunded'].includes(o.paymentStatus)) return '';
+  const days = `${o.rentalDays||1} day${(o.rentalDays||1)>1?'s':''}`;
+  const d = t => fmtDateShort(isoDateStr(new Date(t)));
+  let cls, ic, text;
+  if(o.rentalReturnedAt){ cls='done'; ic='check'; text=`<strong>Returned</strong> on ${d(o.rentalReturnedAt)}. Thank you`; }
+  else if(o.status==='delivered'){
+    const due = rentalDueBack(o), late = Date.now() > due;
+    cls = late ? 'late' : 'out'; ic = 'repeat';
+    text = late ? `<strong>Overdue.</strong> It was due back ${d(due)}. Please return it to ${escapeAttr(o.businessName||'the store')}`
+                : `<strong>You have it</strong> since ${d(o.rentalHandedAt||o.paidAt||o.createdAt)} · return by <strong>${d(due)}</strong>`;
+  } else { cls='next'; ic='clock'; text = `<strong>Not handed over yet.</strong> Your ${days} start when you get it`; }
+  return `<div class="cust-rent ${cls}">${lineIcon(ic)}<span>${text}</span></div>`;
+}
 function custOrderCard(o){
   const biz = DB.businesses.find(b=>b.id===o.businessId);
   if(o.paymentStatus==='awaiting_completion'){
@@ -18732,7 +18755,7 @@ function custOrderCard(o){
     ${custCostRowsHTML(o)}
     ${custCanCancel(o) ? `<button class="btn btn-ghost btn-sm cancel-ord" onclick="event.stopPropagation(); openSheet('cancelOrder','${o.id}')">Cancel order</button>` : ''}
     ${o.rentalItemId && o.rentalFeeTiming==='on_return' ? `<p class="muted" style="font-size:.82em; margin-top:6px;">${o.rentalReturnFeeStatus==='collected' ? `Rental fee of ${money(o.rentalFeeAmount||0)} collected on return.` : `Rental fee of ${money(o.rentalFeeAmount||0)} due when you return the item.`}</p>` : ''}
-    ${o.rentalItemId && o.rentalReturnedAt ? `<div class="status-pill ok" style="display:inline-block; margin-top:6px;">Returned ✓</div>` : ''}
+    ${custRentalStatusHTML(o)}
   </div>`;
 }
 function openCustOrderDetail(orderId){ openSheet('custOrderDetail', orderId); }
@@ -18875,7 +18898,7 @@ function sheetCustOrderDetail(){
     ${o.rentalItemId && o.rentalFeeTiming==='on_return' ? `<div class="row between" style="margin-top:6px;"><span class="muted">Rental fee ${o.rentalReturnFeeStatus==='collected'?'(collected on return)':'(due on return)'}</span><span>${money(o.rentalFeeAmount||0)}</span></div>` : ''}
     <div class="row between" style="margin-top:6px;"><strong>${o.rentalItemId && o.rentalFeeTiming==='on_return' ? 'Paid now':'Total'}</strong><strong class="price">${money(o.total||o.itemsTotal)}</strong></div>
   </div>
-  ${o.rentalItemId && o.rentalReturnedAt ? `<div class="status-pill ok" style="display:inline-block; margin-top:10px;">Returned ✓</div>` : ''}
+  ${custRentalStatusHTML(o)}
   ${custSwipeHTML(o, false)}
   ${showAcct ? `
     <div class="acct-box" style="margin-top:12px;"><div class="lbl">Pay to</div><div class="val">${acctValHTML(biz?biz.accountName:'', biz?biz.accountNumber:'')}</div></div>

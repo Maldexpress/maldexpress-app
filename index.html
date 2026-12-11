@@ -15729,9 +15729,20 @@ function forYouScore(p, it){
 // orders them. Once the person has scrolled or loaded more, the items already
 // shown keep their places, so a top-up (whole catalogue, live refresh) only
 // adds below them.
+// All items mixes the stores (2026-12-11, the owner's ask: one big store filled
+// the whole list): the stores take turns, each in its own order, so no store
+// shows twice in a row while another still has items left.
+function mixStores(list){
+  const q = new Map();
+  list.forEach(it=>{ const k = it.businessId || ''; if(!q.has(k)) q.set(k, []); q.get(k).push(it); });
+  if(q.size < 2) return list;
+  const lanes = [...q.values()], out = [];
+  for(let r = 0; out.length < list.length; r++) lanes.forEach(l=>{ if(r < l.length) out.push(l[r]); });
+  return out;
+}
 function homeAllOrder(list, prof){
   const score = new Map(list.map(it=>[it.id, forYouScore(prof, it)]));
-  const sorted = prof ? list.map((it,i)=>[it,i]).sort((a,b)=>(score.get(b[0].id)-score.get(a[0].id)) || (a[1]-b[1])).map(x=>x[0]) : list;
+  const sorted = mixStores(prof ? list.map((it,i)=>[it,i]).sort((a,b)=>(score.get(b[0].id)-score.get(a[0].id)) || (a[1]-b[1])).map(x=>x[0]) : list);
   const key = homeOrderKey();
   if(_homeOrder && _homeOrder.key === key && (_homeShown || pageScrollY() > 300)){
     const by = new Map(list.map(it=>[it.id, it]));

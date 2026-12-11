@@ -14202,7 +14202,13 @@ function customerNotifications(){
     const idTag = '#'+o.id.slice(-5).toUpperCase();
     const k = notifOrderKind(o);
     const add = (text)=>notifs.push({ id:o.id, icon:k.icon, kind:k.key, tag:k.tag, text:`${idTag} · ${text}`, ts:o.createdAt });
-    if(o.paymentStatus==='awaiting_completion'){ const au = (DB.auctions||[]).find(a=>a.orderId===o.id); add(`You won. Add your payment details${au ? ` by ${fmtDateTime(auctionPayDeadline(au))}` : ''}`); }
+    // An order that ended (declined, cancelled, not paid in time) says so, not
+    // "Waiting for your bank transfer" (2026-12-11, the owner's screenshot).
+    if(o.status==='declined' || o.status==='cancelled'){
+      add(o.paymentStatus==='refund_due' ? 'Cancelled. The store will refund you' : o.paymentStatus==='refunded' ? 'Cancelled and refunded'
+        : o.expiredAt ? 'Not paid in time. Cancelled' : o.cancelledAt ? 'Cancelled' : 'Declined by the store');
+    }
+    else if(o.paymentStatus==='awaiting_completion'){ const au = (DB.auctions||[]).find(a=>a.orderId===o.id); add(`You won. Add your payment details${au ? ` by ${fmtDateTime(auctionPayDeadline(au))}` : ''}`); }
     else if(o.paymentStatus==='pending_transfer') add('Waiting for your bank transfer');
     else if(o.paymentStatus==='slip_uploaded') add('Slip sent. Waiting for the store to confirm');
     else if(o.status==='delivered') add(k.key==='rental' ? 'Handed over to you' : DELIVERY_ON ? 'Delivered' : 'Handed over');

@@ -3234,6 +3234,25 @@ body.site-desk .desk-panel .rp-types .bt svg.li{display:none;}
 .notif-dropdown .notif-row.fresh .notif-txt{font-weight:700; color:var(--ink-900);}
 .notif-dropdown .notif-row.fresh .notif-ic{background:#fff;}
 .notif-dropdown .notif-row.fresh + .notif-row.fresh{border-top-color:transparent;}
+
+  /* Item links on orders, bookings and auction cards (2026-12-11) */
+  .item-link{display:flex; align-items:center; gap:10px; width:100%; text-align:left; margin:2px 0 10px; padding:8px 10px; border-radius:14px; border:1px solid rgba(138,101,18,.18); background:rgba(255,255,255,.7); color:inherit; font:inherit; cursor:pointer;}
+  .item-link:hover{border-color:rgba(138,101,18,.4);}
+  .item-link.off{cursor:default; opacity:.75;}
+  .il-thumb{flex:0 0 44px; width:44px; height:44px; border-radius:10px; overflow:hidden; display:grid; place-items:center; background:rgba(201,150,46,.12);}
+  .il-thumb img{width:100%; height:100%; object-fit:cover;}
+  .il-thumb > *{max-width:100%; max-height:100%;}
+  .il-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; align-items:flex-start;}
+  .il-name{font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;}
+  .il-sub{font-size:.84em; color:var(--ink-600, #6b5a3a);}
+  .il-st{font-size:.76em; padding:2px 8px;}
+  .il-go{flex:0 0 auto; font-size:1.3em; color:var(--lagoon-700);}
+  .auc-ask-item{border-top:1px solid var(--edge); padding-top:10px; margin-top:6px;}
+  .auc-ask-item:first-of-type{border-top:0; margin-top:0;}
+  .auc-ask-choose{width:100%; margin:-2px 0 6px;}
+  .ip-owner{margin:8px 0 10px; padding:10px 12px; border-radius:14px; background:rgba(201,150,46,.10); border:1px solid rgba(138,101,18,.2); display:flex; flex-direction:column; gap:8px; align-items:flex-start;}
+  .ip-owner-st{display:flex; gap:8px; align-items:center;}
+  .ip-owner .item-status{margin:0;}
 </style>
 </head>
 <body>
@@ -5972,6 +5991,7 @@ function sheetCompleteAuctionOrder(){
   const extraFee = DELIVERY_ON ? (o.extraDeliveryFee||0) : 0;
   return `
   <h2>Complete your order</h2>
+  ${(()=>{ const au = (DB.auctions||[]).find(a=>a.orderId===o.id); return au ? itemLinkCardHTML(au.itemId, ((o.items||[])[0]||{}).name) : ''; })()}
   ${(()=>{ const au = (DB.auctions||[]).find(a=>a.orderId===o.id); return au ? `<p class="auc-payby">${lineIcon('clock')} Pay by <strong>${fmtDateTime(auctionPayDeadline(au))}</strong>. After that the seller can offer it to the next bidder.</p>` : ''; })()}
   <p class="muted" style="margin-bottom:14px;">You won this auction for ${money(o.itemsTotal)}. ${DELIVERY_ON ? 'Choose your delivery zone and how you\'ll pay to finish placing the order.' : 'Choose how you\'ll pay to finish placing the order.'}</p>
   ${DELIVERY_ON ? `<div class="field">
@@ -6066,8 +6086,7 @@ function auctionSellerNoticeHTML(biz){
     const msg = st==='waiting' ? `${a.offerRound>0?'Next bidder':'Winner'} has until ${fmtDateTime(auctionPayDeadline(a))} to pay ${money(a.currentHighestBid)}`
       : st==='unpaid' ? `${a.offerRound>0?'The next bidder':'The winner'} didn't pay ${money(a.currentHighestBid)} in time`
       : st==='declined' ? 'The next bidder said no' : 'Ended with no bids';
-    return `<button class="auc-ask-row ${st==='waiting'?'':'act'}" ${st==='waiting'?'disabled':`onclick="openSheet('auctionLapse','${a.id}')"`}>
-      <span class="aar-ic">${lineIcon('gavel')}</span><span class="aar-t"><strong>${escapeAttr(it.name)}</strong><span>${msg}</span></span>${st==='waiting'?'':'<span class="aar-go">Choose ›</span>'}</button>`;
+    return `<div class="auc-ask-item">${itemLinkCardHTML(it.id, it.name, msg)}${st==='waiting'?'':`<button class="btn btn-outline btn-sm auc-ask-choose" onclick="openSheet('auctionLapse','${a.id}')">Choose what to do ›</button>`}</div>`;
   };
   return `<div class="glass card auc-ask"><h3>Auctions</h3>${list.map(line).join('')}</div>`;
 }
@@ -6088,6 +6107,7 @@ function sheetAuctionLapse(){
   const why = st==='unpaid' ? `${a.offerRound>0?'The next bidder':'The winner'} didn't pay ${money(a.currentHighestBid)} by ${fmtDateTime(auctionPayDeadline(a))}. Their win is cancelled when you choose.`
     : st==='declined' ? 'The next bidder said no.' : 'Nobody bid on it.';
   return `<h2>${escapeAttr(it ? it.name : 'Auction')}</h2>
+  ${itemLinkCardHTML(a.itemId, it ? it.name : 'Auction item')}
   <p class="muted" style="margin:6px 0 14px;">${why}</p>
   ${st!=='nobids' ? `<div class="auc-opt">
     <strong>Offer it to the next bidder</strong>
@@ -6130,6 +6150,7 @@ function sheetSecondChance(){
   const it = DB.items.find(i=>i.id===a.itemId);
   return `<h2>Second chance</h2>
   <p class="muted" style="margin:6px 0 12px;">The winner didn't pay, so the seller is offering you “${escapeAttr(it ? it.name : 'this item')}” for your highest bid.</p>
+  ${itemLinkCardHTML(a.itemId, it ? it.name : 'Auction item')}
   <div class="bid-conf"><div class="bc-amt"><span class="muted">Your price</span><strong>${money(a.currentHighestBid)}</strong></div>
     <div class="bc-row"><span class="muted">Answer and pay by</span><span>${fmtDateTime(auctionPayDeadline(a))}</span></div></div>
   <div class="row" style="gap:8px; margin-top:16px;">
@@ -11357,8 +11378,9 @@ function bookingCardBiz(bk){
     : `<span class="status-pill ok">Booked ✓</span>`;
   return `
   <div class="glass card">
-    <div class="row between"><h3>${bk.itemName}</h3>${pill}</div>
+    <div class="row between"><h3>Rental booking</h3>${pill}</div>
     <p class="muted" style="font-size:.85em; margin:4px 0 8px;">${bk.customerName} · wants ${bk.days} day${bk.days>1?'s':''} from ${fmtDateShort(bk.requestedDate)}</p>
+    ${itemLinkCardHTML(bk.itemId, bk.itemName)}
     ${bk.customerPhone?contactHTML(bk.customerPhone, bk.customerName||'Customer'):''}
     ${bk.note?`<p class="muted" style="font-size:.82em; margin-bottom:8px;">"${bk.note}"</p>`:''}
     ${bk.status==='accepted' && bk.bookingCharge!=null ? `<div class="row between" style="margin-bottom:8px;"><span class="muted">Booking charge</span><strong>${money(bk.bookingCharge)}</strong></div>` : ''}
@@ -11542,7 +11564,7 @@ function ridersInFlightForBusiness(businessId, excludeOrderId){
 }
 function orderDetailBizBody(o){
   if(!o) return `<h2>Order not found</h2>`;
-  const itemsList = o.items.map(it=>`<div class="row between" style="margin-bottom:6px;"><span class="muted">${it.qty}× ${it.name}</span><span>${money(it.price*it.qty)}</span></div>`).join('');
+  const itemsList = (o.items||[]).map(it=>custOrderLineHTML(it, o)).join('');
   const payoutAmt = Math.round(o.deliveryPartnerPayout!=null ? o.deliveryPartnerPayout : o.deliveryFee);
   const buyerPaidFee = o.deliveryType!=='free' || (o.deliveryFee||0) > 0;   // a boat / island charge the store set counts even on a free-delivery item
   const cashCut = cashCutAmount(o);
@@ -15026,7 +15048,7 @@ function openItemDetail(itemId){
     // item -> related item: remember this item so Back returns to it
     _screenHistory.push({ role:state.role, screen:state.screen, activeBizId:state.activeBizId, activeDelId:state.activeDelId, browseBizId:state.browseBizId, storeTab:state.storeTab, homeListingType:state.homeListingType, homeCategory:state.homeCategory, homeSearch:state.homeSearch, viewItemId:state.viewItemId });
     state.viewItemId = itemId; state.drawerOpen = false; state.notifOpen = false; render();
-  } else go('custItem', { viewItemId:itemId });
+  } else go('custItem', state.role==='customer' ? { viewItemId:itemId } : { viewItemId:itemId, role:'customer' });   // from a store's order or booking: Back returns to the store
   document.body.scrollTop = 0; document.documentElement.scrollTop = 0;
 }
 // ---------- Item page ----------
@@ -15158,6 +15180,7 @@ function renderCustItem(){
             ${item.offersEnabled && (item.listingType||'buy_now')==='buy_now' ? `<span class="ip-cond ip-offers">Offers welcome</span>` : ''}
           </div>
           <h1 class="ip-name">${escapeAttr(item.name)}</h1>
+          ${itemIsMine(item) ? `<div class="ip-owner"><div class="ip-owner-st"><span class="muted">Your item</span><span class="status-pill ${itemLiveStatus(item).c}">${itemLiveStatus(item).t}</span></div>${itemStatusNoteHTML(item)}<button class="btn btn-outline btn-sm" onclick="ownerEditItem('${item.id}')">${lineIcon('pencil')} Edit item</button></div>` : ''}
           ${reviewSummaryChipHTML(item)}
           <div class="ip-price-row">
             <span class="price ip-price">${itemPriceLine(item)}</span>
@@ -18381,8 +18404,9 @@ function bookingCardCust(bk){
     : `<span class="status-pill ok">Booked ✓</span>`;
   return `
   <div class="glass card" onclick="openBookingDetailCust('${bk.id}')">
-    <div class="row between"><h3>${bk.itemName}</h3>${pill}</div>
+    <div class="row between"><h3>Rental booking</h3>${pill}</div>
     <p class="muted" style="font-size:.85em; margin:4px 0 8px;">${bk.businessName} · ${bk.days} day${bk.days>1?'s':''} from ${fmtDateShort(bk.requestedDate)}</p>
+    ${itemLinkCardHTML(bk.itemId, bk.itemName)}
     ${bk.status==='accepted' && bk.bookingCharge!=null && bk.chargeStatus==='pending' ? `
       <div class="acct-box"><div class="lbl">Pay to</div><div class="val">${acctValHTML(biz?biz.accountName:'', biz?biz.accountNumber:'')}</div></div>
       <button class="btn btn-primary btn-sm" style="width:100%; margin-top:10px;" onclick="event.stopPropagation(); openSheet('uploadBookingSlip','${bk.id}')">Upload transfer slip</button>
@@ -18675,9 +18699,35 @@ function openCustOrderDetail(orderId){ openSheet('custOrderDetail', orderId); }
 // One line of an order in the customer's order detail: tapping it opens the
 // item's page while it is still listed (approved, not paused); an item that's
 // gone, paused or taken down is plain text and can't be tapped.
-function custOrderLineHTML(it){
-  const item = it.itemId ? DB.items.find(x=>x.id===it.itemId) : null;
-  const listed = !!(item && isApprovedItem(item));
+// Items named on orders, rental bookings and auction cards open their page
+// (2026-12-11, the owner's ask). A store owner can open their own item even
+// while it isn't live, and the page then shows its status and Edit item.
+function itemIsMine(item){ const b = item && DB.businesses.find(x=>x.id===item.businessId); return !!(b && state.authed && state.customerId && b.ownerId===state.customerId); }
+function itemOpenable(item){ return !!item && (isApprovedItem(item) || itemIsMine(item)); }
+function itemLiveStatus(item){
+  if(!item) return { t:'No longer listed', c:'bad' };
+  if(item.heldAt) return { t:'On hold', c:'bad' };
+  if(item.approvalStatus==='rejected') return { t:'Not approved', c:'bad' };
+  if(item.approvalStatus==='pending') return { t:'Waiting for approval', c:'wait' };
+  if(item.paused) return { t:'Paused', c:'mid' };
+  if(item.listingType==='auction'){ const a = auctionForItem(item.id); const over = !a || a.status!=='active' || Date.now()>=a.endTime; return over ? { t:'Auction ended', c:'mid' } : { t:'Auction live', c:'ok' }; }
+  if(isOutOfStock(item)) return { t:'Out of stock', c:'bad' };
+  return { t: item.listingType==='rental' ? 'Available to rent' : 'Listed', c:'ok' };
+}
+function itemLinkCardHTML(itemId, fallbackName, sub){
+  const item = itemId ? DB.items.find(x=>x.id===itemId) : null, ok = itemOpenable(item);
+  const st = ok ? itemLiveStatus(item) : { t:'No longer listed', c:'bad' };
+  const name = escapeAttr(item ? item.name : (fallbackName||'Item'));
+  const inner = `<span class="il-thumb">${item ? itemThumbHTML(item) : lineIcon('box')}</span>
+    <span class="il-main"><span class="il-name">${name}</span>${sub ? `<span class="il-sub">${sub}</span>` : ''}<span class="status-pill ${st.c} il-st">${st.t}</span></span>${ok ? '<span class="il-go" aria-hidden="true">›</span>' : ''}`;
+  return ok ? `<button type="button" class="item-link" onclick="event.stopPropagation(); openItemDetail('${escapeAttr(item.id)}')" aria-label="Open ${name}">${inner}</button>`
+    : `<div class="item-link off">${inner}</div>`;
+}
+function ownerEditItem(id){ const it = DB.items.find(i=>i.id===id); if(!it) return; state.activeBizId = it.businessId; startEditItem(id); }
+function custOrderLineHTML(it, o){
+  const id = it.itemId || (o && o.rentalItemId && (o.items||[]).length===1 ? o.rentalItemId : null);
+  const item = id ? DB.items.find(x=>x.id===id) : null;
+  const listed = itemOpenable(item);
   const label = `${it.qty}× ${escapeAttr(it.name||'')}`;
   return `<div class="row between" style="margin-bottom:6px; gap:10px;">${listed
     ? `<button class="order-line-link" onclick="openItemDetail('${escapeAttr(item.id)}')" aria-label="Open ${escapeAttr(it.name||'item')}">${label} <span aria-hidden="true">›</span></button>`
@@ -18687,7 +18737,7 @@ function sheetCustOrderDetail(){
   const o = DB.orders.find(x=>x.id===state.sheetData);
   if(!o) return `<p class="muted">Order not found.</p>`;
   const biz = DB.businesses.find(b=>b.id===o.businessId);
-  const itemsList = (o.items||[]).map(custOrderLineHTML).join('');
+  const itemsList = (o.items||[]).map(it=>custOrderLineHTML(it, o)).join('');
   // The store's account shows only once the store has accepted the order (pay now) and while the slip is being checked.
   const showAcct = o.paymentMethod==='transfer' && ['pending_transfer','slip_uploaded'].includes(o.paymentStatus) && o.status!=='declined';
   return `

@@ -13694,11 +13694,12 @@ function navTap(scr){
   go(scr);
 }
 // On phones a tap that leaves the panel (an item, an order, checkout, a menu
-// link) closes it first; tabs, quantity buttons, remove and close don't.
+// link) closes it first; tabs, the Buy now / Auctions / Rentals buttons,
+// quantity buttons, remove and close don't.
 document.addEventListener('click', e=>{
   if(isDesktop() || !state.deskPanel) return;
   const b = e.target.closest && e.target.closest('.desk-panel button, .desk-panel a');
-  if(!b || b.closest('.rp-tabs, .rp-qty') || b.classList.contains('rp-x') || b.classList.contains('rp-close')) return;
+  if(!b || b.closest('.rp-tabs, .rp-types, .rp-qty') || b.classList.contains('rp-x') || b.classList.contains('rp-close')) return;
   if(/toggleDeskPanel\('orders'\)/.test(b.getAttribute('onclick')||'')) return;
   state.deskPanel = null;
 }, true);
